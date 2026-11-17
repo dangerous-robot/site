@@ -13,6 +13,7 @@ seo_title: No AI maker above D+ on existential safety
 criteria_slug: ai-producers-existential-score
 status: published
 as_of: '2026-05-10'
+next_recheck_due: '2027-01-04'
 sources:
 - 2026/ai-safety-index-summer-2026
 - 2026/ai-safety-index-summer-2026-fli-lab-grades
