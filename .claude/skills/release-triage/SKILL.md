@@ -139,7 +139,7 @@ Also say whether § Backlog triage is due; the answer does not wait for it.
 
 ## Reporting release status
 
-Answers "what's the status of the release?" in one fixed form. It reads the Step 1 state plus the two commands below, and changes nothing.
+Answers "what's the status of the release?" in one fixed form; `/release-status [beta.N]` runs it directly. It reads the Step 1 state plus the two commands below, and changes nothing.
 
 ```bash
 last="$(git describe --tags --abbrev=0)"
@@ -174,7 +174,8 @@ Rules:
 - **Order within a group.** Waiting on you, needs your decision, waiting on the release, in progress, not started, done.
 - **Done is not live.** Done means committed. Say "not yet live" until its release is tagged.
 - **Research content.** Always shown, from the § Changes in flight table of `docs/research-content.md`: a count of rows per group (Homepage, Responsible AI page, Elephant, Other) and state, then each held or waiting row by name with its blocker or next step (a roadmap item as ID plus name). Say first when a held row blocks the next beta. Detail stays in that file.
-- **Stale lines.** One line, only when a roadmap line contradicts itself or the repo. Offer the fix; do not make it inside a status answer.
+- **Stale lines.** One line, only when a roadmap line contradicts itself or the repo. Offer the fix; do not make it inside a status answer. Always check these, the drift a release leaves behind (`docs/runbook.md` § Releasing, step 2): the roadmap header's **Working version** differs from `VERSION.md` line 1; the `**Next beta (beta.N):**` line names a version that already has a tag (`git tag -l`); a § Changes in flight row targets a tagged beta; a **Status** line describes a step its checklist shows as done, paused or moved.
+- **A shipped release.** When asked about a named beta that is tagged ("release status for beta.10"), use the same form with the heading `## Release status: beta.N (live)` (or `(tagged, not deployed)`), a recap that says Released and the deploy date, items read from that beta's `## Plan` line and Releases row, every done item read as "live", and "Left over from beta.N" in place of "Left before beta.N".
 - **Wording.** Every ID carries its name. Each item is one sentence a reader can follow without the roadmap open; spell out who does the step and whether it costs a paid run.
 
 ## Backlog triage

@@ -293,7 +293,7 @@ Beta release: the three above, and:
 
 - Every entry on the `**Next beta (beta.N):**` line of the roadmap's `## Plan` is closed, or Brandon has moved it off the line. An entry whose only open lines are checks that can run only after the push (a first scheduled run, a CI job on the deploy) counts as closed for this check; those lines stay open and close after the live check.
 - Each new or changed published claim has Brandon's sign-off and a copy review.
-- After the deploy, a live check: open each changed page and each new or changed claim on dangerousrobot.org and confirm it shows the change. Record the result in the roadmap.
+- After the deploy, a live check: open each changed page and each new or changed claim on dangerousrobot.org and confirm it shows the change. Record the result in the Releases row, change "tagged" to "deployed" on the `## Plan` line, and update the **Status** line of each item whose after-push check closed or was deferred.
 
 An agent that is asked to skip a check says so and names the check before doing anything else.
 
@@ -301,6 +301,12 @@ An agent that is asked to skip a check says so and names the check before doing 
 
 1. Set the first line of `VERSION.md` to the new version.
 2. Add the row to the Releases table of the active roadmap (`docs/v1.0.0-roadmap.md`) with the version in backticks, what shipped and "Tagged YYYY-MM-DD" (Pacific date).
+   In the same commit, for a beta release, roll the roadmap forward so the next status report starts from true lines:
+   - the roadmap header's **Working version** names the new version;
+   - the `**Next beta (beta.N):**` line of `## Plan` becomes `**beta.N (tagged YYYY-MM-DD):**`, replacing the previous released beta's line, and the next beta's line becomes `**Next beta (beta.N+1):**` with its open-entry count;
+   - the Site line no longer lists items that ship in this release;
+   - rows of § Changes in flight in `docs/research-content.md` whose target is beta.N are removed;
+   - an item whose only open lines are after-push checks says so on its **Status** line.
 3. Commit, then tag, check and push. One push command carries the branch and the tag, so the branch never arrives without its tag:
 
 ```bash
