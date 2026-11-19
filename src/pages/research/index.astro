@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import { operator, profileHref } from '../../lib/reviewers';
 import { jsonForScript } from '../../lib/jsonForScript';
 import PipelineDiagram from '../../components/PipelineDiagram.astro';
+import { SITE_VERSION } from '../../lib/version';
 
 const op = operator();
 
@@ -112,6 +113,7 @@ const faqSchema = {
         transparency, checked against public sources by an AI-assisted pipeline
         with human review on every published verdict. What the site is, who
         runs it, and the content license are on the <a href="/about/">About page</a>.
+        The site is at version {SITE_VERSION}.
       </p>
     </section>
 

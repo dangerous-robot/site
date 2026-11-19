@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
-import { SITE_VERSION } from '../lib/version';
 import { operator, profileHref } from '../lib/reviewers';
 
 const op = operator();
@@ -78,7 +77,7 @@ const op = operator();
     <section id="project">
       <h2>The project</h2>
       <p>
-        The site's code is on <a href="https://github.com/dangerous-robot/site">GitHub</a> under the MIT license, and the research is published under <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY-4.0</a>. Artwork and other assets are attributed on the <a href="/credits/">credits page</a>. This is version {SITE_VERSION}.
+        The site's code is on <a href="https://github.com/dangerous-robot/site">GitHub</a> under the MIT license, and the research is published under <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY-4.0</a>. Artwork and other assets are attributed on the <a href="/credits/">credits page</a>.
       </p>
     </section>
   </article>
