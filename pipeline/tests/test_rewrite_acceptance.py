@@ -68,7 +68,7 @@ def _cited_urls(repo_root: Path) -> list[str]:
     return urls
 
 
-async def _moved_run(repo: Path, rewriter_model, **config):
+async def _moved_run(repo: Path, rewriter_agent_model, **config):
     from loop import ClaimSpec, VerifyConfig, run
     from orchestrator.entity_resolution import parse_entity_ref
 
@@ -83,7 +83,7 @@ async def _moved_run(repo: Path, rewriter_model, **config):
                  "takeaway": ANALYST_TAKEAWAY},
         auditor=auditor_args(verdict="false"),
         tiebreaker=auditor_args(verdict="false"),
-        rewriter_model=rewriter_model,
+        rewriter_model=rewriter_agent_model,
     ):
         return await run(spec, VerifyConfig(repo_root=str(repo), skip_wayback=True, allow_save=False, **config))
 
