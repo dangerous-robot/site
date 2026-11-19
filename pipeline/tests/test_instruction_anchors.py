@@ -9,6 +9,8 @@ whichever pipeline path is removed.
 
 from __future__ import annotations
 
+import importlib
+
 import pytest
 
 from analyst.agent import VerdictAssessment, build_analyst_prompt
@@ -314,8 +316,6 @@ GRADE_LIMIT_ANCHORS = (
 )
 def test_grade_limit_is_read_as_a_limit_not_a_grade(module: str) -> None:
     """Every agent that grades a claim reads "no company exceeds C-" as a limit, not a C- grade."""
-    import importlib
-
     text = _words(importlib.import_module(module)._INSTRUCTIONS)
     for anchor in GRADE_LIMIT_ANCHORS:
         assert anchor in text
