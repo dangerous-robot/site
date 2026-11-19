@@ -216,6 +216,7 @@ _STEP_AGENTS = {
     "analyse": "analyst",
     "evaluate": "auditor",
     "tiebreak": "tiebreaker",
+    "rewrite": "rewriter",
     "restate": "restater",
 }
 

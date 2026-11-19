@@ -53,6 +53,9 @@ class VerifyConfig:
     # The restater runs on the Evaluator's slot: it falls back to
     # ``auditor_model``, then ``model`` (``model_for``).
     restater_model: str | None = None
+    # The rewriter writes the claim's narrative, the analyst's kind of work:
+    # it falls back to ``analyst_model``, then ``model``.
+    rewriter_model: str | None = None
     # The error policy's retry counts (``loop/policy.py``). A flaw retry runs
     # at once; a transport retry waits the matching ``transport_backoff_s``
     # entry, or the provider's ``retry-after`` when it sent one.
@@ -112,6 +115,7 @@ class VerifyConfig:
     # The restater reads up to ``restate_pool_size`` sources in one prompt,
     # three times the Evaluator's usual pool, so it gets a longer limit.
     restater_timeout_s: float = 180.0
+    rewriter_timeout_s: float = 120.0
     # Sources sent to the restater: the run's consulted sources first, then
     # the ranked ``research/sources/`` pool up to this many in all.
     restate_pool_size: int = 24
@@ -144,10 +148,13 @@ class VerifyConfig:
         """Resolve the model spec for a given agent, falling back to ``model``.
 
         The restater falls back to the Evaluator's model first: weighing
-        passages against a statement is the Evaluator's kind of work.
+        passages against a statement is the Evaluator's kind of work. The
+        rewriter falls back to the analyst's: it writes the claim's narrative.
         """
         if agent == "restater":
             return self.restater_model or self.auditor_model or self.model
+        if agent == "rewriter":
+            return self.rewriter_model or self.analyst_model or self.model
         return getattr(self, f"{agent}_model") or self.model
 
 

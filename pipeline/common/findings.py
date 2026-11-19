@@ -13,9 +13,12 @@ import datetime
 from dataclasses import dataclass, field
 from typing import Any
 
-# The steps of a claim run, in run order. ``restate`` belongs to the restater
-# (``loop/restater/``); ``write`` is the writer after the loop.
-STEPS: tuple[str, ...] = ("research", "ingest", "analyse", "evaluate", "tiebreak", "restate", "write")
+# The steps of a claim run, in run order. ``rewrite`` belongs to the rewriter
+# (``loop/rewriter/``) and ``restate`` to the restater (``loop/restater/``);
+# ``write`` is the writer after the loop.
+STEPS: tuple[str, ...] = (
+    "research", "ingest", "analyse", "evaluate", "tiebreak", "rewrite", "restate", "write",
+)
 RULES: tuple[str, ...] = ("flaw-retry", "transport-retry", "config-fatal", "half-claim", "tiebreaker", "replay")
 OUTCOMES: tuple[str, ...] = ("recovered", "abandoned", "split", "half-claim", "partial")
 

@@ -71,8 +71,9 @@ ERROR_POLICY: dict[str, Rule] = {
     "verdict_split": Rule.TIEBREAKER,
 }
 
-# The outcome a failed step records once its retries run out. A restater
-# failure keeps the settled verdict (the claim is written without a
+# The outcome a failed step records once its retries run out. A rewriter
+# failure keeps the settled verdict (the claim keeps the analyst's narrative),
+# and so does a restater failure (the claim is written without a
 # restatement); a writer failure is a half-claim.
 STEP_ON_EXHAUSTION: dict[str, str] = {
     "research": "abandoned",
@@ -80,6 +81,7 @@ STEP_ON_EXHAUSTION: dict[str, str] = {
     "analyse": "abandoned",
     "evaluate": "abandoned",
     "tiebreak": "abandoned",
+    "rewrite": "partial",
     "restate": "partial",
     "write": "half-claim",
 }

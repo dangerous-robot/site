@@ -151,7 +151,7 @@ def test_rules_and_outcomes_are_the_findings_file_vocabulary() -> None:
 
     assert set(RULES) == {"flaw-retry", "transport-retry", "config-fatal", "half-claim", "tiebreaker", "replay"}
     assert set(OUTCOMES) == {"recovered", "abandoned", "split", "half-claim", "partial"}
-    assert STEPS == ("research", "ingest", "analyse", "evaluate", "tiebreak", "restate", "write")
+    assert STEPS == ("research", "ingest", "analyse", "evaluate", "tiebreak", "rewrite", "restate", "write")
     assert {rule.value for rule in Rule} <= set(RULES)
 
 

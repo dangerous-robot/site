@@ -96,7 +96,7 @@ from tests.loop_harness import (
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PIPELINE_DIR = REPO_ROOT / "pipeline"
-AGENT_FLAGS = ("researcher", "analyst", "auditor", "ingestor", "tiebreaker", "restater")
+AGENT_FLAGS = ("researcher", "analyst", "auditor", "ingestor", "tiebreaker", "rewriter", "restater")
 
 # The polarity guard, verbatim from the absorbed plan's instructions outline
 # (docs/plans/completed/claim-restate_superseded.md, "instructions.md outline" item 3).

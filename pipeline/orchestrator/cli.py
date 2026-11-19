@@ -133,6 +133,7 @@ def _ctx_per_agent_kwargs(ctx: click.Context) -> dict[str, str | None]:
 @click.option("--auditor-model", default=None, help="Override model for the auditor agent (falls back to --model)", envvar="DR_AUDITOR_MODEL")
 @click.option("--ingestor-model", default=None, help="Override model for the ingestor agent (falls back to --model)", envvar="DR_INGESTOR_MODEL")
 @click.option("--tiebreaker-model", default=None, help="Override model for the tie-breaker agent (falls back to --model)", envvar="DR_TIEBREAKER_MODEL")
+@click.option("--rewriter-model", default=None, help="Override model for the rewriter (falls back to --analyst-model, then --model)", envvar="DR_REWRITER_MODEL")
 @click.option("--restater-model", default=None, help="Override model for the restater (falls back to --auditor-model, then --model)", envvar="DR_RESTATER_MODEL")
 @click.pass_context
 def main(
@@ -144,6 +145,7 @@ def main(
     auditor_model: str | None,
     ingestor_model: str | None,
     tiebreaker_model: str | None,
+    rewriter_model: str | None,
     restater_model: str | None,
 ) -> None:
     """dr -- dangerousrobot.org research pipeline."""
@@ -154,6 +156,7 @@ def main(
     ctx.obj["auditor_model"] = auditor_model
     ctx.obj["ingestor_model"] = ingestor_model
     ctx.obj["tiebreaker_model"] = tiebreaker_model
+    ctx.obj["rewriter_model"] = rewriter_model
     ctx.obj["restater_model"] = restater_model
     ctx.obj["verbose"] = verbose
     # Skip logging setup for the bare `dr` / `dr --help` paths so we don't

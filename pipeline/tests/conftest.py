@@ -60,6 +60,17 @@ def _no_live_restater(monkeypatch):
     monkeypatch.delenv("DR_RESTATER_MODEL", raising=False)
 
 
+@pytest.fixture(autouse=True)
+def _no_live_rewriter(monkeypatch):
+    """Keep a developer's ``DR_REWRITER_MODEL`` out of the unit tests.
+
+    The rewriter runs inside ``dr draft`` when the tie-breaker moves the
+    verdict, so the tie-breaker's leak applies. It falls back to the
+    analyst's model, so ``scripted_agents`` scripts it as well.
+    """
+    monkeypatch.delenv("DR_REWRITER_MODEL", raising=False)
+
+
 @pytest.fixture(scope="session")
 def repo_root() -> Path:
     """Resolve the repository root once per test session."""

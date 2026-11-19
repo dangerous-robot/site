@@ -39,7 +39,7 @@ from tests.loop_harness import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-AGENT_FLAGS = ("researcher", "analyst", "auditor", "ingestor", "tiebreaker", "restater")
+AGENT_FLAGS = ("researcher", "analyst", "auditor", "ingestor", "tiebreaker", "rewriter", "restater")
 FOUND = "used more than 4% of US electricity"
 NOT_ON_PAGE = "Probe Subject runs entirely on wind power"
 
