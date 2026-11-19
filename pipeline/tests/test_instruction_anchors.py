@@ -298,3 +298,24 @@ def test_instructions_ask_for_bare_quotes() -> None:
         "Store each quote as the bare page text: no surrounding quotation marks "
         "and no attribution after it" in text
     )
+
+
+GRADE_LIMIT_ANCHORS = (
+    "C- is above D+, and D+ is above D.",
+    "It does not say that any company received a C-.",
+    "When the source's limit is above the claim's limit, the source neither supports nor contradicts the claim.",
+    "A claim \"none score above D+\" is true when the best grade given is D+ or lower.",
+)
+
+
+@pytest.mark.parametrize(
+    "module",
+    ["analyst.agent", "auditor.agent", "loop.tiebreaker.agent", "loop.restater.agent"],
+)
+def test_grade_limit_is_read_as_a_limit_not_a_grade(module: str) -> None:
+    """Every agent that grades a claim reads "no company exceeds C-" as a limit, not a C- grade."""
+    import importlib
+
+    text = _words(importlib.import_module(module)._INSTRUCTIONS)
+    for anchor in GRADE_LIMIT_ANCHORS:
+        assert anchor in text

@@ -17,3 +17,13 @@ Confidence describes the strength of the evidence base, independent of which ver
 - **low**: Thin, contradictory, or primarily anecdotal evidence.
 
 For `unverified` specifically: confidence reflects how thoroughly the search circled the claim. `unverified + high` = broad search, lots of related material, the gap in dispositive evidence is real. `unverified + low` = search was thin or sources were weak; a deeper rerun might still resolve it.
+
+## Reading letter grades and grade limits
+
+Letter grades rank A above B above C above D above F. Within a letter, plus ranks above plain and plain ranks above minus: C- is above D+, and D+ is above D.
+
+A statement such as "no company exceeds C-" or "none scores above C-" sets an upper limit. It does not say that any company received a C-. Read it as a limit and compare it with the claim's limit:
+
+- When the source's limit is at or below the claim's limit, the source supports the claim. "None scores above D" supports "none score above D+".
+- When the source's limit is above the claim's limit, the source neither supports nor contradicts the claim. "No company exceeds C-" leaves open whether the best grade is D+ or C-. Look for the actual grades.
+- Only a grade actually given above the claim's limit contradicts the claim. A claim "none score above D+" is true when the best grade given is D+ or lower.
