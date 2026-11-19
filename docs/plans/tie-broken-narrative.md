@@ -228,5 +228,5 @@ No claim sidecar under `research/claims/` records a tie-break today (a grep for 
 - [x] 7. (4fac301) `write_evaluator_rerun` and `_rerun_claim` lines; T9-T11
 - [x] 8. (256d189) `src/content.config.ts` block and `AGENT_LABELS` entry; `inv check` passes
 - [x] 9. (8b17075) Docs table above
-- [ ] 10. Acceptance test written (e847dee, `pipeline/tests/test_rewrite_acceptance.py`, not run); Brandon runs the live check; record the result in the roadmap
+- [x] 10. Acceptance test written (e847dee, `pipeline/tests/test_rewrite_acceptance.py`); live check passed 2026-11-19 (642f380 fixed the test's duplicate argument): greenpt:gpt-oss-120b, one call, no retry; the narrative and takeaway argue for false, no citation tokens
 - [ ] 11. Tick the RE-BM roadmap checklist with commit refs
