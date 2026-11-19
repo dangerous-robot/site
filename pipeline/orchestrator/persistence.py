@@ -1983,6 +1983,15 @@ def write_evaluator_rerun(
     The claim is written next, then the rest of the sidecar. Otherwise the
     claim's bytes are unchanged.
 
+    When the rerun also rewrote the narrative (``result.rewrite``), the same
+    claim write sets the body to the rewritten narrative and, when the claim
+    had a takeaway, the takeaway to the rewritten one. The record then takes
+    that takeaway as the pipeline's (``takeaway_verdict`` null), and the
+    sidecar's ``rewrite`` block (trigger ``evaluator-rerun``) keeps the text
+    it replaced, an operator's included. Without a rewrite this rerun, the
+    existing ``rewrite`` block and the rewriter's ``models_used`` entry are
+    carried unchanged.
+
     A published or archived claim raises ``ValueError`` before any write:
     its rerun is a pending draft (``write_pending_rerun``).
     """
@@ -1992,6 +2001,8 @@ def write_evaluator_rerun(
     level_clamp = (existing.get("pipeline_run") or {}).get("level_clamp")
     settled = result.consistency
     analyst_record = None
+    rewrite_block = existing.get("rewrite")
+    rewrote = False
     if settled is not None and settled.pipeline_verdict is not None:
         fm, body = parse_frontmatter(claim_path.read_text(encoding="utf-8"))
         verdict = _enum_value(settled.pipeline_verdict)
@@ -2014,6 +2025,15 @@ def write_evaluator_rerun(
                 confidence = Confidence.LOW.value
             fm["verdict"] = verdict
             fm["confidence"] = confidence
+            rewrite = result.rewrite
+            if rewrite is not None:
+                rewrote = True
+                body = rewrite.narrative.rstrip() + "\n"
+                if rewrite.takeaway is not None:
+                    fm["takeaway"] = disk_takeaway = rewrite.takeaway
+                # The takeaway on disk is now the pipeline's, written for the new verdict.
+                takeaway_verdict = None
+                rewrite_block = {**rewrite.block, "confidence": confidence}
             if prior:
                 analyst_record = {**prior, "verdict": verdict, "takeaway": disk_takeaway,
                                   "takeaway_verdict": takeaway_verdict, "rewritten_from": old_verdict}
@@ -2033,6 +2053,8 @@ def write_evaluator_rerun(
     agents_run = ["auditor"]
     if result.consistency is not None and result.consistency.tiebreaker_verdict is not None:
         agents_run.append("tiebreaker")
+    if rewrote:
+        agents_run.append("rewriter")
     auditor_model = config.model_for("auditor")
     return _write_audit_sidecar(
         claim_path=claim_path,
@@ -2052,7 +2074,7 @@ def write_evaluator_rerun(
         # old disagreement, whose output this grade replaces.
         drop_models=("tiebreaker",),
         run_id=config.run_id,
-        rewrite=existing.get("rewrite"),
+        rewrite=rewrite_block,
         restatement=existing.get("restatement"),
     )
 

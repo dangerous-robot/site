@@ -78,7 +78,7 @@ async def rewrite_step(
         rule_applied=comparison.rule_applied,
         deciding_reasoning=deciding_reasoning(comparison),
         replaced_verdict=comparison.primary_verdict.value,
-        narrative=verdict.narrative or "",
+        narrative=(verdict.narrative or "").strip(),
         takeaway=verdict.takeaway or None,
         entity_name=spec.entity.entity_name,
         entity_type=getattr(spec.entity.entity_type, "value", str(spec.entity.entity_type)),

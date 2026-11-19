@@ -518,7 +518,7 @@ def _rerun_evaluator(tmp_path, ref: str):
         tiebreaker=auditor_args(verdict="true", confidence="high"),
     ):
         return CliRunner().invoke(main, [
-            "--model", "test", "--auditor-model", "test", "--tiebreaker-model", "test",
+            "--model", "test", "--auditor-model", "test", "--tiebreaker-model", "test", "--rewriter-model", "test",
             "draft", "--claim", ref, "--rerun", "evaluator", "--repo-root", str(tmp_path),
         ])
 
@@ -542,10 +542,11 @@ def test_rerun_evaluator_records_a_tie_broken_disagreement(tmp_path) -> None:
     assert audit["tiebreaker_verdict"] == "true"
     assert audit["pipeline_verdict"] == "true"
     assert audit["rule_applied"] == "tiebreaker-matched-evaluator"
-    assert data["pipeline_run"]["agents"] == ["auditor", "tiebreaker"]
+    # The settled verdict is not the claim's, so the rewriter ran too (RE-BM).
+    assert data["pipeline_run"]["agents"] == ["auditor", "tiebreaker", "rewriter"]
     assert data["models_used"] == {
         "researcher": "r-model", "ingestor": "i-model", "analyst": "a-model",
-        "auditor": "test", "tiebreaker": "test",
+        "auditor": "test", "tiebreaker": "test", "rewriter": "test",
     }
     # The claim takes the verdict the tie-breaker settled on (a draft rerun in place).
     fm, _ = parse_frontmatter((claim_dir / "claim.md").read_text(encoding="utf-8"))

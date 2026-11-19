@@ -880,6 +880,15 @@ def _print_verify_result(result) -> None:
                 click.echo(f"    - {gap}")
         click.echo("")
 
+    if result.rewrite is not None:
+        click.echo("--- Rewritten Summary ---")
+        click.echo(f"  Narrative:")
+        for line in result.rewrite.narrative.strip().split("\n"):
+            click.echo(f"    {line}")
+        if result.rewrite.takeaway:
+            click.echo(f"  Takeaway:   {result.rewrite.takeaway}")
+        click.echo("")
+
     if result.restatement is not None or (result.finding is not None and result.finding.step == "restate"):
         _print_restatement(result)
         click.echo("")
@@ -1746,10 +1755,12 @@ def _rerun_claim(
         _check_provider_api_keys(ctx.obj.get("analyst_model") or ctx.obj["model"])
         analysis = None
     else:
-        # The tie-breaker runs when the Evaluator disagrees with the claim.
+        # The tie-breaker runs when the Evaluator disagrees with the claim,
+        # and the rewriter when the tie-breaker moves the claim's verdict.
         _check_provider_api_keys([
             ctx.obj.get("auditor_model") or ctx.obj["model"],
             ctx.obj.get("tiebreaker_model") or ctx.obj["model"],
+            ctx.obj.get("rewriter_model") or ctx.obj.get("analyst_model") or ctx.obj["model"],
         ])
         analysis = _stored_analysis(fm, body, root)
 
@@ -1765,9 +1776,13 @@ def _rerun_claim(
         else:
             click.echo(
                 f"Models:    auditor {cfg.model_for('auditor')}, tiebreaker {cfg.model_for('tiebreaker')} "
-                "(when the verdicts differ)"
+                f"(when the verdicts differ), rewriter {cfg.model_for('rewriter')} "
+                "(when the tie-breaker moves the verdict)"
             )
-            writes = "the sidecar in place, and the claim's verdict when the tie-breaker settles on another"
+            writes = (
+                "the sidecar in place, and the claim's verdict, narrative and takeaway "
+                "when the tie-breaker settles on another"
+            )
         if live_status is not None:
             writes = f"a pending draft at {_rel(pending, root)} (the claim is {live_status})"
         click.echo(f"Writes:    {writes}")
@@ -1888,6 +1903,8 @@ def _record_half_claim(
         agents = ["researcher", "ingestor", "analyst", "auditor"]
         if result.consistency is not None and result.consistency.tiebreaker_verdict is not None:
             agents.append("tiebreaker")
+    if result.rewrite is not None or (earlier is not None and "rewriter" in earlier.models_used):
+        agents.append("rewriter")
     if result.restatement is not None or (earlier is not None and earlier.step == "restate"):
         agents.append("restater")
     retries = list(earlier.retries) if earlier is not None else []

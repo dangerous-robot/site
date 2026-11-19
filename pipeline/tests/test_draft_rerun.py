@@ -172,7 +172,7 @@ def _dr(root, *args: str):
     # send a test to a live model.
     return CliRunner().invoke(main, [
         "--model", "test", "--analyst-model", "test", "--auditor-model", "test",
-        "--tiebreaker-model", "test", "--restater-model", "test",
+        "--tiebreaker-model", "test", "--rewriter-model", "test", "--restater-model", "test",
         *args, "--repo-root", str(root),
     ])
 
@@ -632,7 +632,7 @@ def test_rerun_evaluator_on_a_live_claim_writes_a_pending_draft_and_leaves_the_l
     assert sidecar["audit"]["pipeline_verdict"] == "false"
     assert sidecar["human_review"]["reviewed_at"] is None
     assert "refresh" not in sidecar
-    assert sidecar["models_used"] == {**OLD_MODELS, "auditor": "test", "tiebreaker": "test"}
+    assert sidecar["models_used"] == {**OLD_MODELS, "auditor": "test", "tiebreaker": "test", "rewriter": "test"}
     assert sidecar["research"] == RESEARCH
 
 
@@ -885,13 +885,17 @@ def test_an_evaluator_rerun_stop_after_the_verdict_write_leaves_no_stale_grade(t
     assert _sidecar(claim)["audit"] is None
     [finding] = _findings(tmp_path)
     assert (finding["outcome"], finding["step"]) == ("half-claim", "write")
-    assert finding["models_used"] == {"auditor": "test", "tiebreaker": "test"}
+    assert finding["models_used"] == {"auditor": "test", "tiebreaker": "test", "rewriter": "test"}
 
 
 # --------------------------------------------------------------------------- #
 # P1 (stale operator takeaway): an Evaluator rerun that rewrites the verdict     #
 # ties the takeaway on disk to the verdict it was written for (takeaway_verdict) #
 # --------------------------------------------------------------------------- #
+
+# In this section and the next, the rewriter fails (RE-BM, Tie-broken claims
+# get a matching narrative): the verdict-only rewrite is what a failed rewrite
+# falls back to.
 
 OPERATOR_TAKEAWAY = "Operator takeaway for TRUE."
 ANALYST_RECORD_TRUE = {
@@ -913,7 +917,7 @@ def test_an_evaluator_rerun_that_flips_the_verdict_then_an_analyst_rerun_replace
     claim = _repo(tmp_path, verdict="true", confidence="high", fm_extra={"takeaway": OPERATOR_TAKEAWAY},
                   sidecar_extra={"analyst_record": dict(ANALYST_RECORD_TRUE)} if with_record else None)
 
-    with scripted_agents(auditor=auditor_args(verdict="false"), tiebreaker=auditor_args(verdict="false")):
+    with scripted_agents(auditor=auditor_args(verdict="false"), tiebreaker=auditor_args(verdict="false"), rewriter_model=failing_model()):
         result = _rerun(tmp_path, "evaluator")
     assert result.exit_code == 0, result.output
     assert _fm(claim)["verdict"] == "false"
@@ -952,7 +956,7 @@ def test_on_a_published_claim_an_evaluator_rerun_then_an_analyst_rerun_promotes_
                  fm_extra={"takeaway": OPERATOR_TAKEAWAY},
                  sidecar_extra={"analyst_record": dict(ANALYST_RECORD_TRUE)})
 
-    with scripted_agents(auditor=auditor_args(verdict="false"), tiebreaker=auditor_args(verdict="false")):
+    with scripted_agents(auditor=auditor_args(verdict="false"), tiebreaker=auditor_args(verdict="false"), rewriter_model=failing_model()):
         assert _rerun(tmp_path, "evaluator").exit_code == 0
     pending = _claim_path(tmp_path, "pending")
     assert _fm(pending)["verdict"] == "false"
@@ -1046,7 +1050,7 @@ def test_an_operator_takeaway_written_after_a_verdict_changing_evaluator_rerun_s
     """The verdict did not change after the operator wrote the takeaway, so it is kept."""
     claim = _repo(tmp_path, verdict="true", confidence="high", fm_extra={"takeaway": "Analyst takeaway for TRUE."},
                   sidecar_extra={"analyst_record": dict(ANALYST_RECORD_TRUE)})
-    with scripted_agents(auditor=auditor_args(verdict="false"), tiebreaker=auditor_args(verdict="false")):
+    with scripted_agents(auditor=auditor_args(verdict="false"), tiebreaker=auditor_args(verdict="false"), rewriter_model=failing_model()):
         assert _rerun(tmp_path, "evaluator").exit_code == 0
     fm, body = parse_frontmatter(claim.read_text(encoding="utf-8"))
     claim.write_text(serialize_frontmatter({**fm, "takeaway": "Operator takeaway for FALSE."}, body), encoding="utf-8")
@@ -1059,7 +1063,7 @@ def test_an_operator_takeaway_written_after_a_verdict_changing_evaluator_rerun_s
 
 
 def _flip(root, verdict: str) -> None:
-    with scripted_agents(auditor=auditor_args(verdict=verdict), tiebreaker=auditor_args(verdict=verdict)):
+    with scripted_agents(auditor=auditor_args(verdict=verdict), tiebreaker=auditor_args(verdict=verdict), rewriter_model=failing_model()):
         result = _rerun(root, "evaluator")
     assert result.exit_code == 0, result.output
 
@@ -1130,7 +1134,7 @@ def test_an_evaluator_rerun_that_stops_after_the_verdict_rewrite_leaves_the_reco
     with monkeypatch.context() as m:
         m.setattr(persistence, "_store_analyst_record", halt)
         m.setattr(persistence, "_write_audit_sidecar", halt)
-        with scripted_agents(auditor=auditor_args(verdict="false"), tiebreaker=auditor_args(verdict="false")):
+        with scripted_agents(auditor=auditor_args(verdict="false"), tiebreaker=auditor_args(verdict="false"), rewriter_model=failing_model()):
             stopped = _rerun(tmp_path, "evaluator")
     assert stopped.exit_code == 1, stopped.output
     assert _fm(claim)["verdict"] == "false"
@@ -1168,7 +1172,7 @@ def _evaluator_rerun(root, verdict: str):
         agents = {"auditor": auditor_args(verdict="true", confidence="high")}
     else:
         agents = {"auditor": auditor_args(verdict=verdict), "tiebreaker": auditor_args(verdict=verdict)}
-    with scripted_agents(**agents):
+    with scripted_agents(**agents, rewriter_model=failing_model()):
         return _rerun(root, "evaluator")
 
 

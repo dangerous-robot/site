@@ -480,3 +480,118 @@ def test_a_recheck_writes_the_rewritten_narrative_into_the_pending_draft(tmp_pat
     assert _sidecar_of(pending)["rewrite"]["trigger"] == "tie-broken"
     _live_fm, live_body = parse_frontmatter(live.read_text(encoding="utf-8"))
     assert live_body.strip() == "Report at report confirms the claim: it is true."
+
+
+# --------------------------------------------------------------------------- #
+# T9 to T11: ``dr draft --claim <ref> --rerun evaluator``                        #
+# --------------------------------------------------------------------------- #
+
+
+def _rerun_evaluator(tmp_path, claim, **agents):
+    from click.testing import CliRunner
+
+    from orchestrator.cli import main
+
+    ref = claim.relative_to(tmp_path / "research" / "claims").with_suffix("").as_posix()
+    models = ["--model", "test", *[x for a in AGENT_FLAGS for x in (f"--{a}-model", "test")]]
+    with scripted_agents(**agents):
+        result = CliRunner().invoke(main, [
+            *models, "draft", "--claim", ref, "--rerun", "evaluator", "--repo-root", str(tmp_path),
+        ])
+    assert result.exit_code == 0, result.output
+    return result
+
+
+def _findings(tmp_path) -> list[dict]:
+    import yaml
+
+    return [yaml.safe_load(p.read_text(encoding="utf-8"))
+            for p in sorted((tmp_path / "research" / "findings").rglob("*.yaml"))]
+
+
+def _operator_true_claim(tmp_path):
+    """An agreed ``true`` draft whose body and takeaway an operator then rewrote."""
+    write_entity(tmp_path)
+    _draft(tmp_path, analyst={**MOVED["analyst"], "takeaway": ANALYST_TAKEAWAY}, auditor=auditor_args(verdict="true"))
+    path, _fm, _body = _claim(tmp_path)
+    from common.frontmatter import parse_frontmatter, serialize_frontmatter
+
+    fm, _body = parse_frontmatter(path.read_text(encoding="utf-8"))
+    fm["takeaway"] = "The operator's takeaway for true."
+    path.write_text(serialize_frontmatter(fm, "The operator's narrative for true.\n"), encoding="utf-8")
+    return path
+
+
+def test_an_evaluator_rerun_that_moves_the_verdict_rewrites_the_body_and_takeaway(tmp_path) -> None:
+    from tests.loop_harness import REWRITTEN_TAKEAWAY
+
+    path = _operator_true_claim(tmp_path)
+    calls: list[str] = []
+    _rerun_evaluator(tmp_path, path, auditor=MOVED["auditor"], tiebreaker=MOVED["tiebreaker"],
+                     rewriter_model=default_rewriter_model(calls))
+    assert calls == ["rewriter"]
+    _path, fm, body = _claim(tmp_path)
+    assert (fm["verdict"], fm["takeaway"], body.strip()) == ("false", REWRITTEN_TAKEAWAY, REWRITTEN_NARRATIVE)
+    sidecar = _sidecar_of(path)
+    record = sidecar["analyst_record"]
+    assert (record["verdict"], record["takeaway"], record["rewritten_from"]) == ("false", REWRITTEN_TAKEAWAY, "true")
+    assert record.get("takeaway_verdict") is None
+    block = sidecar["rewrite"]
+    assert block["trigger"] == "evaluator-rerun"
+    assert (block["verdict"], block["replaced_verdict"], block["confidence"]) == ("false", "true", fm["confidence"])
+    assert block["replaced"] == {"narrative": "The operator's narrative for true.",
+                                 "takeaway": "The operator's takeaway for true."}
+    assert sidecar["pipeline_run"]["agents"] == ["auditor", "tiebreaker", "rewriter"]
+    assert sidecar["models_used"]["rewriter"] == "test"
+
+
+def test_an_evaluator_rerun_that_keeps_the_verdict_makes_no_rewriter_call_and_carries_the_block(tmp_path) -> None:
+    write_entity(tmp_path)
+    _draft(tmp_path, **MOVED_WITH_TAKEAWAY)
+    path, _fm, _body = _claim(tmp_path)
+    before_claim, before_block = path.read_bytes(), _sidecar_of(path)["rewrite"]
+    calls: list[str] = []
+    _rerun_evaluator(tmp_path, path, auditor=auditor_args(verdict="false"), rewriter_model=default_rewriter_model(calls))
+    assert calls == []
+    assert path.read_bytes() == before_claim
+    sidecar = _sidecar_of(path)
+    assert sidecar["rewrite"] == before_block
+    assert sidecar["models_used"]["rewriter"] == "test"
+
+
+def test_an_evaluator_rerun_whose_rewrite_fails_writes_only_the_verdict(tmp_path) -> None:
+    path = _operator_true_claim(tmp_path)
+    _rerun_evaluator(tmp_path, path, auditor=MOVED["auditor"], tiebreaker=MOVED["tiebreaker"],
+                     rewriter_model=failing_model())
+    _path, fm, body = _claim(tmp_path)
+    assert (fm["verdict"], fm["takeaway"]) == ("false", "The operator's takeaway for true.")
+    assert body.strip() == "The operator's narrative for true."
+    record = _sidecar_of(path)["analyst_record"]
+    assert (record["takeaway_verdict"], record["rewritten_from"]) == ("true", "true")
+    assert "rewrite" not in _sidecar_of(path)
+    [finding] = _findings(tmp_path)
+    assert (finding["step"], finding["outcome"]) == ("rewrite", "partial")
+    assert finding["retries"][0]["error_type"] == "verdict_split"
+
+
+def test_the_evaluator_rerun_dry_run_names_the_rewriter(tmp_path) -> None:
+    from click.testing import CliRunner
+
+    from orchestrator.cli import main
+
+    path = _operator_true_claim(tmp_path)
+    ref = path.relative_to(tmp_path / "research" / "claims").with_suffix("").as_posix()
+    models = ["--model", "test", *[x for a in AGENT_FLAGS for x in (f"--{a}-model", "test")]]
+    result = CliRunner().invoke(main, [
+        *models, "draft", "--claim", ref, "--rerun", "evaluator", "--dry-run", "--repo-root", str(tmp_path),
+    ])
+    assert result.exit_code == 0, result.output
+    assert "rewriter test (when the tie-breaker moves the verdict)" in result.output
+    assert "the claim's verdict, narrative and takeaway" in result.output
+
+
+def test_the_paid_dry_run_report_prints_the_rewritten_summary(tmp_path) -> None:
+    write_entity(tmp_path)
+    result = _draft(tmp_path, "--paid-dry-run", **MOVED)
+    assert "--- Rewritten Summary ---" in result.output
+    assert REWRITTEN_NARRATIVE in result.output
