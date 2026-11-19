@@ -102,7 +102,7 @@ The Markdown body contains the claim narrative -- the human-readable explanation
 | `summary` | string | yes | Max 200 characters; must not paraphrase beyond 30 words |
 | `key_quotes` | string[] | no | Notable direct quotes from the source, as bare page text (no wrapping quotation marks or attribution) |
 
-The Markdown body provides additional context or analysis of the source.
+The Markdown body provides additional context or analysis of the source. The ingestor writes 1-3 factual sentences. When the page holds a table of grades, scores or figures by entity on its subject, the ingestor adds the table after them in a fenced `text` block: the column headings first, then one row per line with cells joined by ` | `, each cell as the page shows it. The block holds at most 40 rows and 4,000 characters; a longer table ends with the line `(table truncated: more rows on the page)`. Nothing checks the rows against the page the way key quotes are checked. The analyst, the Evaluator, the restater and the rewriter see the body under the label "Body (context sentences and any data table)". A stored source is reused by later runs and never rewritten by a recheck; `dr draft --source <url> --force` re-ingests it in place.
 
 ### Claim Audit Sidecar
 

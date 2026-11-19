@@ -245,7 +245,7 @@ Five commands do all the work; `docs/architecture/pipeline-commands.md` has ever
 
 ## Adding a claim or a source
 
-A claim is drafted with `dr draft` (see Adding a product or subject); its sources are found and ingested by the run. To add one page as a source without drafting a claim, such as an editorial page, run `uv run dr draft --source <url>`. It writes `research/sources/<year>/<slug>.md` and nothing else, and asks archive.org to capture the page when no snapshot exists. Add `--paid-dry-run` to print the source file without writing it or asking for a capture (`--dry-run` checks the model key only, for free), and `--force` to overwrite the file of the same URL. A source no claim cites is reported by `dr lint` as `unreferenced-source`.
+A claim is drafted with `dr draft` (see Adding a product or subject); its sources are found and ingested by the run. To add one page as a source without drafting a claim, such as an editorial page, run `uv run dr draft --source <url>`. It writes `research/sources/<year>/<slug>.md` and nothing else, and asks archive.org to capture the page when no snapshot exists. Add `--paid-dry-run` to print the source file without writing it or asking for a capture (`--dry-run` checks the model key only, for free), and `--force` to overwrite the file of the same URL. With `--force`, a page that is already stored is re-ingested into its existing file, whatever year and slug the model picks; runs reuse a stored source and a recheck never rewrites it, so this is how a stored source picks up an ingestor change. A source no claim cites is reported by `dr lint` as `unreferenced-source`.
 
 ## Linting and the pre-commit hook
 
