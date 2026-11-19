@@ -200,14 +200,9 @@ _TABLE_BODY = (
 )
 
 
-def test_a_table_body_reaches_the_analyst_and_evaluator_prompts(tmp_path) -> None:
-    """A data table kept in the body survives the write and the reload, and both
-    graders see its rows under the body label (RE-BS: the FLI grade table)."""
-    from analyst.agent import build_analyst_prompt
-    from auditor.agent import build_auditor_prompt
-    from auditor.models import ClaimBundle, EntityContext, SourceContext
-    from common.instructions import SOURCE_BODY_LABEL
-    from common.models import Category
+def test_a_table_body_survives_the_write_and_the_reload(tmp_path) -> None:
+    """A data table kept in the body reaches later runs unchanged (RE-BS: the FLI
+    grade table); the prompt label is pinned in test_instruction_anchors.py."""
     from orchestrator.persistence import load_source_dict
 
     result = _source_run(
@@ -215,21 +210,7 @@ def test_a_table_body_reaches_the_analyst_and_evaluator_prompts(tmp_path) -> Non
     )
 
     assert result.exit_code == 0, result.output
-    stored = load_source_dict("2025/transparency", tmp_path)
-    assert stored["body"].strip() == _TABLE_BODY
-
-    analyst_prompt = build_analyst_prompt("FLI", "No lab scores above D+", [stored])
-    bundle = ClaimBundle(
-        claim_id="x/y", claim_text="No lab scores above D+",
-        entity=EntityContext(name="FLI", type="company", description="A nonprofit."),
-        topics=[Category.AI_SAFETY], narrative="N.",
-        sources=[SourceContext(id="2025/transparency", title="T", publisher="P", summary="S",
-                               body=stored["body"])],
-    )
-    auditor_prompt = build_auditor_prompt(bundle)
-    for prompt in (analyst_prompt, auditor_prompt):
-        assert f"{SOURCE_BODY_LABEL}:\n{_TABLE_BODY}" in prompt
-        assert "Full text" not in prompt
+    assert load_source_dict("2025/transparency", tmp_path)["body"].strip() == _TABLE_BODY
 
 
 # --------------------------------------------------------------------------- #
@@ -279,6 +260,18 @@ def test_source_force_rewrites_the_stored_file_when_the_model_picks_another_slug
     assert result.exit_code == 0, result.output
     assert _sources(tmp_path) == [existing]
     assert parse_frontmatter(existing.read_text())[0]["title"] == "Brave transparency report"
+
+
+def test_source_without_force_refuses_a_stored_url_under_another_slug(tmp_path) -> None:
+    existing = _existing(tmp_path, "2026/brave-transparency-page", URL)
+    before = existing.read_bytes()
+
+    result = _source_run(tmp_path, URL, {"return_value": httpx.Response(200, html=_HTML)}, _source_args(URL))
+
+    assert result.exit_code == 1, result.output
+    assert _sources(tmp_path) == [existing]
+    assert existing.read_bytes() == before
+    assert "--force" in result.output
 
 
 def test_source_force_does_not_overwrite_another_url(tmp_path) -> None:

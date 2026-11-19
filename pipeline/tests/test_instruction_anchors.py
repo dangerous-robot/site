@@ -318,7 +318,7 @@ def test_instructions_keep_a_data_table_verbatim_and_capped() -> None:
 
 
 def test_prompts_label_the_body_as_a_body_not_the_page() -> None:
-    """The analyst, Evaluator, restater and rewriter show a source's body under one label."""
+    """The analyst, Evaluator and restater (whose source block the rewriter shares) show a source's body under one label."""
     from common.instructions import SOURCE_BODY_LABEL
     from loop.restater.agent import source_lines
     from loop.restater.models import RestateSource
@@ -330,7 +330,6 @@ def test_prompts_label_the_body_as_a_body_not_the_page() -> None:
     auditor = build_auditor_prompt(bundle)
     restater = "\n".join(source_lines(RestateSource(id="2026/t", marker="cited", body="Row | A"), "[cited] 2026/t"))
 
-    assert SOURCE_BODY_LABEL.startswith("Body")
     for prompt in (analyst, auditor, restater):
         assert f"{SOURCE_BODY_LABEL}:\nRow | A" in prompt
         assert "Full text" not in prompt

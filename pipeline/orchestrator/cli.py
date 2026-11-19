@@ -1543,8 +1543,8 @@ def _ingest_source(
     capture the page. ``check_only`` (``--dry-run``) checks the model key and
     prints the plan without fetching anything. Without ``force`` an existing
     file at the slug is refused; with it, only a file holding the same URL is
-    overwritten, and a stored file for this URL is rewritten at its own year
-    and slug.
+    overwritten. A stored file for this URL keeps its own year and slug, so
+    it is refused without ``force`` and rewritten in place with it.
     """
     ingestor_model = ctx.obj.get("ingestor_model") or ctx.obj["model"]
     _check_provider_api_keys(ingestor_model)
@@ -1612,17 +1612,18 @@ def _ingest_source(
                 click.echo(markdown)
                 return 0
 
-            # --force rewrites the file that already holds this URL, whatever
-            # year and slug the model picked this time; a second file for the
-            # same URL would leave the dedup index to pick one by glob order.
-            stored = build_source_url_index(Path(root_str)).get(canonical_key(url)) if force else None
+            # A stored file for this URL keeps its year and slug, whatever the
+            # model picked this time: --force rewrites it and a plain write is
+            # refused. A second file for the same URL would leave the dedup
+            # index to pick one by glob order.
+            stored = build_source_url_index(root).get(canonical_key(url))
             if stored:
                 year, slug = stored.split("/", 1)
                 sf.year, sf.slug = int(year), slug
             # After resolving, an existing file at the slug always has this
             # URL, so --force can only overwrite the same page.
-            resolve_source_slugs([sf], Path(root_str))
-            target_dir = Path(root_str) / "research" / "sources" / str(sf.year)
+            resolve_source_slugs([sf], root)
+            target_dir = root / "research" / "sources" / str(sf.year)
             target_dir.mkdir(parents=True, exist_ok=True)
             target_path = target_dir / f"{sf.slug}.md"
             mode = "w" if force else "x"
