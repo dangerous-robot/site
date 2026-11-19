@@ -34,7 +34,7 @@ Run it from `pipeline/` (or `inv test` from the repo root). Do not run pytest fr
 - `ingestor/` -- Ingestor agent: URL to source file
 - `analyst/` -- Analyst agent: sources and claim to verdict and narrative
 - `auditor/` -- The Evaluator agent (directory rename to `evaluator/` deferred to post-v1)
-- `loop/` -- The one research run (`run`, `rerun`), `StepError`, the error policy (`policy.py`), the blind tie-breaker agent (`tiebreaker/`) and the restater agent (`restater/`, with `restate.py`); returns a result (with a finding when the run was abandoned, recovered, split or partial, the last being a failed restater on a claim that was still written) and writes nothing
+- `loop/` -- The one research run (`run`, `rerun`), `StepError`, the error policy (`policy.py`), the blind tie-breaker agent (`tiebreaker/`), the rewriter agent (`rewriter/`, with `rewrite.py`) and the restater agent (`restater/`, with `restate.py`); returns a result (with a finding when the run was abandoned, recovered, split or partial, the last being a failed rewriter or restater on a claim that was still written) and writes nothing
 - `orchestrator/` -- The `dr` commands (`cli.py`), routing and persistence (`persistence.py`, the one writer)
 - `linter/` -- The static content checks behind `dr lint` (no LLM, no network)
 - `tests/` -- Test suite
