@@ -15,7 +15,7 @@ import pytest
 
 from analyst.agent import VerdictAssessment, build_analyst_prompt
 from auditor.agent import auditor_agent, build_auditor_prompt
-from auditor.models import ClaimBundle, EntityContext, IndependentAssessment
+from auditor.models import ClaimBundle, EntityContext, IndependentAssessment, SourceContext
 from common.models import Category, SubQuestion
 
 
@@ -300,6 +300,40 @@ def test_instructions_ask_for_bare_quotes() -> None:
         "Store each quote as the bare page text: no surrounding quotation marks "
         "and no attribution after it" in text
     )
+
+
+def test_instructions_keep_a_data_table_verbatim_and_capped() -> None:
+    """The ingestor keeps a page's data table in the body (RE-BS: the FLI grade table)."""
+    from ingestor.agent import _SYSTEM_PROMPT
+
+    text = _words(_SYSTEM_PROMPT)
+    for anchor in (
+        "Data table: when the page holds a table of grades, scores or figures by entity",
+        "The first line is the column headings",
+        "Copy each cell exactly as the page shows it. Never add, round, reorder or infer a value.",
+        "Keep at most 40 rows and 4,000 characters, headings included.",
+        "`(table truncated: more rows on the page)`",
+    ):
+        assert anchor in text
+
+
+def test_prompts_label_the_body_as_a_body_not_the_page() -> None:
+    """The analyst, Evaluator, restater and rewriter show a source's body under one label."""
+    from common.instructions import SOURCE_BODY_LABEL
+    from loop.restater.agent import source_lines
+    from loop.restater.models import RestateSource
+
+    src = {"title": "T", "source_id": "2026/t", "publisher": "P", "summary": "S", "body": "Row | A"}
+    analyst = build_analyst_prompt("X", "claim", [src])
+    bundle = _claim_bundle()
+    bundle.sources = [SourceContext(id="2026/t", title="T", publisher="P", summary="S", body="Row | A")]
+    auditor = build_auditor_prompt(bundle)
+    restater = "\n".join(source_lines(RestateSource(id="2026/t", marker="cited", body="Row | A"), "[cited] 2026/t"))
+
+    assert SOURCE_BODY_LABEL.startswith("Body")
+    for prompt in (analyst, auditor, restater):
+        assert f"{SOURCE_BODY_LABEL}:\nRow | A" in prompt
+        assert "Full text" not in prompt
 
 
 GRADE_LIMIT_ANCHORS = (

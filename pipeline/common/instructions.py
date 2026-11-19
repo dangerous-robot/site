@@ -6,6 +6,10 @@ from pathlib import Path
 
 _COMMON_DIR = Path(__file__).resolve().parent
 
+# The label prompts put above a source file's body. The body is the ingest
+# model's context sentences and any data table it kept, not the whole page.
+SOURCE_BODY_LABEL = "Body (context sentences and any data table)"
+
 
 def load_instructions(agent_dir: Path, *fragments: Path) -> str:
     """Load the system prompt from instructions.md, optionally appending shared fragments.

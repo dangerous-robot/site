@@ -20,6 +20,23 @@ You must return a SourceFile with these fields:
 
 ### body:
 - 1-3 sentences of additional context. Factual, not evaluative.
+- Data table: when the page holds a table of grades, scores or figures by
+  entity (company, product, country) on the page's subject, keep the table
+  after the context sentences. Later steps read this file, never the page.
+  - Put the table in a fenced code block that opens with ```text, after a
+    blank line.
+  - The first line is the column headings (for example the company names).
+    Then write each row in page order, its row label first.
+  - Write one row per line, with the row's cells joined by " | ". The fetched
+    text often puts each cell on its own line; join the cells back into
+    their row.
+  - Copy each cell exactly as the page shows it. Never add, round, reorder
+    or infer a value. If you cannot tell which row or column a cell belongs
+    to, leave the table out.
+  - Keep at most 40 rows and 4,000 characters, headings included. When the
+    table is longer, keep the first rows that fit and end the block with the
+    line `(table truncated: more rows on the page)`.
+  - A page with no such table gets no block.
 
 ### slug:
 - Lowercase kebab-case. Derived from the title or topic.

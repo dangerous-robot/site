@@ -11,7 +11,7 @@ from pydantic.json_schema import SkipJsonSchema
 from pydantic_ai import Agent
 
 from analyst.citations import NO_CITATION_FIELDS, has_citation_reference
-from common.instructions import common, load_instructions
+from common.instructions import SOURCE_BODY_LABEL, common, load_instructions
 from common.models import Category, Confidence, EntityType, Independence, SubQuestion, Verdict, VerificationLevel
 from common.utils import slugify
 
@@ -346,7 +346,7 @@ def build_analyst_prompt(
                 for q in src["key_quotes"]:
                     parts.append(f'  - "{q}"')
             if src.get("body"):
-                parts.append(f"Full text:\n{src['body'].strip()}")
+                parts.append(f"{SOURCE_BODY_LABEL}:\n{src['body'].strip()}")
             parts.append("")
     else:
         parts.append("## Source materials")

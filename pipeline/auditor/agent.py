@@ -6,7 +6,7 @@ from pathlib import Path
 
 from pydantic_ai import Agent
 
-from common.instructions import common, load_instructions
+from common.instructions import SOURCE_BODY_LABEL, common, load_instructions
 from .models import ClaimBundle, IndependentAssessment
 
 
@@ -63,7 +63,7 @@ def build_auditor_prompt(bundle: ClaimBundle) -> str:
                 for quote in src.key_quotes:
                     parts.append(f'  - "{quote}"')
             if src.body.strip():
-                parts.append(f"Full text:\n{src.body.strip()}")
+                parts.append(f"{SOURCE_BODY_LABEL}:\n{src.body.strip()}")
             parts.append("")
     else:
         parts.append("## Source Materials")

@@ -13,7 +13,7 @@ from pathlib import Path
 
 from pydantic_ai import Agent, ModelRetry, RunContext
 
-from common.instructions import common, load_instructions
+from common.instructions import SOURCE_BODY_LABEL, common, load_instructions
 from loop.restater.models import RestateBundle, RestatementProposal, RestateSource, RestaterDeps
 
 _INSTRUCTIONS = load_instructions(Path(__file__).resolve().parent, common("verdict-scale.md"))
@@ -82,4 +82,4 @@ def source_lines(src: RestateSource, header: str) -> list[str]:
     if src.key_quotes:
         lines.append("Key quotes:")
         lines += [f"- {q}" for q in src.key_quotes]
-    return lines + ["Text:", src.body.strip()]
+    return lines + [f"{SOURCE_BODY_LABEL}:", src.body.strip()]

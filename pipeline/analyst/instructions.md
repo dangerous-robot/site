@@ -117,7 +117,7 @@ RULES:
   with the claim's central assertion at all -- they circle it without touching it.
 - For claims with a vocabulary placeholder ("one of (A, B, C ...)"), before
   concluding `unverified` you MUST reason through each option explicitly using
-  ALL source material, including the full text sections, not only key quotes.
+  ALL source material, including each source's body, not only key quotes.
   Named regulatory or exchange references are conclusive: a source stating the
   entity complies with NASDAQ or NYSE requirements is direct evidence that the
   entity is publicly-traded -- treat it as conclusive, not as ambiguous background.

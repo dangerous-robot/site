@@ -963,7 +963,7 @@ def _print_draft_plan(
 @click.option("--claim", "claim_ref", default=None, metavar="REF", help="Re-run a draft claim's stored statement in place (needs --force or --paid-dry-run; --force --dry-run checks it for free), rerun one agent with --rerun, or attach a criterion with --criterion; a published or archived claim reruns with dr recheck --claim or --rerun")
 @click.option("--dry-run", is_flag=True, help="Free check: run every check that would refuse the run or its write and print what a real run would do; no model call, no search call, nothing written")
 @click.option("--paid-dry-run", is_flag=True, help="Paid: run the loop with its model and search calls and print the result; write nothing and never ask archive.org to capture a page")
-@click.option("--force", is_flag=True, help="Overwrite the claim file if present (with --source: the source file of the same URL); a published or archived claim is refused (dr recheck --claim writes a pending draft)")
+@click.option("--force", is_flag=True, help="Overwrite the claim file if present (with --source: the stored source file of the same URL, at its own year and slug); a published or archived claim is refused (dr recheck --claim writes a pending draft)")
 @click.option("--repo-root", default=None, type=click.Path(exists=True))
 @click.option("--max-sources", default=None, type=int, help="Target number of successful sources to pass to the analyst (default: VerifyConfig.max_sources)")
 @click.option("--candidate-pool-size", default=None, type=int, help="Max URLs to attempt before stopping (default: VerifyConfig.candidate_pool_size)")
@@ -1543,7 +1543,8 @@ def _ingest_source(
     capture the page. ``check_only`` (``--dry-run``) checks the model key and
     prints the plan without fetching anything. Without ``force`` an existing
     file at the slug is refused; with it, only a file holding the same URL is
-    overwritten.
+    overwritten, and a stored file for this URL is rewritten at its own year
+    and slug.
     """
     ingestor_model = ctx.obj.get("ingestor_model") or ctx.obj["model"]
     _check_provider_api_keys(ingestor_model)
@@ -1561,7 +1562,8 @@ def _ingest_source(
     from ingestor.agent import IngestorDeps, archive_after_ingest, ingestor_agent
     from ingestor.arxiv_affiliation import arxiv_corporate_lab
     from loop import StepError, check_ingested_source
-    from orchestrator.persistence import resolve_source_slugs, source_markdown
+    from common.canonical_url import canonical_key
+    from orchestrator.persistence import build_source_url_index, resolve_source_slugs, source_markdown
 
     root_str = str(root)
     do_write = write
@@ -1610,6 +1612,13 @@ def _ingest_source(
                 click.echo(markdown)
                 return 0
 
+            # --force rewrites the file that already holds this URL, whatever
+            # year and slug the model picked this time; a second file for the
+            # same URL would leave the dedup index to pick one by glob order.
+            stored = build_source_url_index(Path(root_str)).get(canonical_key(url)) if force else None
+            if stored:
+                year, slug = stored.split("/", 1)
+                sf.year, sf.slug = int(year), slug
             # After resolving, an existing file at the slug always has this
             # URL, so --force can only overwrite the same page.
             resolve_source_slugs([sf], Path(root_str))
