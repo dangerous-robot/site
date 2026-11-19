@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+// The file's own "# Changelog" is the page's h1.
+import { Content } from '../../CHANGELOG.md';
+---
+<Base title="Changelog" description="What changed on Dangerous Robot in each release since version 1.0.0-beta.3: the site, the research pipeline and the research content." layout="reading">
+  <article class="reading">
+    <Breadcrumb crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Changelog' },
+    ]} />
+    <Content />
+  </article>
+</Base>
+
+<style>
+  article :global(h2) {
+    margin-top: var(--space-2xl);
+  }
+</style>
