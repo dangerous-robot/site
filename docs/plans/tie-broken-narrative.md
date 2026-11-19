@@ -1,6 +1,6 @@
 # Tie-broken claims get a matching narrative
 
-**Status**: Reviewed, in progress
+**Status**: Reviewed; code and docs done, Brandon's paid live check left
 **Last updated**: 2026-11-18
 **Roadmap**: `docs/v1.0.0-roadmap.md` RE-BM (Tie-broken claims get a matching narrative), beta.11, minor
 **Decision**: D2 (rewrite the summary for the settled verdict), 2026-10-15, as cited in the roadmap's RE-BM section. `docs/decisions.md` has no 2026-10-15 entry, so the roadmap text is the only written source.
@@ -12,6 +12,7 @@ Line numbers below are as of commit 5900986. The cited files under `pipeline/` d
 | Date | Reviewer | What changed |
 |---|---|---|
 | 2026-11-18 | agent review against b4b90e7 | C1 to C5 stand. Beta.10 became beta.11. Added the review findings R1 to R6 below (grade-limit anchor test, the rerun's key check, the half-claim agent list, the rerun's confidence cap, the harness default rewriter, the paid-dry-run report). Promoted from `docs/plans/drafts/` |
+| 2026-11-18 | implementation | The Evaluator-rerun record keeps `takeaway_verdict` as null, not removed, as the rerun already writes it when no takeaway is on disk; the keep rule reads both the same. The verdict-only takeaway tests in `test_draft_rerun.py` now script a failing rewriter, since that write is the path a failed rewrite keeps |
 
 ## Review findings (2026-11-18)
 
@@ -137,7 +138,7 @@ Also: add `"rewrite"` to `_SIDECAR_KEYS` (`persistence.py:981`); add `rewrite: z
 The keep rule treats a takeaway on disk as the pipeline's when it equals `analyst_record.takeaway` (`persistence.py:556-568`). So the rewritten takeaway must be recorded there:
 
 - Run path: pass the rewritten takeaway as the `takeaway=` argument to `_write_claim_file` (`:1380`); `updated_analyst_record` then records it (`:623-626`). In the record `write_claim_run` passes to `_write_audit_sidecar` (`:1407-1411`), override `"takeaway"` with the rewritten one too.
-- Rerun path: with a rewrite, the record is `{**prior, "verdict": new, "takeaway": <takeaway as written>, "rewritten_from": old}` with `takeaway_verdict` removed; written in the same pre-claim sidecar edit as today (`drop_audit_and_record`). Without a rewrite (failed), today's `takeaway_verdict` logic stands.
+- Rerun path: with a rewrite, the record is `{**prior, "verdict": new, "takeaway": <takeaway as written>, "rewritten_from": old}` with `takeaway_verdict` null; written in the same pre-claim sidecar edit as today (`drop_audit_and_record`). Without a rewrite (failed), today's `takeaway_verdict` logic stands.
 
 Result: the next forced run with the same verdict may replace the rewritten takeaway; an operator edit made after the rewrite is kept while the verdict holds.
 
@@ -219,13 +220,13 @@ No claim sidecar under `research/claims/` records a tie-break today (a grep for 
 ## Steps
 
 - [x] 1. Review this plan; add a Review history row; promote to `docs/plans/tie-broken-narrative.md`; link it from the roadmap RE-BM Status line
-- [ ] 2. Register the work item (`python3 scripts/release-gate/work_item.py start`, `release-triage` skill)
-- [ ] 3. Wiring: `AgentName`, `AGENT_NAMES`, `FailureStep`, `STEPS`, `STEP_ON_EXHAUSTION`, `_STEP_AGENTS`, `VerifyConfig` fields and `model_for`, `--rewriter-model`, conftest fixture, harness override
-- [ ] 4. `pipeline/loop/rewriter/` (`agent.py`, `models.py`, `instructions.md`) and `pipeline/loop/rewrite.py` (`needs_rewrite`, `rewrite_step`); T1, T2, T14
-- [ ] 5. `_rewrite` in `run.py`, called from `run` and `rerun(agent="evaluator")`; finding carry rules; restater narrative (C2); T3-T7
-- [ ] 6. Writers: `write_claim_run`, `_write_audit_sidecar` `rewrite` key, `_SIDECAR_KEYS`, `write_analyst_rerun` drop; T8, T12, T13
-- [ ] 7. `write_evaluator_rerun` and `_rerun_claim` lines; T9-T11
-- [ ] 8. `src/content.config.ts` block and `AGENT_LABELS` entry; `inv check` passes
-- [ ] 9. Docs table above
-- [ ] 10. Acceptance test written; Brandon runs the live check; record the result in the roadmap
+- [x] 2. Register the work item (`python3 scripts/release-gate/work_item.py start`, `release-triage` skill)
+- [x] 3. (6aaf02c) Wiring: `AgentName`, `AGENT_NAMES`, `FailureStep`, `STEPS`, `STEP_ON_EXHAUSTION`, `_STEP_AGENTS`, `VerifyConfig` fields and `model_for`, `--rewriter-model`, conftest fixture, harness override
+- [x] 4. (10d3f12, b7d2f9e) `pipeline/loop/rewriter/` (`agent.py`, `models.py`, `instructions.md`) and `pipeline/loop/rewrite.py` (`needs_rewrite`, `rewrite_step`); T1, T2, T14
+- [x] 5. (041b909) `_rewrite` in `run.py`, called from `run` and `rerun(agent="evaluator")`; finding carry rules; restater narrative (C2); T3-T7
+- [x] 6. (28c0191) Writers: `write_claim_run`, `_write_audit_sidecar` `rewrite` key, `_SIDECAR_KEYS`, `write_analyst_rerun` drop; T8, T12, T13
+- [x] 7. (4fac301) `write_evaluator_rerun` and `_rerun_claim` lines; T9-T11
+- [x] 8. (256d189) `src/content.config.ts` block and `AGENT_LABELS` entry; `inv check` passes
+- [x] 9. (8b17075) Docs table above
+- [ ] 10. Acceptance test written (e847dee, `pipeline/tests/test_rewrite_acceptance.py`, not run); Brandon runs the live check; record the result in the roadmap
 - [ ] 11. Tick the RE-BM roadmap checklist with commit refs
