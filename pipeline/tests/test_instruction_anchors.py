@@ -312,7 +312,7 @@ GRADE_LIMIT_ANCHORS = (
 
 @pytest.mark.parametrize(
     "module",
-    ["analyst.agent", "auditor.agent", "loop.tiebreaker.agent", "loop.restater.agent"],
+    ["analyst.agent", "auditor.agent", "loop.tiebreaker.agent", "loop.restater.agent", "loop.rewriter.agent"],
 )
 def test_grade_limit_is_read_as_a_limit_not_a_grade(module: str) -> None:
     """Every agent that grades a claim reads "no company exceeds C-" as a limit, not a C- grade."""

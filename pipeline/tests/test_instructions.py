@@ -74,3 +74,12 @@ class TestAgentInstructionsWiring:
         assert (agent_dir / "instructions.md").exists()
         expected = load_instructions(agent_dir, common("verdict-scale.md"))
         assert restater_agent._system_prompts[0] == expected
+
+    def test_rewriter_loads_instructions(self):
+        """RE-BM (Tie-broken claims get a matching narrative): the rewriter's instructions, with the verdict scale appended."""
+        from common.instructions import common
+        from loop.rewriter.agent import rewriter_agent
+        agent_dir = Path(__file__).resolve().parent.parent / "loop" / "rewriter"
+        assert (agent_dir / "instructions.md").exists()
+        expected = load_instructions(agent_dir, common("verdict-scale.md"))
+        assert rewriter_agent._system_prompts[0] == expected

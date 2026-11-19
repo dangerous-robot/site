@@ -201,6 +201,39 @@ def default_restater_model() -> FunctionModel:
     return FunctionModel(_fn)
 
 
+REWRITTEN_NARRATIVE = "Rewritten for the settled verdict: Report 1 gives a lower share."
+REWRITTEN_TAKEAWAY = "The share was lower than the claim says."
+
+
+def rewriter_args(*, narrative: str = REWRITTEN_NARRATIVE, takeaway: str | None = None) -> dict:
+    """The rewriter's scripted ``RewriteOutput`` (``custom_output_args``)."""
+    out = {"narrative": narrative}
+    if takeaway is not None:
+        out["takeaway"] = takeaway
+    return out
+
+
+def default_rewriter_model(calls: list | None = None) -> FunctionModel:
+    """The harness rewriter when a test scripts none: a takeaway only when the prompt gave one.
+
+    The rewriter falls back to the analyst's model, so an unscripted one
+    could reach a developer's ``DR_ANALYST_MODEL``. ``calls`` (a list) gains
+    one entry per model run.
+    """
+
+    async def _fn(messages, info: AgentInfo) -> ModelResponse:
+        if calls is not None:
+            calls.append("rewriter")
+        prompt = "\n".join(
+            str(p.content) for m in messages for p in getattr(m, "parts", []) if isinstance(p, UserPromptPart)
+        )
+        sent = "Takeaway written for the replaced verdict:" in prompt
+        args = rewriter_args(takeaway=REWRITTEN_TAKEAWAY if sent else None)
+        return ModelResponse(parts=[ToolCallPart(tool_name=info.output_tools[0].name, args=args)])
+
+    return FunctionModel(_fn)
+
+
 def evaluated_candidate(raw: dict, rank: int, **overrides) -> dict:
     """``raw`` as the loop's code-side checks write it into the sidecar block.
 
@@ -410,6 +443,8 @@ def scripted_agents(
     tiebreaker_model=None,
     restater: dict | None = None,
     restater_model=None,
+    rewriter: dict | None = None,
+    rewriter_model=None,
 ):
     """Put every agent on a scripted model and patch the search executor.
 
@@ -422,7 +457,9 @@ def scripted_agents(
     do the same for the restater (RE-AU, Restate inside the loop); with
     neither it is ``default_restater_model()``: ``restater_args()`` with the
     run's entity name in each candidate, so a weak scripted verdict on any
-    entity still gets a block. The loop's own
+    entity still gets a block. ``rewriter`` and ``rewriter_model`` do the
+    same for the rewriter; with neither it is ``default_rewriter_model()``.
+    The loop's own
     ``Agent.override`` calls are made no-ops so the scripted models survive them.
     """
     from analyst.agent import analyst_agent, verdict_only_agent
@@ -454,6 +491,11 @@ def scripted_agents(
     restater_override = (
         restater_agent.override(model=restater_m) if restater_agent is not None else nullcontext()
     )
+    from loop.rewriter.agent import rewriter_agent
+
+    rewriter_m = rewriter_model or (
+        TestModel(custom_output_args=rewriter) if rewriter is not None else default_rewriter_model()
+    )
     with (
         research_planner_agent.override(model=TestModel(custom_output_args=planner or planner_args())),
         url_scorer_agent.override(model=TestModel(custom_output_args=scorer or scorer_args())),
@@ -463,6 +505,7 @@ def scripted_agents(
         auditor_agent.override(model=auditor_m),
         tiebreaker_override,
         restater_override,
+        rewriter_agent.override(model=rewriter_m),
         patch("researcher.decomposed.execute_searches", side_effect=search or fake_execute_searches()),
         patch.object(Agent, "override", side_effect=lambda **kw: nullcontext()),
     ):
