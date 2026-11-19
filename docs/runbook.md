@@ -287,9 +287,10 @@ Site push:
 
 1. `inv check` passes on the commit being pushed.
 2. Each changed page has had a copy review (`copy-review` skill).
-3. The agent lists the commits since the last tag, grouped as site, research pipeline and research content, names the version it will tag, and Brandon says yes to that list.
+3. The release's section of `CHANGELOG.md` lists what a reader would notice under Site, Research pipeline and Research content, checked against `git log <last tag>..HEAD`, and has had a copy review. Format: `docs/plans/changelog.md`.
+4. The agent lists the commits since the last tag, grouped as site, research pipeline and research content, names the version it will tag, and Brandon says yes to that list.
 
-Beta release: the three above, and:
+Beta release: the four above, and:
 
 - Every entry on the `**Next beta (beta.N):**` line of the roadmap's `## Plan` is closed, or Brandon has moved it off the line. An entry whose only open lines are checks that can run only after the push (a first scheduled run, a CI job on the deploy) counts as closed for this check; those lines stay open and close after the live check.
 - Each new or changed published claim has Brandon's sign-off and a copy review.
@@ -307,7 +308,8 @@ An agent that is asked to skip a check says so and names the check before doing 
    - the Site line no longer lists items that ship in this release;
    - rows of § Changes in flight in `docs/research-content.md` whose target is beta.N are removed;
    - an item whose only open lines are after-push checks says so on its **Status** line.
-3. Commit, then tag, check and push. One push command carries the branch and the tag, so the branch never arrives without its tag:
+3. In `CHANGELOG.md`, rename `## Unreleased (version <version>)` to `## Version <version> (Month D, YYYY)`, with the same Pacific date, in the same commit. `npm run test:site` fails when `VERSION.md` names the new version and the heading still says Unreleased. After the tag, start the next `## Unreleased (version ...)` section when the first change for the next release lands.
+4. Commit, then tag, check and push. One push command carries the branch and the tag, so the branch never arrives without its tag:
 
 ```bash
 git tag -a v1.0.0-beta.N -m "v1.0.0-beta.N"

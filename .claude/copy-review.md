@@ -13,6 +13,7 @@ Reports: .claude/archive/copy-review/
 | src/pages/**/*.astro, src/content/**/*.md | page |
 | src/components/**, src/layouts/** | ui |
 | docs/decisions.md, docs/mission-and-voice.md | page |
+| CHANGELOG.md | changelog |
 | docs/**, handoff/** | brandon |
 
 The two `docs/` files are `page` so nothing auto-applies there: one holds the decided copy, the other quotes
