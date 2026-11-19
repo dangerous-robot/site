@@ -26,4 +26,5 @@ A statement such as "no company exceeds C-" or "none scores above C-" sets an up
 
 - When the source's limit is at or below the claim's limit, the source supports the claim. "None scores above D" supports "none score above D+".
 - When the source's limit is above the claim's limit, the source neither supports nor contradicts the claim. "No company exceeds C-" leaves open whether the best grade is D+ or C-. Look for the actual grades.
-- Only a grade actually given above the claim's limit contradicts the claim. A claim "none score above D+" is true when the best grade given is D+ or lower.
+- Only a grade actually given above the claim's limit contradicts the claim. A claim "none score above D+" is true when the grades cover every company the claim names and the best grade given is D+ or lower.
+- Grades for only some of the companies support the claim only for the companies they name. Two D+ grades out of nine graded companies leave the other seven open.

@@ -306,7 +306,8 @@ GRADE_LIMIT_ANCHORS = (
     "C- is above D+, and D+ is above D.",
     "It does not say that any company received a C-.",
     "When the source's limit is above the claim's limit, the source neither supports nor contradicts the claim.",
-    "A claim \"none score above D+\" is true when the best grade given is D+ or lower.",
+    "A claim \"none score above D+\" is true when the grades cover every company the claim names and the best grade given is D+ or lower.",
+    "Grades for only some of the companies support the claim only for the companies they name.",
 )
 
 
