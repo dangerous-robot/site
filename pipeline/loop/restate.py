@@ -323,7 +323,12 @@ async def restate_step(
         pipeline_verdict=Verdict(verdict).value,
         pipeline_confidence=Confidence(confidence).value,
         tiebreak_rule=comparison.rule_applied if comparison.tiebreaker_verdict is not None else None,
-        narrative=result.analyst_output.verdict.narrative if result.analyst_output else "",
+        # The narrative the claim will show: the rewritten one when the
+        # tie-breaker moved the verdict, since the analyst's argues for another.
+        narrative=(
+            result.rewrite.narrative if result.rewrite is not None
+            else result.analyst_output.verdict.narrative if result.analyst_output else ""
+        ),
         evidence_gaps=list(comparison.evidence_gaps),
         entity_name=spec.entity.entity_name,
         entity_aliases=list(spec.entity.aliases or []),

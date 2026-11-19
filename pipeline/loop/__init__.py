@@ -1,4 +1,4 @@
-"""The one claim run: research, ingest, analyse, evaluate, tie-break, restate.
+"""The one claim run: research, ingest, analyse, evaluate, tie-break, rewrite, restate.
 
 ``run`` takes a ``ClaimSpec`` and a ``VerifyConfig`` and returns a
 ``VerificationResult``; ``rerun`` runs the Analyst or the Evaluator alone over

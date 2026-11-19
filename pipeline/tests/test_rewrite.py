@@ -7,7 +7,7 @@ model (``tests/loop_harness.py``); no case makes a paid call.
 from __future__ import annotations
 
 import pytest
-from pydantic_ai.messages import ModelResponse, ToolCallPart, UserPromptPart
+from pydantic_ai.messages import ModelResponse, ToolCallPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
 from analyst.agent import AnalystOutput, EntityResolution, VerdictAssessment
@@ -18,14 +18,25 @@ from loop import VerificationResult
 from loop.rewrite import deciding_reasoning, needs_rewrite, rewrite_step
 from tests.loop_harness import (
     ENTITY_NAME,
+    REWRITTEN_NARRATIVE,
     analyst_args,
+    auditor_args,
     capturing_model,
     claim_spec,
+    default_rewriter_model,
+    failing_model,
     loop_config,
     rewriter_args,
     scripted_agents,
     write_entity,
 )
+
+# A tie-break that moves the verdict: analyst true, Evaluator and tie-breaker false.
+MOVED = {
+    "analyst": analyst_args(verdict="true", narrative="Report at report confirms the claim: it is true."),
+    "auditor": auditor_args(verdict="false"),
+    "tiebreaker": auditor_args(verdict="false"),
+}
 
 SOURCES = [
     {"source_id": "2026/report-one", "title": "Report One", "publisher": "Pub", "kind": "report",
@@ -156,8 +167,6 @@ async def test_a_verdict_key_is_rejected_and_asked_for_again(tmp_path) -> None:
 
 
 async def test_a_rewriter_that_never_answers_returns_a_failure(tmp_path) -> None:
-    from tests.loop_harness import failing_model
-
     rewrite, failure = await _step(tmp_path, _comparison("true", "false", "false"), model=failing_model())
     assert rewrite is None
     assert (failure.step, failure.agent) == ("rewriter", "rewriter")
@@ -205,3 +214,125 @@ def test_rewriter_output_has_only_the_narrative_and_the_takeaway() -> None:
     from loop.rewriter.models import RewriteOutput
 
     assert set(RewriteOutput.model_fields) == {"narrative", "takeaway"}
+
+
+# --------------------------------------------------------------------------- #
+# T3 to T7: the step inside ``loop.run``                                        #
+# --------------------------------------------------------------------------- #
+
+
+async def _run(tmp_path, *, config=None, **agents):
+    import loop
+
+    write_entity(tmp_path)
+    with scripted_agents(**agents):
+        return await loop.run(claim_spec(tmp_path), config or loop_config(tmp_path, transport_backoff_s=(0.0, 0.0)))
+
+
+async def test_a_tie_break_that_moves_the_verdict_rewrites_once(tmp_path) -> None:
+    calls: list[str] = []
+    prompts: list[str] = []
+    analyst = {**MOVED["analyst"], "cited_sources": ["2026/report", "2026/second-report"]}
+    result = await _run(
+        tmp_path, analyst=analyst, auditor=MOVED["auditor"], tiebreaker=MOVED["tiebreaker"],
+        rewriter_model=capturing_model(prompts, rewriter_args(), calls=calls, name="rewriter"),
+    )
+    assert calls == ["rewriter"]
+    assert result.rewrite is not None and result.rewrite.narrative == REWRITTEN_NARRATIVE
+    assert result.rewrite.block["trigger"] == "tie-broken"
+    assert result.rewrite.block["replaced_verdict"] == "true" and result.rewrite.block["verdict"] == "false"
+    # The analyst's output is left as it was: the writer picks the rewrite.
+    assert result.analyst_output.verdict.narrative == "Report at report confirms the claim: it is true."
+    finding = result.finding
+    assert (finding.step, finding.outcome) == ("tiebreak", "split")
+    assert finding.models_used["rewriter"] == "test"
+    # Only the sources the verdict was graded on (the cited ones) are sent.
+    assert prompts[0].count("\nSource ") == 2
+    assert "Title: Report at report" in prompts[0] and "Title: Report at second-report" in prompts[0]
+    assert "Report at third-report" not in prompts[0]
+
+
+@pytest.mark.parametrize(
+    ("auditor", "tiebreaker"),
+    [
+        (auditor_args(verdict="true"), None),                                # agreed
+        (auditor_args(verdict="false"), auditor_args(verdict="true")),       # matched the analyst
+    ],
+)
+async def test_no_rewrite_when_the_analysts_verdict_stands(tmp_path, auditor, tiebreaker) -> None:
+    calls: list[str] = []
+    restated: list[str] = []
+    result = await _run(
+        tmp_path, analyst=MOVED["analyst"], auditor=auditor, tiebreaker=tiebreaker,
+        rewriter_model=default_rewriter_model(calls),
+        restater_model=_counting_restater(restated),
+    )
+    assert calls == []
+    assert result.rewrite is None
+    if tiebreaker is not None:
+        assert result.consistency.rule_applied == "tiebreaker-matched-analyst"
+        assert restated == ["restater"], "a tie-break that matched the analyst still restates"
+
+
+def _counting_restater(calls: list[str]) -> FunctionModel:
+    from tests.loop_harness import default_restater_model
+
+    inner = default_restater_model()
+
+    async def _fn(messages, info):
+        calls.append("restater")
+        return await inner.function(messages, info)
+
+    return FunctionModel(_fn)
+
+
+async def test_a_rewriter_failure_keeps_the_claim_writable(tmp_path) -> None:
+    calls: list[str] = []
+    restated: list[str] = []
+    result = await _run(
+        tmp_path, **MOVED, rewriter_model=failing_model(calls=calls), restater_model=_counting_restater(restated),
+    )
+    assert calls == ["run", "run"], "a flaw: one retry, then the run goes on"
+    assert result.rewrite is None
+    assert result.consistency.pipeline_verdict == Verdict.FALSE
+    assert "Rewriter failed; the claim keeps the analyst's narrative" in result.errors
+    finding = result.finding
+    assert (finding.step, finding.outcome, finding.rule) == ("rewrite", "partial", "flaw-retry")
+    assert finding.retries[0]["error_type"] == "verdict_split"
+    assert finding.retries[0]["message"] == "analyst true, evaluator false, tie-breaker false"
+    assert restated == ["restater"], "the restater still runs"
+    assert finding.models_used["restater"] == "test"
+
+
+async def test_a_rewriter_and_restater_failure_leave_one_restate_finding(tmp_path) -> None:
+    result = await _run(tmp_path, **MOVED, rewriter_model=failing_model(), restater_model=failing_model())
+    finding = result.finding
+    assert (finding.step, finding.outcome) == ("restate", "partial")
+    assert [r["step"] for r in finding.retries[:2]] == ["tiebreak", "rewrite"]
+    assert finding.retries[1]["error_type"] == "model_error"
+    assert {"rewriter", "restater", "tiebreaker"} <= set(finding.models_used)
+    assert result.errors[-2:] == [
+        "Rewriter failed; the claim keeps the analyst's narrative",
+        "Restater failed; the claim is written without a restatement",
+    ]
+
+
+async def test_uncited_by_title_is_recomputed_from_the_rewritten_narrative(tmp_path) -> None:
+    analyst = {**MOVED["analyst"], "cited_sources": ["2026/report", "2026/second-report"]}
+    # The analyst names "Report at report" only; the rewrite names both.
+    agreed = await _run(tmp_path / "a", analyst=analyst, auditor=auditor_args(verdict="true"))
+    assert agreed.uncited_by_title == ["2026/second-report"]
+    moved = await _run(
+        tmp_path / "b", analyst=analyst, auditor=MOVED["auditor"], tiebreaker=MOVED["tiebreaker"],
+        rewriter=rewriter_args(narrative="Report at report and Report at second-report give a lower share."),
+    )
+    assert moved.uncited_by_title == []
+
+
+async def test_the_restater_sees_the_rewritten_narrative(tmp_path) -> None:
+    prompts: list[str] = []
+    from tests.loop_harness import restater_args
+
+    await _run(tmp_path, **MOVED, restater_model=capturing_model(prompts, restater_args()))
+    assert REWRITTEN_NARRATIVE in prompts[0]
+    assert "it is true." not in prompts[0]

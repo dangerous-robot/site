@@ -1,11 +1,11 @@
-"""The claim run: ``run`` (research, ingest, analyse, evaluate, tie-break, restate) and ``rerun`` (one agent).
+"""The claim run: ``run`` (research, ingest, analyse, evaluate, tie-break, rewrite, restate) and ``rerun`` (one agent).
 
 Every step runs under the error policy (``loop/policy.py``): a failed step is
 retried by its rule with the earlier steps' outputs kept in memory, and a
 run that is abandoned, recovered or settled by the tie-breaker leaves a
-finding on ``VerificationResult.finding``. A restater that fails after the
-verdict is settled costs only the restatement: the finding's outcome is
-``partial`` and the run is not abandoned. No step asks a person anything.
+finding on ``VerificationResult.finding``. A rewriter or a restater that
+fails after the verdict is settled costs only its own output: the finding's
+outcome is ``partial`` and the run is not abandoned. No step asks a person anything.
 """
 
 from __future__ import annotations
@@ -34,6 +34,7 @@ from loop.ingest import _addresses_with_aliases, _build_source_dict, _ingest_cla
 from loop.recheck import _recheck_cached_sources
 from loop.policy import STEP_ON_EXHAUSTION, Rule, classify_exception, is_http_status, rule_for
 from loop.restate import needs_restatement, restate_step
+from loop.rewrite import needs_rewrite, rewrite_step
 from loop.research import _apply_url_dedup, _research, _warn_uncovered
 from loop.spec import ClaimSpec, VerificationResult, VerifyConfig, _cfg_repo_root
 from orchestrator.entity_resolution import entity_identity_for
@@ -454,6 +455,60 @@ async def _evaluate_and_settle(
     return True
 
 
+async def _after_settled_step(
+    driver: _Driver, cfg: VerifyConfig, name: str, attempt: Callable[[], Awaitable[object]],
+) -> tuple[object, _StepFailure | None]:
+    """Run a step that follows the settled verdict (rewrite, restate) under the error policy.
+
+    Such a step never abandons the run, but the run may already hold a
+    finding (a ``split``, or a ``partial`` from the rewrite). A failure
+    replaces that finding, so the earlier one is carried at the front of the
+    new finding's ``retries`` with its message. A success adds the step's
+    agent to the earlier finding, with the retry when the step needed one.
+    """
+    earlier = driver.finding
+    out, failed = await driver.step(name, attempt)
+    if earlier is None:
+        return out, failed
+    if failed is None:
+        # The earlier finding was built before this step ran, so it names
+        # neither this agent's model nor a retry it needed.
+        agent = _STEP_AGENTS[name]
+        earlier.models_used.setdefault(agent, cfg.model_for(agent))
+        if driver.recovered and driver.recovered[-1][0] == name:
+            earlier.retries.append(_retry_entry(*driver.recovered[-1]))
+    elif driver.finding is not None:
+        carried = [r for r in earlier.retries if r not in driver.finding.retries]
+        carried.append({
+            "step": earlier.step, "error_type": earlier.error.get("error_type"), "rule": earlier.rule,
+            "attempts": earlier.attempts, "message": earlier.error.get("message"),
+        })
+        driver.finding.retries[:0] = carried
+    return out, failed
+
+
+async def _rewrite(
+    driver: _Driver,
+    result: VerificationResult,
+    spec: ClaimSpec,
+    cfg: VerifyConfig,
+    *,
+    sources: list[dict],
+    trigger: str,
+) -> None:
+    """The rewrite step; on failure the claim keeps the analyst's narrative and the finding is ``partial``."""
+
+    async def attempt():
+        rewrite, failure = await rewrite_step(result, spec, cfg, sources=sources, trigger=trigger)
+        return rewrite if rewrite is not None else _agent_failure(failure)
+
+    rewrite, failed = await _after_settled_step(driver, cfg, "rewrite", attempt)
+    if failed is None:
+        result.rewrite = rewrite
+    else:
+        result.errors.append("Rewriter failed; the claim keeps the analyst's narrative")
+
+
 async def _restate(
     driver: _Driver,
     result: VerificationResult,
@@ -463,35 +518,17 @@ async def _restate(
     cited_ids: list[str],
     trigger: str,
 ) -> None:
-    """The restate step; on failure the run goes on with no block and a ``partial`` finding.
-
-    A failure after a tie-break replaces the run's ``split`` finding, so the
-    split is carried in the new finding's ``retries`` with its message; a
-    success after a tie-break adds the restater to the split finding, with
-    the retry when the restater needed one.
-    """
-    split = driver.finding if driver.finding is not None and driver.finding.outcome == "split" else None
+    """The restate step; on failure the run goes on with no block and a ``partial`` finding."""
 
     async def attempt():
         block, failure = await restate_step(result, spec, cfg, cited_ids=cited_ids, trigger=trigger)
         return block if block is not None else _agent_failure(failure)
 
-    block, failed = await driver.step("restate", attempt)
+    block, failed = await _after_settled_step(driver, cfg, "restate", attempt)
     if failed is None:
         result.restatement = block
-        if split is not None:
-            # The split finding was built before the restater ran, so it
-            # names neither the restater's model nor a retry it needed.
-            split.models_used.setdefault("restater", cfg.model_for("restater"))
-            if driver.recovered and driver.recovered[-1][0] == "restate":
-                split.retries.append(_retry_entry(*driver.recovered[-1]))
-        return
-    result.errors.append("Restater failed; the claim is written without a restatement")
-    if split is not None and driver.finding is not None:
-        driver.finding.retries.insert(0, {
-            "step": "tiebreak", "error_type": "verdict_split", "rule": Rule.TIEBREAKER.value,
-            "attempts": split.attempts, "message": split.error.get("message"),
-        })
+    else:
+        result.errors.append("Restater failed; the claim is written without a restatement")
 
 
 async def run(
@@ -508,7 +545,8 @@ async def run(
     3. Analyst: synthesize sources into a claim with verdict
     4. Evaluator: independently assess the claim
     5. Tie-break a disagreement (``loop/tiebreaker/``)
-    6. Restate a weak or tie-broken verdict (``loop/restater/``)
+    6. Rewrite the narrative for a verdict the tie-breaker moved (``loop/rewriter/``)
+    7. Restate a weak or tie-broken verdict (``loop/restater/``)
 
     The Evaluator and the tie-breaker grade ``spec.statement``;
     ``spec.grading_rule`` reaches every agent that grades. Each step follows
@@ -694,7 +732,22 @@ async def run(
                     progress("  ! %s", result.errors[-1])
                 return driver.finish(result)
 
-            # Step 5: restate a weak or tie-broken verdict. A failure here
+            # Step 5: rewrite the narrative and takeaway when the tie-breaker
+            # moved the verdict. A failure keeps the settled verdict and the
+            # analyst's narrative.
+            if needs_rewrite(result.consistency):
+                say("  › Rewriting the summary")
+                logger.info("Rewriting the summary for the settled verdict...")
+                await _rewrite(driver, result, spec, cfg, sources=cited_sources, trigger="tie-broken")
+                if result.rewrite is not None:
+                    result.uncited_by_title = uncited_by_title(
+                        result.analyst_output.verdict.model_copy(update={"narrative": result.rewrite.narrative}),
+                        result.sources,
+                    )
+                elif cfg.show_progress:
+                    progress("  ! %s", result.errors[-1])
+
+            # Step 6: restate a weak or tie-broken verdict. A failure here
             # keeps the settled verdict; the claim is written without a block.
             trigger = needs_restatement(result.consistency)
             if trigger is not None:
@@ -726,7 +779,8 @@ async def rerun(
     ``agent`` is ``"analyst"`` (assess ``spec.statement`` from ``sources``,
     then fit the level to every stored source, the claim's listed sources;
     ``consistency`` stays None) or ``"evaluator"`` (grade ``analyst_output``
-    against ``sources``, then settle a disagreement with the tie-breaker).
+    against ``sources``, then settle a disagreement with the tie-breaker and
+    rewrite the claim's narrative when the settled verdict is not the claim's).
     Each step follows the same error policy as in ``run``, and
     ``result.finding`` records a retried, abandoned or tie-broken rerun. The
     Evaluator grades ``spec.statement``, as in ``run``.
@@ -761,7 +815,9 @@ async def rerun(
             return driver.finish(result)
 
         result.analyst_output = analyst_output
-        await _evaluate_and_settle(
+        settled = await _evaluate_and_settle(
             driver, result, spec, config, result.sources, lambda *a, **kw: None,
         )
+        if settled and needs_rewrite(result.consistency):
+            await _rewrite(driver, result, spec, config, sources=result.sources, trigger="evaluator-rerun")
     return driver.finish(result)

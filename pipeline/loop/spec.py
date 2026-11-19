@@ -16,6 +16,7 @@ from common.logging_setup import new_run_id, run_id_var
 from common.models import DEFAULT_MODEL, AgentName, BlockedReason, FailureInfo, SubQuestion
 from common.timeouts import ingest_budget_with_wayback_s
 from ingestor.models import SourceFile
+from loop.rewriter.models import RewriteResult
 from orchestrator.entity_resolution import ResolvedEntity
 
 
@@ -220,6 +221,10 @@ class VerificationResult(BaseModel):
     # The sidecar's ``restatement`` block for a weak or tie-broken verdict
     # (``loop/restate.py``), or None when the restater did not run or failed.
     restatement: dict | None = None
+    # The narrative and takeaway rewritten for a verdict the tie-breaker moved,
+    # with the sidecar's ``rewrite`` block (``loop/rewrite.py``); None when the
+    # rewriter did not run or failed.
+    rewrite: RewriteResult | None = Field(default=None, exclude=True)
     # Ids in the analyst's ``cited_sources`` whose title the narrative never
     # names; recorded as ``analyst_record.uncited_by_title``.
     uncited_by_title: list[str] = Field(default_factory=list)
