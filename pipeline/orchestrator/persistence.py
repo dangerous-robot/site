@@ -981,7 +981,7 @@ def mark_forced_rewrite(claim_path: Path, *, clear_sign_off: bool = False) -> bo
 _SIDECAR_KEYS = frozenset({
     "schema_version", "pipeline_run", "models_used", "research", "sub_questions",
     "sources_consulted", "refresh", "audit", "human_review", "analyst_record",
-    "restatement",
+    "rewrite", "restatement",
 })
 
 
@@ -1001,6 +1001,7 @@ def _write_audit_sidecar(
     keep_other_models: bool = False,
     drop_models: tuple[str, ...] = (),
     run_id: str | None = None,
+    rewrite: dict | None = None,
     restatement: dict | None = None,
     restates: str | None = None,
 ) -> Path:
@@ -1028,10 +1029,11 @@ def _write_audit_sidecar(
     ``run_id`` is written as ``pipeline_run.run_id``, so the sidecar names the
     run that wrote it.
 
-    ``restatement`` is the run's ``restatement`` block, written after
-    ``analyst_record``. The key is this function's, so a write that passes
-    none drops an existing block: a caller that rewrites the sidecar without
-    a new full run passes the existing block to keep it.
+    ``rewrite`` (the rewriter's block, ``loop/rewrite.py``) and
+    ``restatement`` (the run's ``restatement`` block) are written after
+    ``analyst_record``, in that order. Both keys are this function's, so a
+    write that passes none drops an existing block: a caller that rewrites
+    the sidecar without a new full run passes the existing block to keep it.
 
     ``restates`` (the ref of the claim this one restates) is not this
     function's key: it is carried forward like any other, and a passed value
@@ -1178,6 +1180,8 @@ def _write_audit_sidecar(
     sidecar_data["human_review"] = human_review
     if analyst_record is not None:
         sidecar_data["analyst_record"] = analyst_record
+    if rewrite is not None:
+        sidecar_data["rewrite"] = rewrite
     if restatement is not None:
         sidecar_data["restatement"] = restatement
     sidecar_data.update(carried)
@@ -1307,10 +1311,15 @@ def write_claim_run(
     note (``result.level_clamp``) is recorded here in
     ``pipeline_run.level_clamp``.
 
-    The sidecar's ``restatement`` block is the run's (``result.restatement``):
-    a run that did not restate drops an older block, and the restater is
-    listed among the agents only when its block is written. ``restates`` is
-    the ref of the claim this run restates (``dr draft --restates``).
+    When the rewriter ran (``result.rewrite``), the claim's body and
+    ``takeaway`` are the rewritten ones, and ``analyst_record.takeaway``
+    records the rewritten takeaway as the pipeline's, so the takeaway keep
+    rule does not count it as an operator's. The sidecar's ``rewrite`` and
+    ``restatement`` blocks are the run's (``result.rewrite``,
+    ``result.restatement``): a run without one drops an older block, and the
+    rewriter and the restater are listed among the agents only when their
+    block is written. ``restates`` is the ref of the claim this run restates
+    (``dr draft --restates``).
 
     ``target`` is the claim file path; it defaults to the entity's claim
     directory under ``claims_base`` plus ``claim_slug``. Raises
@@ -1361,6 +1370,10 @@ def write_claim_run(
         # whichever side's verdict won. A capped level the analyst chose
         # keeps its confidence, and lint's confidence-cap-violation flags it.
         confidence = Confidence.LOW
+    rewrite = result.rewrite
+    narrative, takeaway = ao.verdict.narrative, ao.verdict.takeaway
+    if rewrite is not None:
+        narrative, takeaway = rewrite.narrative, rewrite.takeaway
     written = _write_claim_file(
         title=spec.statement,
         statement=spec.statement,
@@ -1369,7 +1382,7 @@ def write_claim_run(
         topics=topics,
         verdict=verdict,
         confidence=confidence,
-        narrative=ao.verdict.narrative,
+        narrative=narrative,
         claim_slug=claim_slug,
         source_ids=source_ids,
         repo_root=repo_root,
@@ -1377,7 +1390,7 @@ def write_claim_run(
         status=status,
         criteria_slug=spec.criteria_slug,
         seo_title=ao.verdict.seo_title,
-        takeaway=ao.verdict.takeaway,
+        takeaway=takeaway,
         uncited_by_title=result.uncited_by_title,
         claims_base=claims_base,
         **verdict_write_kwargs(ao.verdict),
@@ -1385,6 +1398,8 @@ def write_claim_run(
     agents_run = ["researcher", "ingestor", "analyst", "auditor"]
     if settled is not None and settled.tiebreaker_verdict is not None:
         agents_run.append("tiebreaker")
+    if rewrite is not None:
+        agents_run.append("rewriter")
     if result.restatement is not None:
         agents_run.append("restater")
     _write_audit_sidecar(
@@ -1408,9 +1423,11 @@ def write_claim_run(
             **analyst_record_for(ao.verdict, uncited_by_title=result.uncited_by_title),
             "title": spec.statement,
             "verdict": _enum_value(verdict),
+            **({"takeaway": takeaway} if takeaway is not None else {}),
         },
         level_clamp=level_clamp,
         run_id=config.run_id,
+        rewrite={**rewrite.block, "confidence": _enum_value(confidence)} if rewrite is not None else None,
         restatement=result.restatement,
         restates=restates,
     )
@@ -2035,6 +2052,7 @@ def write_evaluator_rerun(
         # old disagreement, whose output this grade replaces.
         drop_models=("tiebreaker",),
         run_id=config.run_id,
+        rewrite=existing.get("rewrite"),
         restatement=existing.get("restatement"),
     )
 
@@ -2062,7 +2080,9 @@ def write_analyst_rerun(
     --claim <ref> --rerun evaluator`` grades the new one), so a writer that
     stops part-way leaves no stale grade. Then the sidecar: ``pipeline_run`` names the analyst only
     with this run's level fit note, the analyst's ``models_used`` entry is
-    replaced, the auditor's and tie-breaker's dropped and the others kept, and ``research``, ``sub_questions``, each
+    replaced, the auditor's, tie-breaker's and rewriter's dropped and the
+    others kept, the ``rewrite`` block dropped (the narrative is the
+    analyst's again), and ``research``, ``sub_questions``, each
     ``sources_consulted`` entry, ``restatement``, ``human_review`` and
     unknown keys are carried forward.
 
@@ -2140,8 +2160,9 @@ def write_analyst_rerun(
         },
         level_clamp=result.level_clamp,
         keep_other_models=True,
-        # ``audit`` is null, so no Evaluator or tie-breaker output is on disk.
-        drop_models=("auditor", "tiebreaker"),
+        # ``audit`` is null, so no Evaluator or tie-breaker output is on disk,
+        # and the narrative is the analyst's again, so no rewriter output is.
+        drop_models=("auditor", "tiebreaker", "rewriter"),
         run_id=config.run_id,
         restatement=existing.get("restatement"),
     )

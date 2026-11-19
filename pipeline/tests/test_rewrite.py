@@ -336,3 +336,147 @@ async def test_the_restater_sees_the_rewritten_narrative(tmp_path) -> None:
     await _run(tmp_path, **MOVED, restater_model=capturing_model(prompts, restater_args()))
     assert REWRITTEN_NARRATIVE in prompts[0]
     assert "it is true." not in prompts[0]
+
+
+# --------------------------------------------------------------------------- #
+# T3, T8, T12, T13: the writers                                                  #
+# --------------------------------------------------------------------------- #
+
+AGENT_FLAGS = ("researcher", "analyst", "auditor", "ingestor", "tiebreaker", "rewriter", "restater")
+ANALYST_TAKEAWAY = "Every source confirms the figure."
+MOVED_WITH_TAKEAWAY = {**MOVED, "analyst": {**MOVED["analyst"], "takeaway": ANALYST_TAKEAWAY}}
+
+
+def _draft(tmp_path, *extra: str, **agents):
+    from click.testing import CliRunner
+
+    from orchestrator.cli import main
+    from tests.loop_harness import ENTITY_REF, SENTENCE
+
+    # Every agent named on the command line, so a developer's .env (DR_*_MODEL) cannot leak in.
+    models = ["--model", "test", *[x for a in AGENT_FLAGS for x in (f"--{a}-model", "test")]]
+    with scripted_agents(**agents):
+        result = CliRunner().invoke(main, [
+            *models, "draft", "--entity", ENTITY_REF, SENTENCE, "--skip-wayback",
+            "--repo-root", str(tmp_path), *extra,
+        ])
+    assert result.exit_code == 0, result.output
+    return result
+
+
+def _claim(tmp_path):
+    from common.frontmatter import parse_frontmatter
+    from tests.loop_harness import written_claims
+
+    path = written_claims(tmp_path)[0]
+    fm, body = parse_frontmatter(path.read_text(encoding="utf-8"))
+    return path, fm, body
+
+
+def _sidecar_of(path) -> dict:
+    import yaml
+
+    return yaml.safe_load(path.with_suffix(".audit.yaml").read_text(encoding="utf-8"))
+
+
+def _set(path, **fields) -> None:
+    from common.frontmatter import parse_frontmatter, serialize_frontmatter
+
+    fm, body = parse_frontmatter(path.read_text(encoding="utf-8"))
+    fm.update(fields)
+    path.write_text(serialize_frontmatter(fm, body), encoding="utf-8")
+
+
+def test_a_tie_broken_draft_writes_the_rewritten_narrative_and_takeaway(tmp_path) -> None:
+    from tests.loop_harness import REWRITTEN_TAKEAWAY
+
+    write_entity(tmp_path)
+    _draft(tmp_path, **MOVED_WITH_TAKEAWAY)
+    path, fm, body = _claim(tmp_path)
+    assert fm["verdict"] == "false"
+    assert body.strip() == REWRITTEN_NARRATIVE
+    assert fm["takeaway"] == REWRITTEN_TAKEAWAY
+    sidecar = _sidecar_of(path)
+    assert sidecar["analyst_record"]["takeaway"] == REWRITTEN_TAKEAWAY
+    assert sidecar["rewrite"] == {
+        "schema_version": 1, "model": "test", "trigger": "tie-broken", "verdict": "false",
+        "confidence": "medium", "replaced_verdict": "true",
+        "replaced": {"narrative": "Report at report confirms the claim: it is true.", "takeaway": ANALYST_TAKEAWAY},
+    }
+    agents = sidecar["pipeline_run"]["agents"]
+    assert agents.index("tiebreaker") + 1 == agents.index("rewriter")
+    assert sidecar["models_used"]["rewriter"] == "test"
+    assert list(sidecar).index("rewrite") < list(sidecar).index("restatement")
+
+
+def test_an_agreed_draft_writes_no_rewrite_block(tmp_path) -> None:
+    write_entity(tmp_path)
+    _draft(tmp_path, analyst=MOVED["analyst"], auditor=auditor_args(verdict="true"))
+    path, _fm, body = _claim(tmp_path)
+    sidecar = _sidecar_of(path)
+    assert "rewrite" not in sidecar and "rewriter" not in sidecar["models_used"]
+    assert body.strip() == "Report at report confirms the claim: it is true."
+
+
+def test_a_later_forced_run_replaces_the_rewritten_takeaway_and_keeps_an_operators(tmp_path) -> None:
+    write_entity(tmp_path)
+    _draft(tmp_path, **MOVED_WITH_TAKEAWAY)
+    path, _fm, _body = _claim(tmp_path)
+    # Same verdict, agreed: the rewritten takeaway was the pipeline's, so the new one replaces it.
+    agreed_false = {"analyst": {**analyst_args(verdict="false"), "takeaway": "The analyst's new takeaway."},
+                    "auditor": auditor_args(verdict="false")}
+    _draft(tmp_path, "--force", **agreed_false)
+    _path, fm, _body = _claim(tmp_path)
+    assert fm["takeaway"] == "The analyst's new takeaway."
+    assert "rewrite" not in _sidecar_of(path), "a run that did not rewrite drops the block"
+
+    # An operator takeaway written after a rewrite is kept while the verdict holds.
+    _draft(tmp_path, "--force", **MOVED_WITH_TAKEAWAY)
+    _set(path, takeaway="The operator wrote this.")
+    _draft(tmp_path, "--force", **agreed_false)
+    _path, fm, _body = _claim(tmp_path)
+    assert fm["takeaway"] == "The operator wrote this."
+
+
+def test_an_analyst_rerun_drops_the_rewrite_block_and_the_rewriter(tmp_path) -> None:
+    import asyncio
+
+    import loop
+    from orchestrator.persistence import load_source_dict, write_analyst_rerun
+
+    write_entity(tmp_path)
+    _draft(tmp_path, **MOVED_WITH_TAKEAWAY)
+    path, fm, _body = _claim(tmp_path)
+    assert "rewrite" in _sidecar_of(path)
+    sources = [load_source_dict(s, tmp_path) for s in fm["sources"]]
+    spec, cfg = claim_spec(tmp_path), loop_config(tmp_path)
+    with scripted_agents(analyst=analyst_args(verdict="false")):
+        result = asyncio.run(loop.rerun(spec, cfg, sources, agent="analyst"))
+    write_analyst_rerun(path, result, spec, cfg, repo_root=tmp_path)
+    sidecar = _sidecar_of(path)
+    assert "rewrite" not in sidecar
+    assert "rewriter" not in sidecar["models_used"]
+
+
+def test_a_recheck_writes_the_rewritten_narrative_into_the_pending_draft(tmp_path) -> None:
+    import asyncio
+
+    import loop
+    from common.frontmatter import parse_frontmatter
+    from orchestrator.persistence import pending_path_for, write_pending_recheck
+
+    write_entity(tmp_path)
+    _draft(tmp_path, analyst=MOVED["analyst"], auditor=auditor_args(verdict="true"))
+    live, _fm, _body = _claim(tmp_path)
+    _set(live, status="published")
+    spec, cfg = claim_spec(tmp_path), loop_config(tmp_path)
+    with scripted_agents(**MOVED):
+        result = asyncio.run(loop.run(spec, cfg))
+    pending = write_pending_recheck(result, spec, cfg, repo_root=tmp_path, live_path=live)
+    assert pending == pending_path_for(live, tmp_path)
+    fm, body = parse_frontmatter(pending.read_text(encoding="utf-8"))
+    assert fm["verdict"] == "false"
+    assert body.strip() == REWRITTEN_NARRATIVE
+    assert _sidecar_of(pending)["rewrite"]["trigger"] == "tie-broken"
+    _live_fm, live_body = parse_frontmatter(live.read_text(encoding="utf-8"))
+    assert live_body.strip() == "Report at report confirms the claim: it is true."
