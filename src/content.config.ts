@@ -163,6 +163,14 @@ const auditSchema = z.object({
   analyst_record: z.object({
     uncited_by_title: z.array(z.string()).optional(),
   }).loose().optional(),
+  // The rewriter's record when the tie-breaker moved the verdict: the verdict
+  // the narrative was rewritten for and the text it replaced. Loose: the
+  // pipeline owns its fields and the site reads none of them.
+  rewrite: z.object({
+    schema_version: z.number().optional(),
+    trigger: z.string().optional(),
+    verdict: z.string().optional(),
+  }).loose().optional(),
   // Ranked restatement candidates for a weak or tie-broken verdict, until the
   // claim is approved or archived (kept while a pick awaits its run). Loose so one off-list value from a model
   // (a frame, say) cannot fail the site build.

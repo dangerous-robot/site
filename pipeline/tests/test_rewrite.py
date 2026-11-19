@@ -595,3 +595,16 @@ def test_the_paid_dry_run_report_prints_the_rewritten_summary(tmp_path) -> None:
     result = _draft(tmp_path, "--paid-dry-run", **MOVED)
     assert "--- Rewritten Summary ---" in result.output
     assert REWRITTEN_NARRATIVE in result.output
+
+
+def test_site_schema_and_claim_page_know_the_rewriter() -> None:
+    """The sidecar's ``rewrite`` block is declared, optional, and the claim page labels the agent."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    source = (root / "src" / "content.config.ts").read_text(encoding="utf-8")
+    block = source[source.index("const auditSchema = z.object({"):]
+    declaration = block[block.index("\n  rewrite: z.object({"):block.index("\n  restatement:")]
+    assert "}).loose().optional()," in declaration
+    page = (root / "src" / "pages" / "research" / "claims" / "[...slug].astro").read_text(encoding="utf-8")
+    assert 'rewriter: "Rewriter",' in page
