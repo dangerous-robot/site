@@ -14,7 +14,7 @@ from pathlib import Path
 from pydantic_ai import Agent, ModelRetry, RunContext
 
 from common.instructions import common, load_instructions
-from loop.restater.models import RestateBundle, RestatementProposal, RestaterDeps
+from loop.restater.models import RestateBundle, RestatementProposal, RestateSource, RestaterDeps
 
 _INSTRUCTIONS = load_instructions(Path(__file__).resolve().parent, common("verdict-scale.md"))
 
@@ -64,17 +64,22 @@ def build_restater_prompt(bundle: RestateBundle) -> str:
         lines.append(f"Description: {bundle.entity_description}")
     lines += ["", f"Return between 2 and {bundle.max_candidates} candidates.", "", "Sources:"]
     for src in bundle.sources:
-        lines += [
-            "",
-            f"[{src.marker}] {src.id}",
-            f"Title: {src.title}",
-            f"Publisher: {src.publisher}",
-            f"Kind: {src.kind}",
-            f"independence: {src.independence}",
-            f"Summary: {src.summary}",
-        ]
-        if src.key_quotes:
-            lines.append("Key quotes:")
-            lines += [f"- {q}" for q in src.key_quotes]
-        lines += ["Text:", src.body.strip()]
+        lines += source_lines(src, f"[{src.marker}] {src.id}")
     return "\n".join(lines)
+
+
+def source_lines(src: RestateSource, header: str) -> list[str]:
+    """One source as a prompt shows it, under ``header``; the rewriter's prompt uses it too."""
+    lines = [
+        "",
+        header,
+        f"Title: {src.title}",
+        f"Publisher: {src.publisher}",
+        f"Kind: {src.kind}",
+        f"independence: {src.independence}",
+        f"Summary: {src.summary}",
+    ]
+    if src.key_quotes:
+        lines.append("Key quotes:")
+        lines += [f"- {q}" for q in src.key_quotes]
+    return lines + ["Text:", src.body.strip()]

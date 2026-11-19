@@ -12,6 +12,7 @@ from pathlib import Path
 from pydantic_ai import Agent, ModelRetry, RunContext
 
 from common.instructions import common, load_instructions
+from loop.restater.agent import source_lines
 from loop.rewriter.models import RewriteBundle, RewriteOutput, RewriterDeps
 
 _INSTRUCTIONS = load_instructions(Path(__file__).resolve().parent, common("verdict-scale.md"))
@@ -56,17 +57,5 @@ def build_rewriter_prompt(bundle: RewriteBundle) -> str:
         lines.append(f"Type: {bundle.entity_type}")
     lines += ["", "Sources:"]
     for i, src in enumerate(bundle.sources, 1):
-        lines += [
-            "",
-            f"Source {i}",
-            f"Title: {src.title}",
-            f"Publisher: {src.publisher}",
-            f"Kind: {src.kind}",
-            f"independence: {src.independence}",
-            f"Summary: {src.summary}",
-        ]
-        if src.key_quotes:
-            lines.append("Key quotes:")
-            lines += [f"- {q}" for q in src.key_quotes]
-        lines += ["Text:", src.body.strip()]
+        lines += source_lines(src, f"Source {i}")
     return "\n".join(lines)
