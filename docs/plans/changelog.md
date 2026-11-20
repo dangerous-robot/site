@@ -21,7 +21,7 @@ A changelog in the repo (`CHANGELOG.md`) and a public `/changelog/` page that re
 - Heading: `## Version 1.0.0-beta.N (Month D, YYYY)`, with the tag date (`git log -1 --format=%cs <tag>`). Site pushes (`beta.N.1`) get their own section.
 - While a beta is in progress, the top section is `## Unreleased (version 1.0.0-beta.N)`. In the release commit, it becomes `## Version 1.0.0-beta.N (date)`.
 - Each release has three `###` groups, in this order: `Site`, `Research pipeline`, `Research content`. An empty group says "No changes."
-- Entries are one plain sentence each, about what a reader sees or what the pipeline now does. No work-item IDs, commit hashes, file paths or command names.
+- Entries name only changes a reader would notice or care about, in one short clause each. No reasons, mechanics, timing of later steps, or minor moves and wording edits. No work-item IDs, commit hashes, file paths or command names.
 - Left out: CI, dependency and security bumps, agent tooling and release checks.
 - Links are site-relative and end in a slash (`trailingSlash: "always"`). A link to a claim must point to a published or archived claim, because drafts are not built in production.
 
