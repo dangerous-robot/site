@@ -309,7 +309,7 @@ An agent that is asked to skip a check says so and names the check before doing 
    - the Site line no longer lists items that ship in this release;
    - rows of § Changes in flight in `docs/research-content.md` whose target is beta.N are removed;
    - an item whose only open lines are after-push checks says so on its **Status** line.
-3. In `CHANGELOG.md`, rename `## Unreleased (version <version>)` to `## Version <version> (Month D, YYYY)`, with the same Pacific date, in the same commit. `npm run test:site` fails when `VERSION.md` names the new version and the heading still says Unreleased. After the tag, start the next `## Unreleased (version ...)` section when the first change for the next release lands.
+3. In `CHANGELOG.md`, add the date to the release's heading in the same commit: `## Version <version>` becomes `## Version <version> (Month D, YYYY)`, with the same Pacific date. `npm run test:site` fails when `VERSION.md` names the new version and the heading has no date. A group with no entries is left out. After the tag, start the next `## Version <next version>` section, with no date, when the first change for the next release lands.
 4. Commit, then tag, check and push. One push command carries the branch and the tag, so the branch never arrives without its tag:
 
 ```bash

@@ -14,13 +14,14 @@ A changelog in the repo (`CHANGELOG.md`) and a public `/changelog/` page that re
   - Research content is summarized, not listed claim by claim: "Nine new claims published", "Two claims rechecked". A claim is named, with a link, only when it is important, for example a homepage claim or a verdict that flipped.
   - There is no per-claim link list and no `#corrections` anchor. A correction shows on its claim page; the changelog intro links `/corrections/` once.
   - The Watch page is credited to beta.9.
+  - Present-tense headings and no empty groups, as § Format says. The two "Brave Browser is hosted on renewable energy" entries (beta.4 verdict change, beta.7 removal) are left out.
 
 ## Format of CHANGELOG.md
 
 - `# Changelog`, an intro paragraph, then one `##` section per release, newest first.
 - Heading: `## Version 1.0.0-beta.N (Month D, YYYY)`, with the tag date (`git log -1 --format=%cs <tag>`). Site pushes (`beta.N.1`) get their own section.
-- While a beta is in progress, the top section is `## Unreleased (version 1.0.0-beta.N)`. In the release commit, it becomes `## Version 1.0.0-beta.N (date)`.
-- Each release has three `###` groups, in this order: `Site`, `Research pipeline`, `Research content`. An empty group says "No changes."
+- While a beta is in progress, its section is already named `## Version 1.0.0-beta.N`, with no date. The release commit adds the date. The file is written in the present tense at every stage: no "Unreleased", no "yet".
+- A release lists up to three `###` groups, in this order: `Site`, `Research pipeline`, `Research content`. A group with no entries is left out, heading included.
 - Entries name only changes a reader would notice or care about, in one short clause each. No reasons, mechanics, timing of later steps, or minor moves and wording edits. No work-item IDs, commit hashes, file paths or command names.
 - Left out: CI, dependency and security bumps, agent tooling and release checks.
 - Links are site-relative and end in a slash (`trailingSlash: "always"`). A link to a claim must point to a published or archived claim, because drafts are not built in production.
@@ -44,8 +45,8 @@ The page imports `CHANGELOG.md` as a Markdown component. The file's own `# Chang
 
 `changelogProblems(text, version, claimStatus)` in `src/lib/changelog.ts` returns a list of problems:
 
-- The top `##` heading is `Version <VERSION.md>`, or `Unreleased (version V)` where V is not the `VERSION.md` version. An `Unreleased` heading that names the version in `VERSION.md` means the release commit forgot to rename it.
-- Every `##` section has the three `###` groups, in order, and no others.
+- The top `##` heading is `Version V` or `Version V (date)`. With the `VERSION.md` version it needs the date, because the release commit adds it. With any other version it has no date: that section is the release in progress.
+- Every `##` section has one or more of the three `###` groups, in order, and no others. A group heading with nothing under it is a problem.
 - Every `/research/claims/<path>/` link names a claim whose status is `published` or `archived`.
 
 ## Checks that see a new page
@@ -61,7 +62,7 @@ The page imports `CHANGELOG.md` as a Markdown component. The file's own `# Chang
 ## Status checklist
 
 - [x] Plan and decisions
-- [x] `CHANGELOG.md` backfilled from beta.3 to beta.10, plus Unreleased (beta.11)
+- [x] `CHANGELOG.md` backfilled from beta.3 to beta.10, plus the beta.11 section
 - [x] `/changelog/` page and the `/research` link
 - [x] Format check and e2e test
 - [x] Runbook § Releasing step and the release-status line

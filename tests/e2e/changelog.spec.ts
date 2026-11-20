@@ -8,7 +8,7 @@ test('the changelog page renders the release sections', async ({ page }) => {
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('h1')).toHaveText('Changelog');
   // The heading format is checked against VERSION.md in src/lib/changelog.test.ts.
-  await expect(page.locator('h2').first()).toContainText(/^(Unreleased|Version) /);
+  await expect(page.locator('h2').first()).toContainText(/^Version /);
   await expect(page.locator('h3', { hasText: 'Research content' }).first()).toBeVisible();
 });
 

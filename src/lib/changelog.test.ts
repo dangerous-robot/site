@@ -5,33 +5,45 @@ import { changelogProblems } from './changelog';
 import { researchClaims } from './matrixTestFixtures';
 import { SITE_VERSION } from './version';
 
-const groups = '### Site\n\nNo changes.\n\n### Research pipeline\n\nNo changes.\n\n### Research content\n\nNo changes.\n\n';
+const groups = '### Site\n\n- a\n\n### Research pipeline\n\n- b\n\n### Research content\n\n- c\n\n';
 const claims = new Map([['a/live', 'published'], ['a/old', 'archived'], ['a/wip', 'draft']]);
 
 describe('changelogProblems', () => {
-  test('accepts an Unreleased section for the next version above the current release', () => {
-    const text = `# Changelog\n\n## Unreleased (version 1.0.0-beta.2)\n\n${groups}## Version 1.0.0-beta.1 (October 4, 2026)\n\n${groups}`;
+  test('accepts an undated section for the release in progress', () => {
+    const text = `# Changelog\n\n## Version 1.0.0-beta.2\n\n${groups}## Version 1.0.0-beta.1 (October 4, 2026)\n\n${groups}`;
     assert.deepEqual(changelogProblems(text, '1.0.0-beta.1', claims), []);
   });
 
-  test('accepts a top section named for the current version', () => {
+  test('accepts a dated top section named for the current version', () => {
     assert.deepEqual(changelogProblems(`## Version 1.0.0-beta.2 (November 1, 2026)\n\n${groups}`, '1.0.0-beta.2', claims), []);
   });
 
-  test('flags an Unreleased section left unrenamed after the version bump', () => {
-    const [problem] = changelogProblems(`## Unreleased (version 1.0.0-beta.2)\n\n${groups}`, '1.0.0-beta.2', claims);
-    assert.match(problem, /rename it to "Version 1.0.0-beta.2/);
+  test('flags a current-version section left undated after the version bump', () => {
+    const [problem] = changelogProblems(`## Version 1.0.0-beta.2\n\n${groups}`, '1.0.0-beta.2', claims);
+    assert.match(problem, /make it "Version 1.0.0-beta.2 \(date\)"/);
   });
 
-  test('flags a top section for another version', () => {
+  test('flags a dated top section for another version', () => {
     const [problem] = changelogProblems(`## Version 1.0.0-beta.1 (October 4, 2026)\n\n${groups}`, '1.0.0-beta.2', claims);
-    assert.match(problem, /neither/);
+    assert.match(problem, /has a date but VERSION.md says 1.0.0-beta.2/);
   });
 
-  test('flags a missing or out-of-order group', () => {
-    const text = '## Version 1.0.0-beta.1 (October 4, 2026)\n\n### Research content\n\nx\n\n### Site\n\nx\n';
-    const [problem] = changelogProblems(text, '1.0.0-beta.1', claims);
-    assert.match(problem, /groups are \[Research content, Site\]/);
+  test('flags a top heading that is not a version', () => {
+    const [problem] = changelogProblems(`## Unreleased (version 1.0.0-beta.2)\n\n${groups}`, '1.0.0-beta.1', claims);
+    assert.match(problem, /is not "Version <version>"/);
+  });
+
+  test('accepts a release that leaves out a group with no entries', () => {
+    const text = '## Version 1.0.0-beta.1 (October 4, 2026)\n\n### Site\n\n- x\n\n### Research content\n\n- y\n';
+    assert.deepEqual(changelogProblems(text, '1.0.0-beta.1', claims), []);
+  });
+
+  test('flags an out-of-order group, an empty group and a release with no group', () => {
+    const outOfOrder = '## Version 1.0.0-beta.1 (October 4, 2026)\n\n### Research content\n\n- x\n\n### Site\n\n- x\n';
+    assert.match(changelogProblems(outOfOrder, '1.0.0-beta.1', claims)[0], /groups are \[Research content, Site\]/);
+    const empty = '## Version 1.0.0-beta.1 (October 4, 2026)\n\n### Site\n\n### Research content\n\n- x\n';
+    assert.match(changelogProblems(empty, '1.0.0-beta.1', claims)[0], /group "Site" is empty/);
+    assert.match(changelogProblems('## Version 1.0.0-beta.1 (October 4, 2026)\n\ntext\n', '1.0.0-beta.1', claims)[0], /groups are \[\]/);
   });
 
   test('accepts links to published and archived claims, and flags drafts and unknown claims', () => {

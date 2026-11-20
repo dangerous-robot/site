@@ -8,7 +8,7 @@ What changed on Dangerous Robot in each release, newest first.
 
 A claim whose verdict changed shows a dated note on its page. See [Corrections](/corrections/).
 
-## Unreleased (version 1.0.0-beta.11)
+## Version 1.0.0-beta.11
 
 ### Site
 
@@ -18,10 +18,6 @@ A claim whose verdict changed shows a dated note on its page. See [Corrections](
 
 - When a second check changes a draft verdict, the claim's summary is rewritten to match.
 - Stored sources keep data tables, such as a table of grades.
-
-### Research content
-
-No changes yet.
 
 ## Version 1.0.0-beta.10 (November 17, 2026)
 
@@ -49,14 +45,6 @@ No changes yet.
 - New [Watch page](/watch/) with YouTube playlists.
 - An unconfirmed petition signature is deleted after 7 days again.
 
-### Research pipeline
-
-No changes.
-
-### Research content
-
-No changes.
-
 ## Version 1.0.0-beta.8 (October 20, 2026)
 
 ### Site
@@ -67,10 +55,6 @@ No changes.
 ### Research pipeline
 
 - The pipeline was rebuilt.
-
-### Research content
-
-No changes.
 
 ## Version 1.0.0-beta.7 (October 13, 2026)
 
@@ -89,7 +73,6 @@ No changes.
 ### Research content
 
 - Six claims published on whether AI chatbots run on renewable energy.
-- One claim removed: "Brave Browser is hosted on renewable energy".
 
 ## Version 1.0.0-beta.6.2 (October 13, 2026)
 
@@ -98,27 +81,11 @@ No changes.
 - The petition sign form offers occasional email updates.
 - An unconfirmed signer gets one reminder email after 4 days.
 
-### Research pipeline
-
-No changes.
-
-### Research content
-
-No changes.
-
 ## Version 1.0.0-beta.6.1 (October 13, 2026)
 
 ### Site
 
 - After you sign a petition, a message asks you to confirm by email.
-
-### Research pipeline
-
-No changes.
-
-### Research content
-
-No changes.
 
 ## Version 1.0.0-beta.6 (October 8, 2026)
 
@@ -146,14 +113,6 @@ No changes.
 - The [self-improvement pledge](/petitions/prohibit-ai-self-improvement/) defines its terms, addresses AI developers and credits both authors.
 - Draft claims are left out of the live site.
 
-### Research pipeline
-
-No changes.
-
-### Research content
-
-No changes.
-
 ## Version 1.0.0-beta.4 (October 6, 2026)
 
 ### Site
@@ -168,10 +127,6 @@ No changes.
 - A source is accepted only when its page, or an archived copy, was fetched.
 - The default model, gpt-oss-120b, moved from Infomaniak to GreenPT.
 
-### Research content
-
-- "Brave Browser is hosted on renewable energy" changed from False to Unverified.
-
 ## Version 1.0.0-beta.3 (October 4, 2026)
 
 ### Site
@@ -180,10 +135,6 @@ No changes.
 - A [Writing](/writing/) section with an RSS feed.
 - New [About](/about/), [Values](/values/) and [Corrections](/corrections/) pages.
 - Claim pages name the person who reviews each verdict.
-
-### Research pipeline
-
-Not listed for this release.
 
 ### Research content
 

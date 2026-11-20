@@ -1,4 +1,4 @@
-/** The three groups every release in CHANGELOG.md lists, in this order. */
+/** The groups a release in CHANGELOG.md may list, in this order. A group with no entries is left out. */
 export const CHANGELOG_GROUPS = ['Site', 'Research pipeline', 'Research content'] as const;
 
 /**
@@ -11,21 +11,30 @@ export function changelogProblems(text: string, version: string, claimStatus: Ma
   const sections = text.split(/^## /m).slice(1);
   if (sections.length === 0) return ['no release sections (## headings)'];
 
-  const top = sections[0].split('\n')[0];
-  const unreleased = top.match(/^Unreleased \(version (\S+)\)$/);
-  // An Unreleased heading naming the current version means the release commit
-  // bumped VERSION.md without renaming the section.
-  if (unreleased && unreleased[1] === version) {
-    problems.push(`top section "${top}" names the current version; rename it to "Version ${version} (date)"`);
-  } else if (!unreleased && !top.startsWith(`Version ${version} (`)) {
-    problems.push(`top section "${top}" is neither "Unreleased (version ...)" nor "Version ${version} (date)"`);
+  // The section for the release in progress carries no date; the release commit adds one.
+  const top = sections[0].split('\n')[0].trim();
+  const heading = top.match(/^Version (\S+)( \(.+\))?$/);
+  if (!heading) {
+    problems.push(`top section "${top}" is not "Version <version>" or "Version <version> (date)"`);
+  } else if (heading[1] === version && !heading[2]) {
+    problems.push(`top section "${top}" names the current version with no date; make it "Version ${version} (date)"`);
+  } else if (heading[1] !== version && heading[2]) {
+    problems.push(`top section "${top}" has a date but VERSION.md says ${version}`);
   }
 
   for (const section of sections) {
-    const heading = section.split('\n')[0];
-    const groups = [...section.matchAll(/^### (.+)$/gm)].map((m) => m[1].trim());
-    if (groups.join('|') !== CHANGELOG_GROUPS.join('|')) {
-      problems.push(`"${heading}": groups are [${groups.join(', ')}], expected [${CHANGELOG_GROUPS.join(', ')}]`);
+    const name = section.split('\n')[0];
+    const parts = section.split(/^### /m).slice(1);
+    const groups = parts.map((part) => part.split('\n')[0].trim());
+    const expected = CHANGELOG_GROUPS.filter((group) => groups.includes(group));
+    if (groups.length === 0 || groups.join('|') !== expected.join('|')) {
+      problems.push(`"${name}": groups are [${groups.join(', ')}], expected one or more of [${CHANGELOG_GROUPS.join(', ')}], in that order`);
+    }
+    for (const part of parts) {
+      // A group with nothing to list is left out, not kept as an empty heading.
+      if (part.split('\n').slice(1).join('').trim() === '') {
+        problems.push(`"${name}": group "${part.split('\n')[0].trim()}" is empty; leave it out`);
+      }
     }
   }
 
