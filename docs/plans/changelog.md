@@ -11,7 +11,7 @@ A changelog in the repo (`CHANGELOG.md`) and a public `/changelog/` page that re
 
 - Brandon, 2026-11-18: each release lists Site, Research pipeline and Research content. Tooling-only changes are left out. The only link to the page is on the `/research` version line. The backfill starts at beta.3.
 - Brandon, 2026-11-19:
-  - Research content is summarized, not listed claim by claim: "Nine new claims published", "Two claims rechecked". A claim is named, with a link, only when it is important, for example a homepage claim or a verdict that flipped.
+  - Research content is summarized, not listed claim by claim: "Nine new claims published", "Two claims rechecked". A claim is named, with a link, only when it is important, for example a homepage claim. A changed verdict is not a changelog entry (Brandon, 2026-11-19): the claim records it in its `corrections` list, and the claim page shows it as a dated "Corrected" note.
   - There is no per-claim link list and no `#corrections` anchor. A correction shows on its claim page; the changelog intro links `/corrections/` once.
   - The Watch page is credited to beta.9.
   - Present-tense headings and no empty groups, as § Format says. The two "Brave Browser is hosted on renewable energy" entries (beta.4 verdict change, beta.7 removal) are left out.
