@@ -289,8 +289,9 @@ Site push:
 2. Each changed page has had a copy review (`copy-review` skill).
 3. The release's section of `CHANGELOG.md` lists what a reader would notice under Site, Research pipeline and Research content, checked against `git log <last tag>..HEAD`, and has had a copy review. Format: `docs/plans/changelog.md`.
 4. The agent lists the commits since the last tag, grouped as site, research pipeline and research content, names the version it will tag, and Brandon says yes to that list.
+5. Before asking for that yes, the agent has a dev server running (`inv dev`, port 4321; reuse one that is already up) and gives Brandon the local address of each changed page to review (Brandon, 2026-11-19).
 
-Beta release: the four above, and:
+Beta release: the five above, and:
 
 - Every entry on the `**Next beta (beta.N):**` line of the roadmap's `## Plan` is closed, or Brandon has moved it off the line. An entry whose only open lines are checks that can run only after the push (a first scheduled run, a CI job on the deploy) counts as closed for this check; those lines stay open and close after the live check.
 - Each new or changed published claim has Brandon's sign-off and a copy review.
