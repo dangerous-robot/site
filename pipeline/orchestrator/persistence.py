@@ -15,6 +15,7 @@ import yaml
 from auditor.compare import needs_review_reasons
 from auditor.models import ComparisonResult
 from common.frontmatter import FlowList, parse_frontmatter, serialize_frontmatter
+from common.markdown_blocks import space_blocks
 from common.markdown_links import wrap_bare_links
 from common.sidecar import read_sidecar, sidecar_path_for
 
@@ -231,9 +232,11 @@ def source_markdown(sf: SourceFile) -> str:
     fm_dict["source_type"] = source_type
     if not fm_dict.get("independence"):
         fm_dict["independence"] = independence_for_source_type(source_type)
-    # The ingest model copies addresses from the page; a bare one fails
-    # markdownlint MD034 in the pre-commit hook.
-    return serialize_frontmatter(fm_dict, wrap_bare_links(sf.body.rstrip()) + "\n")
+    # The ingest model copies addresses from the page and writes a heading or
+    # a fenced table directly under a line of text; both fail markdownlint in
+    # the pre-commit hook (MD034, MD022, MD031).
+    body = space_blocks(wrap_bare_links(sf.body.strip()))
+    return serialize_frontmatter(fm_dict, body + "\n")
 
 
 def _write_source_files(
