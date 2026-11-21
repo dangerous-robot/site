@@ -75,7 +75,7 @@ Rules:
 | Elephant | Rank 10, the four US labs train on your chats by default | new claim | § Elephant ranked queue | held | analyst instruction fix (pipeline stream), then one paid rerun | none yet |
 | Elephant | Reserves and held drafts: ten times a web search (reframe around the outdated figure), fewer than 10 certified data centers (replace with the reserve rewrite) | new claims or archive | § Triage of the eight subject drafts | planned | a new paid-run budget | none yet |
 | Other | Microsoft AI humanist code of conduct critique (`research/reports/2026-11-03-microsoft-ai-humanist-code-of-conduct.md`) and `research/reports/README.md` | new report | adversarial review | draft report | Brandon's read; files untracked | none |
-| Other | Four Summer 2026 FLI AI Safety Index sources (`ai-safety-index-explained.md`, `the-2026-ai-safety-index-nine-ai.md` and two others under `research/sources/2026/`) | new sources | needed by the homepage FLI claim's rerun; `ai-safety-index-summer-2026` and `-fli-lab-grades` were committed with the beta.10 copy fix, which cites them | untracked | commit with that rerun | beta.11 |
+| Other | Four Summer 2026 FLI AI Safety Index sources (`ai-safety-index-explained.md`, `the-2026-ai-safety-index-nine-ai.md` and two others under `research/sources/2026/`) | new sources | needed by the homepage FLI claim's rerun; `ai-safety-index-summer-2026` and `-fli-lab-grades` were committed with the beta.10 copy fix, which cites them | untracked | commit with that rerun | beta.12 |
 
 ### Why each change was made
 

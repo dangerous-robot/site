@@ -1,6 +1,6 @@
 # Tie-broken claims get a matching narrative
 
-**Status**: Reviewed; code and docs done, Brandon's paid live check left
+**Status**: Done; code, docs and the paid live check (2026-11-19)
 **Last updated**: 2026-11-18
 **Roadmap**: `docs/v1.0.0-roadmap.md` RE-BM (Tie-broken claims get a matching narrative), beta.11, minor
 **Decision**: D2 (rewrite the summary for the settled verdict), 2026-10-15, as cited in the roadmap's RE-BM section. `docs/decisions.md` has no 2026-10-15 entry, so the roadmap text is the only written source.
