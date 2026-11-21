@@ -1,6 +1,7 @@
 """Turn model citation habits into reader-facing source titles.
 
-Some models cite with bracket tokens (【2025/some-id】, native to gpt-oss) or
+Some models cite with bracket tokens (【2025/some-id】, native to gpt-oss, or
+a source id in plain brackets, [2025/some-id]) or
 with numbered references ("Source 3", "Sources 2, 4"). Neither means anything
 on the published site, so in the narrative both are rewritten to italic
 source titles. Fields too short to hold a title reject them instead (see
@@ -37,14 +38,19 @@ if TYPE_CHECKING:
 # optional ": *Title*" after the reference is swallowed so the title is not
 # written twice.
 _LIST_SEP = r"\s*(?:,\s*and|,|and|&)\s*"
+# A source id in plain square brackets ("[2026/some-id]", often written
+# "*[2026/some-id]*"). Only the id shape counts (a year, a slash, a slug with a
+# letter), so "[sic]" and "[2026/27]" stay prose, and a Markdown link
+# ("[text](url)") is left alone.
+_PLAIN_TOKEN = r"\[\d{4}/(?=[\w.-]*[A-Za-z])[\w.-]+(?:†[^\]\n]*)?\](?!\()"
 _CITATION = re.compile(
-    r"(?P<bracket>(?:[^\S\n]*【[^】]*】)+)"
+    rf"(?P<bracket>(?:[^\S\n]*(?:【[^】]*】|\*?{_PLAIN_TOKEN}\*?))+)"
     r"|\b(?:Source\s+(?P<one>\d+)"
     rf"|Sources\s+(?P<many>\d+(?:{_LIST_SEP}\d+)*)"
     rf"|sources\s+(?P<list>\d+(?:{_LIST_SEP}\d+)+))\b"
     r"(?::\s*\*[^*\n]*\*)?"
 )
-_BRACKET_TOKEN = re.compile(r"【([^】]*)】")
+_BRACKET_TOKEN = re.compile(rf"【(?P<id>[^】]*)】|(?P<plain>{_PLAIN_TOKEN})")
 
 
 def has_citation_reference(text: str) -> bool:
@@ -60,7 +66,7 @@ NO_CITATION_FIELDS = ("takeaway", "cap_rationale")
 def find_citation_references(text: str) -> list[tuple[str, str]]:
     """Every citation reference in ``text`` as ``(kind, matched text)``.
 
-    ``kind`` is ``"bracket"`` for 【id】 runs and ``"numbered"`` for "Source N"
+    ``kind`` is ``"bracket"`` for 【id】 and [id] runs and ``"numbered"`` for "Source N"
     forms. Shares the cleaner's pattern so `dr lint` flags exactly what the
     cleaner would rewrite.
     """
@@ -114,7 +120,8 @@ def clean_citations(text: str, sources: list[dict]) -> tuple[str, list[str]]:
         titles: list[str] = []
         if kind == "bracket":
             for token in _BRACKET_TOKEN.finditer(m[kind]):
-                title = lookup.get(token[1].split("†", 1)[0].strip())
+                token_id = token["id"] if token["id"] is not None else token["plain"][1:-1]
+                title = lookup.get(token_id.split("†", 1)[0].strip())
                 if title is None:
                     unresolved.append(token[0])
                 elif title not in titles:

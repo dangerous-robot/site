@@ -43,6 +43,41 @@ def test_adjacent_bracket_tokens() -> None:
     assert unresolved == []
 
 
+@pytest.mark.parametrize(
+    ("written", "expected"),
+    [
+        ("matched energy *[2026/source-1]*, and", "matched energy (*Title 1*), and"),
+        ("matched energy [2026/source-1].", "matched energy (*Title 1*)."),
+        ("both *[2026/source-1]* *[2026/source-2]*.", "both (*Title 1* and *Title 2*)."),
+        ("mixed【2026/source-1】[2026/source-2].", "mixed (*Title 1* and *Title 2*)."),
+    ],
+)
+def test_plain_bracket_source_id_replaced_with_title(written: str, expected: str) -> None:
+    text, unresolved = clean_citations(written, _sources())
+    assert text == expected
+    assert unresolved == []
+
+
+@pytest.mark.parametrize(
+    "prose",
+    [
+        "see [2026/source-1](https://example.org/a) for more",
+        "a note [sic] and a list [1, 2]",
+        "the ratio [2026/27] rose",
+    ],
+)
+def test_plain_brackets_that_are_not_source_ids_untouched(prose: str) -> None:
+    text, unresolved = clean_citations(prose, _sources())
+    assert text == prose
+    assert unresolved == []
+
+
+def test_unknown_plain_bracket_id_removed_and_reported() -> None:
+    text, unresolved = clean_citations("A finding *[2026/nope-page]*.", _sources())
+    assert text == "A finding."
+    assert unresolved == ["[2026/nope-page]"]
+
+
 def test_unknown_bracket_id_removed_and_reported() -> None:
     text, unresolved = clean_citations("A finding【2026/nope】.", _sources())
     assert text == "A finding."
