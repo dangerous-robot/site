@@ -175,6 +175,13 @@ templates:
     topics: [environmental-impact]
     core: false
 
+  - slug: data-centers-recs-100-renewable
+    text: ENTITY can claim "100% renewable" using renewable energy certificates while their sites draw ordinary grid power.
+    entity_type: subject
+    subjects: [subjects/us-data-centers]
+    topics: [environmental-impact, industry-analysis]
+    core: false
+
 # Deferred and retired criteria (the company block is retired: companies are not a claim target).
 # To reactivate, move entries back into `templates` above.
 # Neither the Python pipeline nor the Astro loader reads this key.

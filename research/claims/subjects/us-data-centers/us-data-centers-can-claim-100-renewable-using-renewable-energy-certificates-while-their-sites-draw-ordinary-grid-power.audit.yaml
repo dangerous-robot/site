@@ -1,0 +1,736 @@
+schema_version: 1
+pipeline_run:
+  ran_at: '2026-11-22T06:24:07.946388+00:00'
+  model: greenpt:gpt-oss-120b
+  agents:
+  - researcher
+  - ingestor
+  - analyst
+  - auditor
+  run_id: 1a04767b7596469d91451108366de179
+models_used:
+  researcher: infomaniak:mistralai/Ministral-3-14B-Instruct-2512
+  ingestor: infomaniak:mistralai/Ministral-3-14B-Instruct-2512
+  analyst: greenpt:gpt-oss-120b
+  auditor: greenpt:gpt-oss-120b
+research:
+  mode: decomposed
+  tool_outcomes: []
+  rejected:
+  - url: https://www.linkedin.com/posts/tcgcan_datacenters-renewableenergy-localgovernment-activity-7492647241858387968-v5lF
+    title: What 100% Renewable Energy Really Means for Data Centers
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.facebook.com/groups/280585088026735/posts/336115659140344
+    title: Data centers' unrealistic renewable energy goals - Facebook
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://alexepstein.substack.com/p/how-to-end-the-100-renewable-fraud
+    title: How to end the "100% renewable" fraud
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.reddit.com/r/climatechange/comments/i4navg/is_it_true_that_google_and_apple_data_centers_run_on_100_renewable
+    title: ''
+    score: null
+    reason: scored below 3 on every sub-question
+  queries:
+  - meaning 100% renewable energy certificates data centers
+  - US data centers RECs 100% renewable claims
+  - Equinix sustainability report energy sourcing RECs
+  - CDP US data center renewable energy verification
+  - data center retracted REC claims 100% renewable
+  planner_rationale: The sub-questions cover the meaning and prevalence of '100% renewable'
+    claims (sq1, sq2), first-party documentation (sq3), third-party validation (sq4),
+    and counter-evidence (sq5), ensuring a comprehensive assessment of the claim.
+  candidates_seen: 45
+  urls_kept: 36
+  urls_dropped: 4
+  scorer_rationale: "### Scoring Rationale\n\n#### Kept Candidates\n1. **Directly\
+    \ Addressing `sq1` (Meaning of '100% Renewable' Using RECs)**\n   - High-scoring\
+    \ candidates included those explicitly explaining the mechanics of RECs (e.g.,\
+    \ [TechTarget](https://www.techtarget.com/...), [EPA](https://www.epa.gov/...),\
+    \ [LevelTen Energy](https://www.leveltenenergy.com/...), [IBM](https://www.ibm.com/...)).\n\
+    \   - Candidates with technical explanations of how RECs enable claims without\
+    \ on-site renewables (e.g., [Data Center Dynamics](https://www.datacenterdynamics.com/...))\
+    \ scored highest (5).\n\n2. **Identifying Specific Data Centers Using RECs (`sq2`)**\n\
+    \   - Explicit mentions of data centers relying on RECs (e.g., [utilitydive](https://www.utilitydive.com/...),\
+    \ [AG Letter](https://content.govdelivery.com/...), [Data Center Magazine](https://datacentremagazine.com/...))\
+    \ earned maximum scores (5).\n   - Notable companies like Google, Meta, Microsoft,\
+    \ andAmazon were identified, alongside transparency reports (e.g., [Equinix sustainability\
+    \ pages](https://www.equinix.com/about/sustainability)).\n\n3. **Transparency\
+    \ Reports and ESG Disclosures (`sq3`)**\n   - Candidates providing first-party\
+    \ transparency (e.g., [Equinix](https://www.equinix.com/about/sustainability),\
+    \ [Uptime Institute](https://uptimeinstitute.com/...), [EPA](https://www.epa.gov/...))\
+    \ scored highly (5).\n   - Reports from regulatory or industry bodies (e.g., [Equinix\
+    \ Sustainability Report](https://d1io3yog0oux5.cloudfront.net/...)) were prioritized\
+    \ for their documentary value.\n\n4. **Third-Party Assessments (`sq4`)**\n   -\
+    \ Third-party scrutiny (e.g., [State AG probes](https://www.utilitydive.com/...),\
+    \ [CDP verification](https://www.cdp.net/...), [Trellis analysis](https://trellis.net/article/...))\
+    \ received top scores, especially when addressing ESG or carbon accounting (5).\n\
+    \   - Words like '_deceptive_' in [AG Letter](https://content.govdelivery.com/...)\
+    \ elevated these candidates to maximum scores.\n\n5. **Documented Cases of Retraction\
+    \ (`sq5`)**\n   - Candidates mentioning legal action or rhetoric about REC removal\
+    \ (e.g., [AG Letter](https://content.govdelivery.com/...), [Data Center Dynamics](https://www.datacenterdynamics.com/...),\
+    \ [utilitydive](https://www.utilitydive.com/...)) scored highest for substantiating\
+    \ counter-claims (5).\n   - LinkedIn posts like [Killian Daly's](https://www.linkedin.com/posts/killianpdaly_...)\
+    \ (4) highlighted skepticism.\n\n#### Dropped Candidates\n- ** Forum, advocacy,\
+    \ or low-publisher-quality content**:\n  - [Alex Epstein’s Substack](https://alexepstein.substack.com/)\
+    \ (tertiary), [Facebook Group](https://www.facebook.com/groups/...) (secondary\
+    \ but un-substantiated), and [Reddit thread](https://www.reddit.com/r/climatechange/getting_alternative/)\
+    \ (forum/unverifiable) were dropped due to lack of sourcing and inherent biases.\n\
+    \  - [LinkedIn post by Emre Gençer](https://www.linkedin.com/posts/emregencer_)\
+    \ lacked specific evidence, rendering it irrelevant for rigorous analysis.\n\n\
+    ### Key Observations\n- **Duplicate entities**: All candidates discussing Equinix\
+    \ were preserved and scored independently, despite overlap. Exact URLs were deduplicated\
+    \ post-scoring.\n- **Publisher Quality Tiebreakers**: USA.gov/EPAD and Equinix’s\
+    \ verified reports dominated where conflicting narratives existed. **No discards\
+    \ occurred due to repetition alone; only lack of relevance led to drops.**\n\n\
+    ### Overarching Themes\nThe evidence overwhelmingly associates 100% renewable\
+    \ claims with REC practices, acknowledges regulatory scrutiny, and relays complexities\
+    \ around adoption doubt. Critical sub-questions (`sq1`, `sq5`) dominated the scoring\
+    \ distribution, reflecting the central inquiry's emphasis on REC mechanisms and\
+    \ industry backlash."
+  urls_after_blocklist: 32
+sub_questions:
+- id: sq1
+  question: What does it mean for a US data center to claim '100% renewable energy'
+    using renewable energy certificates (RECs)?
+  rationale: Understanding how '100% renewable' claims are structured helps distinguish
+    between on-site renewable usage and reliance on REC-based offsets.
+  kind: coverage
+  queries:
+  - meaning 100% renewable energy certificates data centers
+  citations:
+  - 2026/renewable-energy-for-data-centers
+  - 2026/how-data-centers-pay-for-renewable-energy
+  - 2020/intro-renewable-energy-certificates
+  - 2026/recs-cannot-be-used-to-back-claims-of-100-renewable-energy
+  snippet_only:
+  - 2026/857035
+  - 2026/renewable-energy-certificates-recs
+  - 2026/we-must-move-on-from-recs
+  - 2026/renewable-energy-certificates
+  - 2023/what-are-renewable-energy-certificates-recs
+- id: sq2
+  question: Which US data centers explicitly state they use renewable energy certificates
+    (RECs) to claim 100% renewable energy?
+  rationale: Identifying specific examples clarifies the prevalence and feasibility
+    of this practice in the industry.
+  kind: coverage
+  queries:
+  - US data centers RECs 100% renewable claims
+  citations:
+  - 2025/2025-09-2420ag20letter20to20tech20companies20on20recmopdf
+  - 2025/state-ags-challenge-amazon-google-meta-microsoft-renewable-claims
+  - 2026/how-data-centers-pay-for-renewable-energy
+  - 2025/803196
+  snippet_only:
+  - 2026/857035
+  - 2026/top-10-data-centres-using-100-renewable-energy
+  - 2026/ironmountain-sustainability
+  - 2026/the-truth-about-renewable-energy-in-data-centers
+  - 2021/zscaler-powers-global-data-centers-130000218html
+- id: sq3
+  question: What transparency reports or ESG disclosures provide details on how US
+    data centers source energy and use RECs?
+  rationale: First-party documents reveal whether claims align with disclosures and
+    operational practices.
+  kind: coverage
+  queries:
+  - Equinix sustainability report energy sourcing RECs
+  citations:
+  - 2026/857035
+  - 2024/equinix-green-power-report-arrow-ecs-ukpdf
+  - 2026/renewable-energy-for-data-centers
+  - 2021/data-center-sustainability-beyond-ppas
+  - 2026/ironmountain-sustainability
+  - 2020/intro-renewable-energy-certificates
+  - 2023/what-are-renewable-energy-certificates-recs
+  snippet_only:
+  - 2026/renewable-energy-certificates-recs
+- id: sq4
+  question: How do third-party organizations like the EPA, CDP, or ESG rating agencies
+    assess or disclose US data center renewable energy claims?
+  rationale: Third-party validation or scrutiny adds external credibility or identifies
+    inconsistencies in these claims.
+  kind: coverage
+  queries:
+  - CDP US data center renewable energy verification
+  citations:
+  - 2026/renewable-energy-certificates-recs
+  - 2026/renewable-energy-certificates
+  - 2021/data-center-sustainability-beyond-ppas
+  - 2025/803196
+  - 2023/what-are-renewable-energy-certificates-recs
+  - 2025/states-act-to-align-data-center-energy-demand-with-climate-goals
+  snippet_only:
+  - 2025/2025-09-2420ag20letter20to20tech20companies20on20recmopdf
+  - 2025/state-ags-challenge-amazon-google-meta-microsoft-renewable-claims
+  - 2024/equinix-green-power-report-arrow-ecs-ukpdf
+- id: sq5
+  question: Are there documented cases of US data centers retracting or modifying
+    '100% renewable' claims due to scrutiny of REC usage?
+  rationale: Identifying disputes or retractions serves as counter-evidence to challenge
+    the validity of the claim.
+  kind: counter-evidence
+  queries:
+  - data center retracted REC claims 100% renewable
+  citations:
+  - 2026/we-must-move-on-from-recs
+  - 2026/how-data-centers-pay-for-renewable-energy
+  - 2026/the-truth-about-renewable-energy-in-data-centers
+  - 2025/803196
+  - 2025/states-act-to-align-data-center-energy-demand-with-climate-goals
+  snippet_only:
+  - 2025/2025-09-2420ag20letter20to20tech20companies20on20recmopdf
+  - 2025/state-ags-challenge-amazon-google-meta-microsoft-renewable-claims
+  - 2026/recs-cannot-be-used-to-back-claims-of-100-renewable-energy
+sources_consulted:
+- id: 2026/857035
+  url: https://www.techtarget.com/news/Data-center-sustainability-What-are-renewable-energy-credits/857035
+  title: 'Data-center sustainability: What are renewable-energy credits?'
+  ingested: true
+  quotes:
+  - text: A renewable energy credit is a certification issued by an energy supplier.
+      A facility earns one REC for each megawatt-hour (MWh) of electricity it supplies
+      to the central energy grid from an eligible renewable source.
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  - text: Our capacity to build sustainably cannot keep pace with the data center
+      construction necessary to support Gen-AI, and the global electricity consumption
+      of data centers is expected to continue to rise,
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  - text: Accounting for RECs is tricky because once renewable energy is added to
+      the grid, it is indistinguishable from energy generated by fossil fuels, making
+      it hard to trace.
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  acquisition:
+    stage: research
+    origin: tavily
+    query: meaning 100% renewable energy certificates data centers
+- id: 2026/renewable-energy-certificates-recs
+  url: https://www.epa.gov/green-power-markets/renewable-energy-certificates-recs
+  title: Renewable Energy Certificates (RECs)
+  ingested: true
+  quotes:
+  - text: RECs are the accepted legal instrument through which renewable energy generation
+      and use claims are substantiated in the U.S. renewable electricity market.
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  acquisition:
+    stage: research
+    origin: tavily
+    query: meaning 100% renewable energy certificates data centers
+- id: 2025/2025-09-2420ag20letter20to20tech20companies20on20recmopdf
+  url: https://content.govdelivery.com/attachments/MTAG/2025/09/24/file_attachments/3398861/2025-09-24%20AG%20Letter%20to%20Tech%20Companies%20on%20REC_MO.pdf
+  title: Letter from State Attorneys General to Tech Companies on Misleading Renewable
+    Energy Claims
+  ingested: true
+  quotes:
+  - text: These claims appear deceptive given the increasing electricity demands of
+      those companies and the realities of the U.S. electrical grid, which consists
+      of 60% fossil fuels.
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  acquisition:
+    stage: research
+    origin: tavily
+    query: US data centers RECs 100% renewable claims
+- id: 2025/state-ags-challenge-amazon-google-meta-microsoft-renewable-claims
+  url: https://trellis.net/article/state-ags-challenge-amazon-google-meta-microsoft-renewable-claims
+  title: State AGs Challenge Amazon, Google, Meta, and Microsoft on Renewable Claims
+  ingested: true
+  quotes:
+  - text: Tech companies may argue that they have purchased the supposed right to
+      claim the renewable attributes of the energy, but even if a contract purports
+      to give them that right, the representations still mislead consumers,
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  - text: As a result of big tech’s misleading energy use claims, coal and natural
+      gas plants are being shut down, putting communities across the country at an
+      increased risk of blackouts over the next few years,
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  acquisition:
+    stage: research
+    origin: tavily
+    query: US data centers RECs 100% renewable claims
+- id: 2024/equinix-green-power-report-arrow-ecs-ukpdf
+  url: https://www.arrow.com/globalecs-media/okjnp40g/equinix-green-power-report-arrow-ecs-uk.pdf
+  title: 'Equinix Green Power Report: Connecting Customers to Sustainability'
+  ingested: true
+  quotes:
+  - text: We procure renewable energy in every region in which we operate and ensure
+      that our customers’ electricity load is included in this coverage.
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  - text: Companies may extract the information contained within GPRs for their sustainability
+      and environmental reporting, but the report itself is confidential and should
+      not be made publicly available.
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  acquisition:
+    stage: research
+    origin: tavily
+    query: Equinix sustainability report energy sourcing RECs
+- id: 2026/we-must-move-on-from-recs
+  url: https://www.datacenterdynamics.com/en/opinions/we-must-move-on-from-recs
+  title: 'We Must Move On From RECs: The Pitfalls of Renewable Energy Certificates
+    in Data Centers'
+  ingested: true
+  quotes:
+  - text: As always, it will take observant customers to keep service providers up
+      to the mark.
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  shared_with:
+  - 2026/how-data-centers-pay-for-renewable-energy
+  acquisition:
+    stage: research
+    origin: tavily
+    query: data center retracted REC claims 100% renewable
+- id: 2026/renewable-energy-for-data-centers
+  url: https://uptimeinstitute.com/renewable-energy-for-data-centers
+  title: Renewable Energy for Data Centers
+  ingested: true
+  quotes:
+  - text: '"Sustainability is becoming a key issue for data center operators."'
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  - text: '"Organizations risk charges of greenwashing if purchased renewable energy
+      certificates are the main or only component of sustainability strategies."'
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  - text: '"Some industry leaders are also adding large-scale battery deployments
+      for energy storage."'
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  acquisition:
+    stage: research
+    origin: tavily
+    query: meaning 100% renewable energy certificates data centers
+- id: 2026/renewable-energy-certificates
+  url: https://www.ibm.com/think/topics/renewable-energy-certificates
+  title: 'Renewable Energy Certificates: How They Work and Their Role in Clean Energy'
+  ingested: true
+  quotes: []
+  acquisition:
+    stage: research
+    origin: tavily
+    query: meaning 100% renewable energy certificates data centers
+- id: 2021/data-center-sustainability-beyond-ppas
+  url: https://www.projectfinance.law/publications/2021/june/data-center-sustainability-beyond-ppas
+  title: 'Data Center Sustainability: Beyond PPAs'
+  ingested: true
+  quotes:
+  - text: '"Almost a third of multi-tenant data center representatives said all of
+      their customers want contractually binding commitments to efficiency and sustainability."'
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  - text: '"The ability to document a net-zero waste-stream impact has the potential
+      to emerge as a meaningful metric for data center service providers."'
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  - text: '"Google used machine learning to control cooling systems, resulting in
+      a 40% drop in energy used for cooling and a 15% reduction in overall energy
+      consumption."'
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  acquisition:
+    stage: research
+    origin: tavily
+    query: CDP US data center renewable energy verification
+- id: 2026/top-10-data-centres-using-100-renewable-energy
+  url: https://datacentremagazine.com/top10/top-10-data-centres-using-100-renewable-energy
+  title: Top 10 Data Centres Using 100% Renewable Energy
+  ingested: true
+  quotes:
+  - text: The most forward-thinking facilities have gone well beyond efficiency tweaks,
+      building direct partnerships with wind farms, solar parks and hydropower plants
+      to run entirely on clean electricity.
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  - text: Surplus heat is also channelled to a local energy plant, keeping homes in
+      Falun warm through the long Swedish winter.
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  - text: Any surplus energy generated flows straight back into Denmark's national
+      grid, and waste heat from the building even helps warm homes nearby.
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  - text: Located inside the Mohammed bin Rashid Al Maktoum Solar Park, the largest
+      single-site solar installation on the planet, Moro Hub's facility holds a Guinness
+      World Record as the biggest solar-powered data centre in existence.
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  - text: At the top of Data Centre Magazine's ranking is Start Campus's SINES Data
+      Campus, a former coal power plant site on Portugal's Atlantic coast now being
+      reborn as one of Europe's most ambitious green data centre projects.
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  acquisition:
+    stage: research
+    origin: tavily
+    query: US data centers RECs 100% renewable claims
+- id: 2026/ironmountain-sustainability
+  url: https://www.ironmountain.com/data-centers/sustainability
+  title: Sustainability & Green Data Centers at Iron Mountain
+  ingested: true
+  quotes:
+  - text: '"Powering progress. Protecting the planet with 100% matched renewable energy."'
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  - text: '"We were the first colocation provider to become a Climate Pledge Signatory,
+      as well as a signatory of the Climate Neutral Data Center Pact,"'
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  - text: '"Our sustainability framework addresses every aspect of our operations,
+      from energy consumption to supply chain responsibility."'
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  acquisition:
+    stage: research
+    origin: tavily
+    query: US data centers RECs 100% renewable claims
+- id: 2026/how-data-centers-pay-for-renewable-energy
+  url: https://www.datacenterdynamics.com/en/analysis/how-data-centers-pay-for-renewable-energy
+  title: How Data Centers Pay for Renewable Energy
+  ingested: true
+  archive:
+    status: found
+  quotes:
+  - text: '"Data centers are rarely powered directly by renewable energy. Instead
+      they are able to claim to use renewable power through RECs and PPAs."'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: '"Ownership of the REC conveys the right to claim to have made use of renewable
+      energy without directly creating or consuming it."'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: '"Power purchase agreements (PPAs) are the type of contracts that are usually
+      used to ensure long-term renewable power delivery and funding for new plants."'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: '"Apple is most likely using RECs to achieve the 100% renewable energy number
+      given the intermittent nature of renewable production."'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  shared_with:
+  - 2026/we-must-move-on-from-recs
+  acquisition:
+    stage: research
+    origin: tavily
+    query: meaning 100% renewable energy certificates data centers
+- id: 2026/the-truth-about-renewable-energy-in-data-centers
+  url: https://www.datacenterknowledge.com/sustainability/the-truth-about-renewable-energy-in-data-centers
+  title: The Truth About Renewable Energy in Data Centers
+  ingested: true
+  archive:
+    status: found
+  quotes:
+  - text: Most of the world's largest data center operators say their facilities are
+      fully powered by renewable energy. However, in most cases, those claims are
+      based on energy credits or offsets rather than direct use of renewables.
+    found: true
+    checked_against: page
+    passage: 'Related:Could Water-Free Data Centers Move from Concept to Reality?
+      ## Which Data Centers Offer Renewable Energy? Most of the world''s largest data
+      center operators say their facilities are fully powered by renewable energy.
+      However, in most cases, those claims are based on energy credits or offsets
+      rather than direct use of renewables. For example: * Amazon reports that its
+      energy consumption, including in data centers, is fully "matched" with'
+  - text: purchasing credits is by far the most common – unsurprising, since it requires
+      far less investment than building or co-funding power plants.
+    found: true
+    checked_against: page
+    passage: 'and data center consumption. Related:The Data Center Sustainability
+      Shift: From White Space to Green Buildings Of these strategies, purchasing credits
+      is by far the most common - unsurprising, since it requires far less investment
+      than building or co-funding power plants. The grid itself also complicates the
+      picture. Because it blends electricity from many sources - renewable and fossil'
+  - text: Direct sourcing is much rarer.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: For now, however, the industry is mostly buying renewable credits and offsets,
+      rather than actually sourcing renewable energy.
+    found: true
+    checked_against: page
+    passage: 'with obstacles like slow grid hookups, there''s a growing incentive
+      to invest in behind-the-meter renewable generation. For now, however, the industry
+      is mostly buying renewable credits and offsets, rather than actually sourcing
+      renewable energy. ## About the Author Technology Analyst Christopher Tozzi is
+      a technology analyst with subject matter expertise in'
+  acquisition:
+    stage: research
+    origin: tavily
+    query: meaning 100% renewable energy certificates data centers
+- id: 2025/803196
+  url: https://www.utilitydive.com/news/republican-state-ags-probe-amazon-meta-microsoft-google-use-of-renewable-energy-certificates/803196
+  title: Republican State AGs Probe Amazon, Meta, Microsoft, Google on Use of Renewable
+    Energy Certificates
+  ingested: true
+  archive:
+    status: found
+  quotes:
+  - text: Major tech companies use unbundled RECs to claim that they have achieved
+      100% renewable energy ‘use’ or ‘consumption,’ and have reduced their emissions.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: Renewable energy certificates give companies the rights to ‘environmental,
+      social and other non-power attributes’ of renewables, but unbundled RECs do
+      not guarantee direct renewable energy usage or emissions reductions.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  acquisition:
+    stage: ingest
+    origin: tavily
+    query: US data centers RECs 100% renewable claims
+    recovered_via: archive_org
+    outcome: recovered
+- id: 2020/intro-renewable-energy-certificates
+  url: https://www.leveltenenergy.com/post/intro-renewable-energy-certificates
+  title: Introduction to Renewable Energy Certificates (RECs)
+  ingested: true
+  archive:
+    status: found
+  quotes:
+  - text: A REC is a way to track... the positive environmental attributes associated
+      with that energy.
+    found: true
+    checked_against: page
+    passage: 'is the first in the series, and covers the basics. So let''s get started.
+      ## What Is a Renewable Energy Certificate? Essentially, a REC is a way to track
+      - and lay claim to - not just the amount of renewable energy that is generated
+      and sold, but also the positive environmental attributes associated with that
+      energy. For every megawatt-hour (MWh) of renewable electricity generated and
+      sold to the wholesale market, an associated REC is'
+  - text: '"While purchasing unbundled RECs technically ''counts'' towards sustainability
+      goals, many stakeholders may ask ''What change did this actually create?''"'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: '"RECs are designed to reduce the carbon impact caused by your company''s
+      electricity use—specifically impacting scope 2 emissions."'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  acquisition:
+    stage: research
+    origin: tavily
+    query: meaning 100% renewable energy certificates data centers
+- id: 2026/recs-cannot-be-used-to-back-claims-of-100-renewable-energy
+  url: https://davidmytton.blog/recs-cannot-be-used-to-back-claims-of-100-renewable-energy
+  title: RECs Cannot Be Used to Back Claims of 100% Renewable Energy
+  ingested: true
+  archive:
+    status: found
+  quotes:
+  - text: RECs are now considered low-quality products because they cannot credibly
+      be used to back claims of 100% renewable energy use.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: To avoid accusations of greenwashing, data center operators must consider
+      investing in a portfolio of renewable energy products.
+    found: true
+    checked_against: page
+    passage: now considered low quality products because they cannot credibly be used
+      to back claims of 100% renewable energy use. To avoid accusations of greenwashing,
+      data center operators must consider investing in a portfolio of renewable energy
+      products. RECs may play a part, but power purchase agreements (PPAs) are becoming
+      more popular, even though there can be
+  - text: All data center demand ― 100% ― must be supplied by 100% renewable energy,
+      100% of the time.
+    found: true
+    checked_against: page
+    passage: 'renewable energy purchasing on an annual basis is not enough to reach
+      the goal of decarbonizing the electricity grid. In the long term, all data center
+      demand - 100% - must be supplied by 100% renewable energy, 100% of the time.
+      This will prove challenging. ## Key findings * Carbon emissions reporting is
+      becoming more widespread. Reporting is'
+  acquisition:
+    stage: research
+    origin: tavily
+    query: data center retracted REC claims 100% renewable
+- id: 2023/what-are-renewable-energy-certificates-recs
+  url: https://3degreesinc.com/insights/what-are-renewable-energy-certificates-recs
+  title: What Are Renewable Energy Certificates (RECs)?
+  ingested: true
+  archive:
+    status: found
+  quotes:
+  - text: RECs legally convey the attributes of renewable electricity generation,
+      including the emissions profile of that generation, to their owner and serve
+      as the basis for a renewable electricity consumption claim.
+    found: true
+    checked_against: page
+    passage: in time. However, organizations (or individuals) can purchase RECs to
+      claim the use of renewable energy from the grid. "RECs legally convey the attributes
+      of renewable electricity generation, including the emissions profile of that
+      generation, to their owner and serve as the basis for a renewable electricity
+      consumption claim. As such, the REC owner has exclusive rights to characterize
+      the quantity of their purchased electricity associated with
+  - text: When electricity is generated, the electrons are all mixed together on the
+      grid, and there is no way to know the sources from which they were generated.
+      RECs make it possible for consumers and businesses to choose clean energy and
+      not have it be claimed by anyone else.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: Not only does buying a REC certified by a program like Green-e® bring confidence
+      in the authenticity of a renewable energy project, but it also helps avoid problems
+      like double-counting emissions benefits.
+    found: true
+    checked_against: page
+    passage: and businesses are getting exactly what they paid for," [explains Green-e](https://www.green-e.org/programs/energy)®.
+      Not only does buying a REC certified by a program like Green-e® bring confidence
+      in the authenticity of a renewable energy project, but it also helps avoid problems
+      like double-counting emissions benefits. High-quality certification programs
+      ensure that a REC is properly accounted for and retired within a registry after
+  acquisition:
+    stage: research
+    origin: tavily
+    query: meaning 100% renewable energy certificates data centers
+- id: 2025/states-act-to-align-data-center-energy-demand-with-climate-goals
+  url: https://www.ncelenviro.org/articles/states-act-to-align-data-center-energy-demand-with-climate-goals
+  title: States Act to Align Data Center Energy Demand with Climate Goals
+  ingested: true
+  archive:
+    status: found
+  quotes:
+  - text: We need to be proactive in planning. There is the real risk that data center
+      energy and infrastructure demands end up hurting the ratepayer.
+    found: true
+    checked_against: page
+    passage: 'and to make recommendations for new classes if any are found to be unfair.
+      ## **What Legislators Are Saying** **New Jersey State Assemblyman Dave Bailey**:
+      "We need to be proactive in planning. There is the real risk that data center
+      energy and infrastructure demands end up hurting the ratepayer. I''ve introduced
+      several bills that look at establishing a regulatory framework to ensure data
+      centers pay their fair'
+  - text: Without intervention, the costs created by the disproportionate demand of
+      big energy users will be borne by residential consumers who are already struggling.
+    found: true
+    checked_against: page
+    passage: of 400K residential customers. But residential demand has grown by only
+      63,000 people, or 24,000 customer accounts. Without intervention, the costs
+      created by the disproportionate demand of big energy users will be borne by
+      residential consumers who are already struggling. Here in Oregon, we are establishing
+      a new rate structure to make sure that data centers pay all of the costs involved
+  acquisition:
+    stage: research
+    origin: tavily
+    query: CDP US data center renewable energy verification
+- id: 2021/zscaler-powers-global-data-centers-130000218html
+  url: https://finance.yahoo.com/news/zscaler-powers-global-data-centers-130000218.html
+  title: Zscaler Powers Global Data Centers with 100% Renewable Energy
+  ingested: true
+  archive:
+    status: failed
+    error: Wayback save failed (HTTP 520)
+  quotes:
+  - text: '"Having technology partners with compatible cultures and values is always
+      beneficial."'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: We are passionate about creating meaningful change for our customers and
+      our planet,
+    found: true
+    checked_against: page
+    passage: goals, including dedicating over 50% of our R&D investments towards designing
+      and producing greener aircraft." "We are passionate about creating meaningful
+      change for our customers and our planet," said Amit Sinha, president and CTO
+      and member of the board, Zscaler, Inc. "Zscaler has a long track record of driving
+      technology innovation via the cloud which now uses 100% renewable energy.
+  acquisition:
+    stage: research
+    origin: tavily
+    query: US data centers RECs 100% renewable claims
+audit:
+  analyst_verdict: 'true'
+  auditor_verdict: 'true'
+  analyst_confidence: high
+  auditor_confidence: high
+  verdict_agrees: true
+  confidence_agrees: true
+  needs_review: false
+  auditor_reasoning: Multiple independent sources confirm that U.S. data centers commonly
+    use Renewable Energy Certificates (RECs) to substantiate "100% renewable" claims
+    even though the electricity they consume comes from the conventional grid. The
+    EPA explicitly states that RECs are the accepted legal instrument for renewable
+    electricity claims, and the Attorney General letter highlights that major tech
+    operators rely on unbundled RECs to make such claims while the grid remains largely
+    fossil‑fuel based. Industry analyses (TechTarget, Data Center Dynamics, Data Center
+    Knowledge) further describe this practice as standard and note the discrepancy
+    between the claim and actual grid power consumption.
+  evidence_gaps:
+  - The sources describe the practice and its legality but do not provide quantitative
+    measurements of specific data center sites’ actual grid draw versus REC coverage.
+  needs_review_reasons: []
+  pipeline_verdict: 'true'
+  pipeline_confidence: high
+  rule_applied: agreed
+human_review:
+  reviewed_at: '2026-11-22'
+  reviewer: brandon@dangerousrobot.org
+  notes: Analyst narrative misread the state AG letter as showing the practice is
+    'legally permissible'; the letter calls the claims deceptive. Narrative and takeaway
+    corrected by hand.
+  pr_url: null
+  verdict_override: null
+analyst_record:
+  title: US data centers can claim "100% renewable" using renewable energy certificates
+    while their sites draw ordinary grid power.
+  seo_title: Data centers use RECs for 100% renewable
+  verdict: 'true'
+  takeaway: US data centers rely on RECs to market 100 % renewable status despite
+    drawing power from the conventional grid.
+  cap_rationale: null
+  uncited_by_title:
+  - 2026/how-data-centers-pay-for-renewable-energy
