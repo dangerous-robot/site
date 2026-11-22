@@ -8,7 +8,7 @@ What changed on Dangerous Robot in each release, newest first.
 
 A claim whose verdict changed shows a dated note on its page. See [Corrections](/corrections/).
 
-## Version 1.0.0-beta.11
+## Version 1.0.0-beta.11 (November 22, 2026)
 
 ### Site
 
@@ -18,6 +18,10 @@ A claim whose verdict changed shows a dated note on its page. See [Corrections](
 
 - When a second check changes a draft verdict, the claim's summary is rewritten to match.
 - Stored sources keep data tables, such as a table of grades.
+
+### Research content
+
+- New: US data centers can claim "100% renewable" using renewable energy certificates while their sites draw ordinary grid power (true).
 
 ## Version 1.0.0-beta.10 (November 17, 2026)
 
