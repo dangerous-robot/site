@@ -1,6 +1,6 @@
 # Same-side verdict splits settle in code
 
-**Status**: Done; code, tests and docs (2026-11-23)
+**Status**: Built; code, tests and docs (2026-11-23). R3's confidence rule and R4 await Brandon's yes
 **Last updated**: 2026-11-23
 **Roadmap**: `docs/v1.0.0-roadmap.md` RE-BZ (Same-side verdict splits settle in code), beta.12, patch
 **Decision**: Brandon, 2026-11-23: a same-side pair settles on the weaker verdict with the lower of the two confidences.

@@ -172,6 +172,22 @@ class TestScoreGridRebuild:
         data = extract_page_data(f"<html><body><div><div>{rows}</div></div></body></html>", "https://example.com")
         assert data["grid_text"].split("\n") == ["Lab 0 | A | B- | 2.5", "Lab 1 | A | B- | 2.5", "Lab 2 | A | B- | 2.5"]
 
+    def test_a_missing_value_keeps_its_column(self):
+        def row(label, values):
+            return "<div>" + "".join(f"<span>{v}</span>" for v in (label, *values)) + "</div>"
+
+        rows = row("", ["Lab A", "Lab B", "Lab C"]) + row("Risk", ["", "B", "C"]) \
+            + row("Harms", ["A", "", "C"]) + row("Safety", ["A", "B", ""]) + row("Survey", ["", "", ""])
+        data = extract_page_data(f"<html><body><div><div>{rows}</div></div></body></html>", "https://example.com")
+        # Each value stays under its own heading; the row with no value at all stays plain text.
+        assert data["grid_text"].split("\n") == [
+            "| Lab A | Lab B | Lab C",
+            "Risk |  | B | C",
+            "Harms | A |  | C",
+            "Safety | A | B |",
+            "Survey",
+        ]
+
     @pytest.mark.parametrize("name", ["sample_page.html", "arxiv_html_academic.html", "arxiv_html_corporate.html"])
     def test_fixture_page_with_no_grid_is_unchanged(self, name):
         html = (FIXTURES_DIR / name).read_text(encoding="utf-8")

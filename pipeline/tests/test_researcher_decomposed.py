@@ -1506,6 +1506,8 @@ async def test_an_answer_that_names_no_candidate_keeps_them_all_and_records_an_e
 def test_a_kept_entry_with_no_number_is_an_unknown_number_not_a_failed_answer() -> None:
     scored = ScoredURLs.model_validate({"kept": [{"addresses": ["sq1"]}], "dropped": [], "rationale": "r"})
     assert scored.kept[0].number == 0
+    # The model is still asked for the number.
+    assert "number" in ScoredURLs.model_json_schema()["$defs"]["ScoredCandidate"]["required"]
 
 
 @pytest.mark.asyncio

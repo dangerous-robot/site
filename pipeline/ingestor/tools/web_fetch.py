@@ -99,6 +99,7 @@ _GRID_MAX_CELL_CHARS = 40
 # trend arrow. Rows are matched on this, not on shape alone: paragraphs with
 # inline tags, stat cards and link lists have the same shape.
 _GRID_VALUE = re.compile(r"(?:[A-F][+-]?|N/A|[-\u2013\u2014]|-?\d+(?:[.,]\d+)?%?)(?:\s*[\u25b2\u25bc\u2191\u2193])?")
+_ICON_TAGS = frozenset({"svg", "img", "i"})
 # A row is a block of cells; these hold running text.
 _NOT_A_ROW = frozenset({
     "p", "span", "a", "b", "strong", "em", "i", "li", "dt", "dd", "td", "th", "tr",
@@ -110,9 +111,9 @@ def _row_cells(tag: Tag) -> list[str] | None:
     """The label and value cells of a row-shaped element, or None.
 
     A row is made of child elements only: text sitting directly in the
-    element would be lost when the row is rewritten. Empty children after
-    the label (icons) are not cells. The label may be empty, as the corner
-    of a heading row is.
+    element would be lost when the row is rewritten. An empty icon tag is
+    not a cell. Any other empty child is an empty cell and keeps its place:
+    dropping it would shift the values after it one column left.
     """
     if tag.name in _NOT_A_ROW:
         return None
@@ -121,8 +122,8 @@ def _row_cells(tag: Tag) -> list[str] | None:
         return None
     if any(s.strip() for s in tag.find_all(string=True, recursive=False)):
         return None
-    texts = [" ".join(child.get_text(" ", strip=True).split()) for child in children]
-    cells = [texts[0], *(t for t in texts[1:] if t)]
+    texts = [(child.name, " ".join(child.get_text(" ", strip=True).split())) for child in children]
+    cells = [texts[0][1], *(t for name, t in texts[1:] if t or name not in _ICON_TAGS)]
     if len(cells) <= _GRID_MIN_VALUES or any(len(c) > _GRID_MAX_CELL_CHARS for c in cells):
         return None
     return cells
@@ -146,7 +147,11 @@ def _rebuild_score_grids(soup: BeautifulSoup) -> bool:
         grids.setdefault((id(container), len(cells)), []).append((tag, cells))
     found = False
     for rows in grids.values():
-        scored = [all(_GRID_VALUE.fullmatch(c) for c in cells[1:]) for _tag, cells in rows]
+        # A scored row may miss a value, but not all of them.
+        scored = [
+            any(cells[1:]) and all(not c or _GRID_VALUE.fullmatch(c) for c in cells[1:])
+            for _tag, cells in rows
+        ]
         if sum(scored) < _GRID_MIN_ROWS:
             continue
         # The one row of names above the first scored row is the heading row.

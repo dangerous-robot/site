@@ -5,7 +5,7 @@ import math
 import re
 from typing import Annotated
 
-from pydantic import BaseModel, BeforeValidator, Field, field_validator
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, field_validator
 from pydantic_ai import Agent
 
 from common.models import SubQuestion
@@ -55,6 +55,10 @@ CandidateNumber = Annotated[int, BeforeValidator(_coerce_number)]
 
 
 class ScoredCandidate(BaseModel):
+    # A missing number is read as unknown, not as a failed answer, but the
+    # schema the model sees still asks for it.
+    model_config = ConfigDict(json_schema_extra={"required": ["number", "addresses"]})
+
     number: CandidateNumber = Field(
         default=UNKNOWN_NUMBER,
         description="The candidate's number from the prompt (the `Candidate N` line).",
