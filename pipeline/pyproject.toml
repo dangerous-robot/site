@@ -12,6 +12,8 @@ dependencies = [
     "pyyaml>=6.0",
     "click>=8.3.3",
     "python-dotenv>=1.0",
+    # Held at 7.0.1: 7.1.x releases were under two weeks old when pinned.
+    "pypdf==7.0.1",
 ]
 
 [dependency-groups]

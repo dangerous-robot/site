@@ -283,9 +283,11 @@ def _fragment_pattern(fragment: str) -> re.Pattern[str]:
     # can split a word ("CO\n2") or put a break before punctuation; a page
     # newline may therefore match nothing, and a space in the quote matches a
     # page space or newline. A page space must match a quote space, so words
-    # never run together ("the rapist" is not in "the therapist").
+    # never run together ("the rapist" is not in "the therapist"). A PDF
+    # splits a long word with a hyphen at a line end ("respon-\nsible"), so a
+    # page newline may also follow a hyphen the quote does not have.
     parts = ["[ \n]" if ch == " " else re.escape(ch) for ch in fragment]
-    pattern = "\n?".join(parts)
+    pattern = "(?:-?\n)?".join(parts)
     if _WORD.match(fragment[0]):
         pattern = r"(?<!\w)" + pattern
     if _WORD.match(fragment[-1]):

@@ -209,12 +209,13 @@ class TestAgentRetryBudget:
                 parts=[ToolCallPart(tool_name="web_fetch", args={"url": url})]
             )
 
-        original_get = httpx.AsyncClient.get
+        # web_fetch streams its GET, so requests are counted where they are sent.
+        original_send = httpx.AsyncClient.send
 
-        async def counting_get(self, *args, **kwargs):
+        async def counting_send(self, *args, **kwargs):
             nonlocal fetch_calls
             fetch_calls += 1
-            return await original_get(self, *args, **kwargs)
+            return await original_send(self, *args, **kwargs)
 
         with respx.mock:
             respx.get(url).mock(return_value=httpx.Response(403))
@@ -226,7 +227,7 @@ class TestAgentRetryBudget:
                     skip_wayback=True,
                     today=datetime.date(2026, 4, 19),
                 )
-                with patch.object(httpx.AsyncClient, "get", counting_get):
+                with patch.object(httpx.AsyncClient, "send", counting_send):
                     with ingestor_agent.override(model=FunctionModel(counting_fn)):
                         with pytest.raises(TerminalFetchError):
                             await ingestor_agent.run(

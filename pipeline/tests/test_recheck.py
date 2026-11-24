@@ -491,32 +491,47 @@ def test_a_cached_source_older_than_the_cadence_is_refetched_and_its_file_is_not
     assert {q["checked_against"] for q in kept["quotes"]} == {"not-rechecked"}
 
 
-def test_a_cached_source_that_refetches_as_a_pdf_keeps_its_quotes_unchecked(tmp_path) -> None:
-    """A non-HTML page would read as text with none of the quotes in it; the quotes stay not-rechecked."""
+def _recheck_a_pdf_source(tmp_path, body: bytes, key_quotes: list[str]) -> dict:
+    """Recheck a claim whose one old cached source refetches as ``body`` (application/pdf); its sidecar entry."""
     import httpx
     import respx
 
     from tests.loop_harness import fake_execute_searches
 
-    old = _write_source(tmp_path, "2026/stored-pdf", URLS[0], accessed=_days(-200),
-                        key_quotes=["Probe Subject data centers used more than 4% of US electricity in 2024."])
+    _write_source(tmp_path, "2026/stored-pdf", URLS[0], accessed=_days(-200), key_quotes=key_quotes)
     _write_claim(tmp_path, "live-claim", as_of=_days(-90), sources=("2026/stored-pdf",))
     # No search raw_content for the stored URL, so the recheck fetches it.
     page_text = {u: t for u, t in PAGE_TEXT.items() if u != URLS[0]}
 
     with respx.mock(assert_all_called=False) as mock, scripted_agents(search=fake_execute_searches(page_text=page_text)):
         mock.get(URLS[0]).mock(return_value=httpx.Response(
-            200, content=b"%PDF-1.7 binary", headers={"content-type": "application/pdf"},
+            200, content=body, headers={"content-type": "application/pdf"},
         ))
         result = _recheck(tmp_path, "--claim", _ref("live-claim"))
 
     assert result.exit_code == 0, result.output
     entries = {e["id"]: e for e in _sidecar(_claim_path(tmp_path, "live-claim", "pending"))["sources_consulted"]}
-    entry = entries["2026/stored-pdf"]
+    return entries["2026/stored-pdf"]
+
+
+def test_a_cached_source_that_refetches_as_a_pdf_has_its_quotes_checked_against_the_pdf_text(tmp_path) -> None:
+    from tests.pdf_fixture import REPORT_PAGES, make_pdf
+
+    on_page = "No lab scores above a C in the long-term safety domain."
+    entry = _recheck_a_pdf_source(tmp_path, make_pdf(REPORT_PAGES), [on_page, "A sentence the PDF never carried."])
+    assert entry["recheck"]["refetched"] is True
+    found = {q["text"]: q["found"] for q in entry["quotes"]}
+    assert found == {on_page: True, "A sentence the PDF never carried.": False}
+
+
+def test_a_cached_source_that_refetches_as_an_unreadable_pdf_keeps_its_quotes_unchecked(tmp_path) -> None:
+    """No text would mark every quote not found; the quotes stay not-rechecked, with the reason."""
+    entry = _recheck_a_pdf_source(
+        tmp_path, b"%PDF-1.7 binary", ["Probe Subject data centers used more than 4% of US electricity in 2024."],
+    )
     assert entry["recheck"]["refetched"] is False
-    assert "not an HTML page" in entry["recheck"]["reason"]
+    assert "PDF could not be read" in entry["recheck"]["reason"]
     assert {q["checked_against"] for q in entry["quotes"]} == {"not-rechecked"}
-    assert old.exists()
 
 
 def _fail_once(monkeypatch, name: str) -> None:
@@ -1357,6 +1372,34 @@ def test_recheck_sources_reports_key_quotes_missing_from_the_live_page(tmp_path)
     assert "a line that was removed" in result.output
     # Only archived_url may change on --sources; here the link held, so nothing changes.
     assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize("content_type", ["application/pdf", "application/octet-stream"])
+def test_recheck_sources_checks_key_quotes_against_a_pdfs_text(tmp_path, content_type) -> None:
+    import httpx
+    import respx
+
+    from tests.pdf_fixture import REPORT_PAGES, make_pdf
+
+    url = "https://example.org/report.pdf"
+    archived = "https://web.archive.org/web/20260101000000/https://example.org/report.pdf"
+    path = _write_source(tmp_path, "2026/report", url, accessed=_days(-200),
+                         key_quotes=["Overall Grade B C D", "a line the PDF never carried"])
+    text = path.read_text(encoding="utf-8").replace(f"url: {url}\n", f"url: {url}\narchived_url: {archived}\n")
+    path.write_text(text, encoding="utf-8")
+
+    with respx.mock as mock:
+        mock.get(url).mock(return_value=httpx.Response(
+            200, content=make_pdf(REPORT_PAGES), headers={"content-type": content_type},
+        ))
+        mock.head(archived.replace("/https://", "id_/https://", 1)).mock(
+            return_value=httpx.Response(200, headers={"memento-datetime": "Sat, 10 Oct 2026 00:00:00 GMT"})
+        )
+        result = _dr(tmp_path, "recheck", "--sources", "2026/report")
+
+    assert result.exit_code == 0, result.output
+    assert "1 of 2 key quotes found" in result.output
+    assert "a line the PDF never carried" in result.output
 
 
 # --------------------------------------------------------------------------- #

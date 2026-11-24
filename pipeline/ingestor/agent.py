@@ -21,16 +21,14 @@ from ingestor.tools.wayback import (
     archive_with_time_limit,
     find_or_save_archive,
 )
+from ingestor.tools.pdf_text import PageReadError, read_page
 from ingestor.tools.web_fetch import (
     TERMINAL_STATUS_CODES,
     TerminalFetchError,
-    extract_page_data,
     truncate_text,
 )
 
 logger = logging.getLogger(__name__)
-
-_BINARY_CONTENT_TYPES = ("application/pdf", "application/octet-stream", "application/msword")
 
 _SYSTEM_PROMPT = load_instructions(Path(__file__).resolve().parent)
 
@@ -161,7 +159,9 @@ def _raise_if_terminal(resp: httpx.Response, url: str) -> None:
 
 @ingestor_agent.tool
 async def web_fetch(ctx: RunContext[IngestorDeps], url: str) -> dict:
-    """Fetch a web page and extract its title, metadata, and text content.
+    """Fetch a web page or PDF and extract its title, metadata, and text content.
+
+    A PDF's text comes page by page, from at most its first 60 pages.
 
     When ``ctx.deps.prefetched_bodies[url]`` is set, returns that body
     directly (Markdown/plain text from Tavily's ``raw_content``) and
@@ -211,47 +211,53 @@ async def web_fetch(ctx: RunContext[IngestorDeps], url: str) -> dict:
             "url": url,
         }
     try:
-        resp = await deps.http_client.get(
-            url, timeout=default_httpx_timeout(), follow_redirects=True
-        )
-        _raise_if_terminal(resp, url)
-
+        resp, page = await _fetch_page(deps.http_client, url)
         if resp.status_code == 429:
             logger.info(
                 "429 from %s; sleeping %.1fs and retrying once", url, RATE_LIMIT_RETRY_S
             )
             await asyncio.sleep(RATE_LIMIT_RETRY_S)
-            resp = await deps.http_client.get(
-                url, timeout=default_httpx_timeout(), follow_redirects=True
-            )
+            resp, page = await _fetch_page(deps.http_client, url)
             if resp.status_code == 429:
                 raise TerminalFetchError(url, 429, resp.reason_phrase)
-            _raise_if_terminal(resp, url)
-
-        resp.raise_for_status()
-        ct = resp.headers.get("content-type", "")
-        if any(t in ct for t in _BINARY_CONTENT_TYPES):
-            record_error(f"unsupported content type {ct}")
-            return {"error": f"Unsupported content type: {ct}", "url": url}
-        page = extract_page_data(resp.text, url)
-        if page.get("text"):
-            # The model is shown the title and description too, so a key
-            # quote copied from either is on the page.
-            record_text("\n".join(
-                part for part in (page.get("title"), page.get("description"), page["text"]) if part
-            ))
-            if is_requested and not _ARCHIVE_COPY.match(url):
-                deps.final_url = str(resp.url)
-        else:
-            record_error("page returned no text")
-        # The model reads the grid rows; the quote check above keeps the page's own text.
-        if "grid_text" in page:
-            page["text"] = page.pop("grid_text")
-        return page
+    except PageReadError as exc:
+        reason = str(exc)
+        record_error(reason)
+        return {"error": reason[:1].upper() + reason[1:], "url": url}
     except httpx.HTTPError as exc:
         logger.error("Failed to fetch %s: %s", url, exc)
         record_error(str(exc))
         return {"error": str(exc), "url": url}
+    if page.get("text"):
+        # The model is shown the title and description too, so a key
+        # quote copied from either is on the page.
+        record_text("\n".join(
+            part for part in (page.get("title"), page.get("description"), page["text"]) if part
+        ))
+        if is_requested and not _ARCHIVE_COPY.match(url):
+            deps.final_url = str(resp.url)
+    else:
+        record_error("page returned no text")
+    # The model reads the grid rows; the quote check above keeps the page's own text.
+    if "grid_text" in page:
+        page["text"] = page.pop("grid_text")
+    return page
+
+
+async def _fetch_page(client: httpx.AsyncClient, url: str) -> tuple[httpx.Response, dict]:
+    """One streamed GET of ``url`` and its page data; the page is empty on a 429.
+
+    Streamed so a PDF's size limit holds before its body is read. Raises
+    ``TerminalFetchError``, ``httpx.HTTPStatusError`` and ``PageReadError``.
+    """
+    async with client.stream(
+        "GET", url, timeout=default_httpx_timeout(), follow_redirects=True
+    ) as resp:
+        _raise_if_terminal(resp, url)
+        if resp.status_code == 429:
+            return resp, {}
+        resp.raise_for_status()
+        return resp, await read_page(resp)
 
 
 @ingestor_agent.tool

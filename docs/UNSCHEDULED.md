@@ -32,6 +32,7 @@ Goal: Reduce onboarding wall time and wasted API calls.
 
 | Work Item | Plan | Notes |
 |-----------|------|-------|
+| One PDF page can hold a worker thread past the ingest timeout | [`ingestor-pdf-text.md`](plans/completed/ingestor-pdf-text.md) | `extract_pdf_data` (`pipeline/ingestor/tools/pdf_text.py`) checks its 15-second limit before each page, so one pathological page (a huge content stream of text operators) still parses to the end in its thread after the caller's timeout. A thread cannot be stopped from outside; a hard bound needs the parse in a separate process that can be killed. Filed 2026-11-24. Triage: Performance and cost; keep; 2026-11-24 |
 
 The other four items in this group shipped and moved to `plans/completed/`: onboard-reuse-verify-sources, ingestor-fail-fast-403, researcher-host-blocklist, ingestor-tighten-timeouts.
 

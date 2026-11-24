@@ -32,6 +32,9 @@ You must return a SourceFile with these fields:
     their row. When the fetched text already has rows joined by " | ", copy
     those rows as they are, every row, and do not stop at a heading or a
     hint line between two groups of rows.
+  - Text from a PDF often has a row's cells on one line, split by spaces,
+    with the row label, or part of it, on the line above; write that as one
+    row. A heading name can also wrap onto two lines.
   - Copy each cell exactly as the page shows it. Never add, round, reorder
     or infer a value. If you cannot tell which row or column a cell belongs
     to, leave the table out.

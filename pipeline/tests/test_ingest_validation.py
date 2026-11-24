@@ -214,6 +214,22 @@ def test_more_normalized_matches_kept(quote: str, page: str) -> None:
 
 
 @pytest.mark.parametrize(
+    "quote, page",
+    [
+        ("failed to show responsible scaling", "The labs failed to show respon-\nsible scaling across the year."),
+        ("No lab scores above a C in long-term safety", "No lab scores above a C in long-\nterm safety."),
+    ],
+    ids=["word-hyphenated-at-line-end", "quote-keeps-the-hyphen"],
+)
+def test_word_split_by_a_hyphen_at_a_line_end_kept(quote: str, page: str) -> None:
+    assert _kept([quote], page) == [quote]
+
+
+def test_quote_not_on_a_hyphenated_page_dropped() -> None:
+    assert _kept(["failed to show responsible growth"], "The labs failed to show respon-\nsible scaling.") is None
+
+
+@pytest.mark.parametrize(
     "quote",
     [
         "“Google will reach 100% renewable energy\"",

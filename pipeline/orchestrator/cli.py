@@ -251,7 +251,7 @@ def _recheck_sources(source_ids: tuple[str, ...], root: Path) -> int:
     from common.frontmatter import parse_frontmatter
     from common.timeouts import default_httpx_timeout
     from ingestor.tools.wayback import archive_with_time_limit, check_capture
-    from ingestor.tools.web_fetch import extract_page_data
+    from ingestor.tools.pdf_text import PageReadError, read_page
     from ingestor.validation import check_quotes
 
     def _write(sid: str, path: Path, text: str, archived_url: str | None) -> bool:
@@ -262,11 +262,13 @@ def _recheck_sources(source_ids: tuple[str, ...], root: Path) -> int:
             return False
         return True
 
-    async def _live_end(client, url: str) -> tuple[str | None, str | None]:
-        """Where the live page ends up now and its text, or (None, None) when it does not load.
+    async def _live_end(client, url: str) -> tuple[str | None, str | None, str | None]:
+        """Where the live page ends up now, its text, and why there is no text.
 
-        The text is None for a page that is not HTML or plain text (a PDF):
-        its key quotes are not checked here.
+        A PDF's text is read as the ingest reads it, so its key quotes are
+        checked the same way. The text is None for a page that does not load,
+        is neither HTML, plain text nor a PDF, or is a PDF with no readable
+        text; its key quotes are not checked here.
 
         Source files do not record where the ingest's fetch ended, so this
         stands in for it: without it a capture that redirects there, which the
@@ -277,21 +279,20 @@ def _recheck_sources(source_ids: tuple[str, ...], root: Path) -> int:
                 "GET", url, follow_redirects=True, timeout=default_httpx_timeout()
             ) as resp:
                 if not resp.is_success:
-                    return None, None
-                content_type = resp.headers.get("content-type", "text/html").lower()
-                if "html" not in content_type and not content_type.startswith("text/"):
-                    return str(resp.url), None
-                body = (await resp.aread()).decode(resp.encoding or "utf-8", errors="replace")
-                return str(resp.url), extract_page_data(body, str(resp.url))["text"]
+                    return None, None, "the live page did not load"
+                try:
+                    page = await read_page(resp)
+                except PageReadError as exc:
+                    return str(resp.url), None, f"the live page gave no text ({exc})"
+                return str(resp.url), page["text"], None
         except (httpx.HTTPError, httpx.InvalidURL):
-            return None, None
+            return None, None, "the live page did not load"
 
-    def _check_key_quotes(sid: str, fm: dict, live: str | None, page_text: str | None) -> None:
+    def _check_key_quotes(sid: str, fm: dict, page_text: str | None, why: str | None) -> None:
         quotes = [q for q in fm.get("key_quotes") or [] if isinstance(q, str)]
         if not quotes:
             return
         if page_text is None:
-            why = "the live page did not load" if live is None else "the live page is not HTML or text"
             click.echo(f"{sid}: {why}; key quotes not checked")
             return
         checks = check_quotes(quotes, page_text)
@@ -354,8 +355,8 @@ def _recheck_sources(source_ids: tuple[str, ...], root: Path) -> int:
                     failed += 1
                     continue
                 url = str(fm["url"])
-                live, page_text = await _live_end(client, url)
-                _check_key_quotes(sid, fm, live, page_text)
+                live, page_text, why = await _live_end(client, url)
+                _check_key_quotes(sid, fm, page_text, why)
                 if fm.get("archived_url"):
                     old = str(fm["archived_url"])
                     if not await _recheck(client, sid, path, text, url, old, live):

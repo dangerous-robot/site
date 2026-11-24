@@ -12,6 +12,7 @@ A claim whose verdict changed shows a dated note on its page. See [Corrections](
 
 ### Research pipeline
 
+- New: a report published as a PDF can be a source.
 - A stored source keeps every row of a scorecard that a page lays out without a table.
 - A search result the scoring step skips is still read, and a mistyped address is never fetched.
 - When two graders differ only between "true" and "mostly true" (or "false" and "mostly false"), the draft takes the more cautious verdict.

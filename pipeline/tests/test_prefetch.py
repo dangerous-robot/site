@@ -39,16 +39,16 @@ class TestWebFetchShortCircuit:
     @pytest.mark.asyncio
     async def test_returns_prefetched_body_without_http(self) -> None:
         """When ``prefetched_bodies[url]`` is set, ``web_fetch`` returns the
-        body and does not call ``httpx.AsyncClient.get``."""
+        body and sends no request."""
         url = "https://x.example/article"
         body = "# Title\n\nFull article body in Markdown."
 
-        async def _no_get(self, *args, **kwargs):  # noqa: ANN001
-            raise AssertionError("httpx.AsyncClient.get should not be called")
+        async def _no_send(self, *args, **kwargs):  # noqa: ANN001
+            raise AssertionError("no request should be sent")
 
         async with httpx.AsyncClient() as client:
             ctx = _make_ctx(client, {url: body})
-            with patch.object(httpx.AsyncClient, "get", _no_get):
+            with patch.object(httpx.AsyncClient, "send", _no_send):
                 result = await web_fetch(ctx, url)
 
         assert result["text"] == body
@@ -80,11 +80,12 @@ class TestWebFetchShortCircuit:
         html = "<html><head><title>Live</title></head><body><p>ok</p></body></html>"
         gets: list[str] = []
 
-        original_get = httpx.AsyncClient.get
+        # web_fetch streams its GET, so requests are counted where they are sent.
+        original_send = httpx.AsyncClient.send
 
-        async def counting_get(self, *args, **kwargs):  # noqa: ANN001
-            gets.append(args[0] if args else kwargs.get("url", ""))
-            return await original_get(self, *args, **kwargs)
+        async def counting_send(self, request, *args, **kwargs):  # noqa: ANN001
+            gets.append(str(request.url))
+            return await original_send(self, request, *args, **kwargs)
 
         import respx
 
@@ -93,7 +94,7 @@ class TestWebFetchShortCircuit:
             async with httpx.AsyncClient() as client:
                 # Empty string under the URL: must NOT short-circuit.
                 ctx = _make_ctx(client, {url: ""})
-                with patch.object(httpx.AsyncClient, "get", counting_get):
+                with patch.object(httpx.AsyncClient, "send", counting_send):
                     result = await web_fetch(ctx, url)
         assert gets == [url]
         assert result["title"] == "Live"
