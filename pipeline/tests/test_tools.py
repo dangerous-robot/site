@@ -106,6 +106,120 @@ _TIMEGATE_URL_RE = re.compile(
 )
 
 
+class TestScoreGridRebuild:
+    """A scorecard built from styled blocks reaches the model one row per line."""
+
+    URL = "https://futureoflife.org/ai-safety-index-summer-2026/"
+
+    def _page(self) -> dict:
+        html = (FIXTURES_DIR / "fli_scorecard_grid.html").read_text(encoding="utf-8")
+        return extract_page_data(html, self.URL)
+
+    def _lines(self) -> list[str]:
+        return self._page()["grid_text"].split("\n")
+
+    def test_existential_safety_row_keeps_every_grade_in_order(self):
+        row = next(line for line in self._lines() if line.startswith("Existential Safety"))
+        assert row.split(" | ")[1:] == ["D+", "D+", "D", "F", "F", "F", "F", "F", "F"]
+
+    def test_heading_row_lines_up_with_the_rows_under_it(self):
+        lines = self._lines()
+        heading = next(line for line in lines if "Anthropic" in line)
+        # The empty corner cell keeps its place, so column N is the same company in every row.
+        assert heading == (
+            "| Anthropic | OpenAI | Google DeepMind | Meta | Z.ai | Alibaba Cloud | xAI | DeepSeek | Mistral"
+        )
+        overall = next(line for line in lines if line.startswith("Overall Grade"))
+        assert lines.index(heading) < lines.index(overall)
+        assert heading.count(" | ") + 1 == overall.count(" | ")
+
+    def test_cell_with_an_arrow_stays_one_cell(self):
+        row = next(line for line in self._lines() if line.startswith("Grade Trend"))
+        cells = row.split(" | ")
+        assert len(cells) == 10
+        assert cells[2] == "C+ \u25bc"
+
+    def test_every_domain_row_has_nine_values(self):
+        lines = self._lines()
+        for label in (
+            "Risk Assessment", "Current Harms", "Safety Frameworks",
+            "Governance & Accountability", "Information Sharing",
+        ):
+            row = next(line for line in lines if line.startswith(label))
+            assert len(row.split(" | ")) == 10, row
+
+    def test_only_grid_rows_differ_from_the_page_text(self):
+        page = self._page()
+        plain, grid = page["text"].split("\n"), page["grid_text"].split("\n")
+        rebuilt = [line for line in grid if line not in plain]
+        assert len(rebuilt) == 10
+        # Ten cells each; the heading row's empty corner leaves a bare "|" at the line start.
+        assert all(line.count("|") == 9 for line in rebuilt)
+        for line in ("Scorecard", "Domains", "Survey Responses"):
+            assert line in grid
+
+    def test_page_text_is_kept_for_quote_checks(self):
+        from ingestor.validation import quote_in_text
+
+        page = self._page()
+        assert " | " not in page["text"].replace("Summer 2026 | Future", "")
+        # A quote that spans two cells matches the page's own text, not the rebuilt rows.
+        assert quote_in_text("Overall Grade C+", page["text"])
+
+    def test_icon_children_are_not_cells(self):
+        row = "<div><span>Lab {n}</span><svg></svg><span>A</span><i></i><span>B-</span><span>2.5</span></div>"
+        rows = "".join(row.format(n=n) for n in range(3))
+        data = extract_page_data(f"<html><body><div><div>{rows}</div></div></body></html>", "https://example.com")
+        assert data["grid_text"].split("\n") == ["Lab 0 | A | B- | 2.5", "Lab 1 | A | B- | 2.5", "Lab 2 | A | B- | 2.5"]
+
+    @pytest.mark.parametrize("name", ["sample_page.html", "arxiv_html_academic.html", "arxiv_html_corporate.html"])
+    def test_fixture_page_with_no_grid_is_unchanged(self, name):
+        html = (FIXTURES_DIR / name).read_text(encoding="utf-8")
+        assert "grid_text" not in extract_page_data(html, "https://example.com")
+
+    @pytest.mark.parametrize("snippet", [
+        # Prose with inline tags: text sits directly in the element.
+        "<p>Revenue <b>rose</b> by <b>12%</b> in <i>2025</i> and <em>fell</em> later</p>",
+        # A sentence split across spans.
+        "<div><span>No lab scored above</span><span>D+</span><span>on</span><span>existential safety</span></div>",
+        # A stat card: labels and values alternate.
+        "<div><span>Founded</span><span>2015</span><span>Staff</span><span>40</span></div>",
+        "<dl><dt>Author</dt><dd>Jane Doe</dd><dt>Date</dt><dd>2026-01-01</dd></dl>",
+        "<ul><li><a>Home</a></li><li><a>About</a></li><li><a>Blog</a></li><li><a>Contact</a></li></ul>",
+        "<h3><span>Our</span><span>work</span><span>in</span><span>2026</span></h3>",
+        # Grades in a row made of inline elements only.
+        "<p><b>Lab</b><b>A</b><b>B</b><b>C</b></p>",
+        "<div><p>A full sentence of ordinary prose that runs well past a cell.</p><p>B</p><p>C</p><p>D</p></div>",
+    ])
+    def test_three_lookalike_rows_are_not_a_grid(self, snippet):
+        html = f"<html><body><div><div>{snippet * 3}</div></div></body></html>"
+        assert "grid_text" not in extract_page_data(html, "https://example.com")
+
+    def test_two_score_rows_are_not_a_grid(self):
+        row = "<div><span>Lab</span><span>A</span><span>B</span><span>C</span></div>"
+        html = f"<html><body><div><div>{row * 2}</div></div></body></html>"
+        assert "grid_text" not in extract_page_data(html, "https://example.com")
+
+    def test_html_table_is_left_alone(self):
+        row = "<tr><td>Lab</td><td>A</td><td>B</td><td>C</td></tr>"
+        html = f"<html><body><table><tbody>{row * 3}</tbody></table></body></html>"
+        assert "grid_text" not in extract_page_data(html, "https://example.com")
+
+    @pytest.mark.asyncio
+    async def test_web_fetch_gives_the_model_the_rows_and_checks_quotes_on_the_page_text(self):
+        html = (FIXTURES_DIR / "fli_scorecard_grid.html").read_text(encoding="utf-8")
+        with respx.mock:
+            respx.get(self.URL).mock(return_value=httpx.Response(
+                200, text=html, headers={"content-type": "text/html"},
+            ))
+            async with httpx.AsyncClient() as client:
+                ctx = _make_ingest_ctx(client)
+                page = await web_fetch(ctx, self.URL)
+        assert "Existential Safety 4 indicators | D+ | D+ | D | F | F | F | F | F | F" in page["text"]
+        assert "grid_text" not in page
+        assert "Existential Safety 4 indicators | D+" not in ctx.deps.fetched_text[self.URL]
+
+
 class TestCheckArchiveOrgTimeGate:
     """Helper-level tests for ``check_archive_org_timegate``.
 

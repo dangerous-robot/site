@@ -8,6 +8,12 @@ What changed on Dangerous Robot in each release, newest first.
 
 A claim whose verdict changed shows a dated note on its page. See [Corrections](/corrections/).
 
+## Version 1.0.0-beta.12
+
+### Research pipeline
+
+- A stored source keeps every row of a scorecard that a page lays out without a table.
+
 ## Version 1.0.0-beta.11 (November 22, 2026)
 
 ### Site

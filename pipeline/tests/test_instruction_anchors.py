@@ -310,6 +310,7 @@ def test_instructions_keep_a_data_table_verbatim_and_capped() -> None:
     for anchor in (
         "Data table: when the page holds a table of grades, scores or figures by entity",
         "The first line is the column headings",
+        'When the fetched text already has rows joined by " | ", copy those rows as they are, every row',
         "Copy each cell exactly as the page shows it. Never add, round, reorder or infer a value.",
         "Keep at most 40 rows and 4,000 characters, headings included.",
         "`(table truncated: more rows on the page)`",

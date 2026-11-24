@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import logging
+import re
 from typing import Any
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 
 logger = logging.getLogger(__name__)
 
@@ -57,7 +58,10 @@ def extract_page_data(html: str, url: str) -> dict[str, Any]:
     """Parse HTML and extract title, meta, and text content.
 
     Returns a dict with keys: title, description, author, published_time,
-    text, url.
+    text, url. A page with a block-built score grid also gets ``grid_text``:
+    the same text with each grid row on one line, for the ingestor model.
+    ``text`` stays as the page reads, because key quotes are checked against
+    it and a quote can span two cells.
     """
     soup = BeautifulSoup(html, "html.parser")
 
@@ -73,16 +77,88 @@ def extract_page_data(html: str, url: str) -> dict[str, Any]:
         or _extract_meta(soup, "datePublished")
     )
 
-    text = truncate_text(soup.get_text(separator="\n", strip=True))
-
-    return {
+    data = {
         "title": title,
         "description": description,
         "author": author,
         "published_time": published_time,
-        "text": text,
+        "text": truncate_text(soup.get_text(separator="\n", strip=True)),
         "url": url,
     }
+    if _rebuild_score_grids(soup):
+        data["grid_text"] = truncate_text(soup.get_text(separator="\n", strip=True))
+    return data
+
+
+# A score grid has at least this many rows of grades or scores, each with a
+# label and at least three values.
+_GRID_MIN_ROWS = 3
+_GRID_MIN_VALUES = 3
+_GRID_MAX_CELL_CHARS = 40
+# A grade (C+), a number (2.66, 40%), or a "no value" mark, with an optional
+# trend arrow. Rows are matched on this, not on shape alone: paragraphs with
+# inline tags, stat cards and link lists have the same shape.
+_GRID_VALUE = re.compile(r"(?:[A-F][+-]?|N/A|[-\u2013\u2014]|-?\d+(?:[.,]\d+)?%?)(?:\s*[\u25b2\u25bc\u2191\u2193])?")
+# A row is a block of cells; these hold running text.
+_NOT_A_ROW = frozenset({
+    "p", "span", "a", "b", "strong", "em", "i", "li", "dt", "dd", "td", "th", "tr",
+    "h1", "h2", "h3", "h4", "h5", "h6",
+})
+
+
+def _row_cells(tag: Tag) -> list[str] | None:
+    """The label and value cells of a row-shaped element, or None.
+
+    A row is made of child elements only: text sitting directly in the
+    element would be lost when the row is rewritten. Empty children after
+    the label (icons) are not cells. The label may be empty, as the corner
+    of a heading row is.
+    """
+    if tag.name in _NOT_A_ROW:
+        return None
+    children = tag.find_all(True, recursive=False)
+    if len(children) <= _GRID_MIN_VALUES:
+        return None
+    if any(s.strip() for s in tag.find_all(string=True, recursive=False)):
+        return None
+    texts = [" ".join(child.get_text(" ", strip=True).split()) for child in children]
+    cells = [texts[0], *(t for t in texts[1:] if t)]
+    if len(cells) <= _GRID_MIN_VALUES or any(len(c) > _GRID_MAX_CELL_CHARS for c in cells):
+        return None
+    return cells
+
+
+def _rebuild_score_grids(soup: BeautifulSoup) -> bool:
+    """Put each row of a block-built score grid on one " | "-joined line; True when one was found.
+
+    Some pages lay a scorecard out with styled blocks, not a ``<table>``.
+    ``get_text`` then gives one cell per line, and a cell with an arrow
+    beside its grade gives two, so the row and column of a value can no
+    longer be read from the text. A ``<table>`` is left as it is.
+    """
+    grids: dict[tuple[int, int], list[tuple[Tag, list[str]]]] = {}
+    for tag in soup.find_all(True):
+        cells = _row_cells(tag)
+        if cells is None or tag.find_parent("table") is not None:
+            continue
+        # A grid's rows can sit in sibling groups, so they share a grandparent.
+        container = tag.parent.parent or tag.parent
+        grids.setdefault((id(container), len(cells)), []).append((tag, cells))
+    found = False
+    for rows in grids.values():
+        scored = [all(_GRID_VALUE.fullmatch(c) for c in cells[1:]) for _tag, cells in rows]
+        if sum(scored) < _GRID_MIN_ROWS:
+            continue
+        # The one row of names above the first scored row is the heading row.
+        first = scored.index(True)
+        for i, (tag, cells) in enumerate(rows):
+            if not scored[i] and i != first - 1:
+                continue
+            tag.clear()
+            # An empty label keeps its place, so a heading row lines up with the rows under it.
+            tag.append(" | ".join(cells))
+            found = True
+    return found
 
 
 def _extract_title(soup: BeautifulSoup) -> str | None:

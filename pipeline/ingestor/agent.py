@@ -244,6 +244,9 @@ async def web_fetch(ctx: RunContext[IngestorDeps], url: str) -> dict:
                 deps.final_url = str(resp.url)
         else:
             record_error("page returned no text")
+        # The model reads the grid rows; the quote check above keeps the page's own text.
+        if "grid_text" in page:
+            page["text"] = page.pop("grid_text")
         return page
     except httpx.HTTPError as exc:
         logger.error("Failed to fetch %s: %s", url, exc)

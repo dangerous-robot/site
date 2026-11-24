@@ -29,7 +29,9 @@ You must return a SourceFile with these fields:
     Then write each row in page order, its row label first.
   - Write one row per line, with the row's cells joined by " | ". The fetched
     text often puts each cell on its own line; join the cells back into
-    their row.
+    their row. When the fetched text already has rows joined by " | ", copy
+    those rows as they are, every row, and do not stop at a heading or a
+    hint line between two groups of rows.
   - Copy each cell exactly as the page shows it. Never add, round, reorder
     or infer a value. If you cannot tell which row or column a cell belongs
     to, leave the table out.
