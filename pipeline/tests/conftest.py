@@ -64,8 +64,8 @@ def _no_live_restater(monkeypatch):
 def _no_live_rewriter(monkeypatch):
     """Keep a developer's ``DR_REWRITER_MODEL`` out of the unit tests.
 
-    The rewriter runs inside ``dr draft`` when the tie-breaker moves the
-    verdict, so the tie-breaker's leak applies. It falls back to the
+    The rewriter runs inside ``dr draft`` when the settled verdict differs
+    from the analyst's, so the tie-breaker's leak applies. It falls back to the
     analyst's model, so ``scripted_agents`` scripts it as well.
     """
     monkeypatch.delenv("DR_REWRITER_MODEL", raising=False)

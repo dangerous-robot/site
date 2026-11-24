@@ -1,7 +1,8 @@
-"""The rewrite step: the claim's narrative and takeaway for a verdict the tie-breaker moved.
+"""The rewrite step: the claim's narrative and takeaway for a verdict the settlement moved.
 
-The step runs after the tie-breaker settled on a verdict other than the
-analyst's (on an Evaluator rerun, other than the claim file's). It sends the
+The step runs after the pipeline settled on a verdict other than the
+analyst's (on an Evaluator rerun, other than the claim file's), through the
+tie-breaker or a same-side pair. It sends the
 rewriter the settled verdict, the reasoning that decided it, the text written
 for the replaced verdict and the sources the verdict was graded on. It never
 grades: verdict, confidence and level stay as the pipeline set them. The
@@ -23,24 +24,31 @@ SCHEMA_VERSION = 1
 
 
 def needs_rewrite(comparison) -> bool:
-    """True when the tie-breaker settled on a verdict other than the analyst's.
+    """True when the settled verdict is not the analyst's, with or without a tie-breaker.
 
     The test is on the verdicts, not ``rule_applied``: a three-way split can
-    settle on the analyst's verdict, and then the narrative already fits.
+    settle on the analyst's verdict, and then the narrative already fits. A
+    same-side pair settled on the Evaluator's weaker verdict needs the
+    rewrite too, or the narrative argues for the stronger one.
     """
     return (
         comparison is not None
-        and comparison.tiebreaker_verdict is not None
         and comparison.pipeline_verdict is not None
         and comparison.pipeline_verdict != comparison.primary_verdict
     )
+
+
+def rewrite_trigger(comparison) -> str:
+    """The ``trigger`` a full run records: ``"tie-broken"``, or ``"same-side"`` when no tie-breaker ran."""
+    return "tie-broken" if comparison.tiebreaker_verdict is not None else "same-side"
 
 
 def deciding_reasoning(comparison) -> str:
     """The reasoning of the side the pipeline settled on.
 
     A three-way split can settle on the Evaluator's verdict, and the
-    tie-breaker's reasoning then argues for a third one.
+    tie-breaker's reasoning then argues for a third one. A same-side pair
+    settles with no tie-breaker, on the Evaluator's verdict when it moves.
     """
     if comparison.pipeline_verdict == comparison.tiebreaker_verdict:
         return comparison.tiebreaker_reasoning or ""

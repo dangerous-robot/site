@@ -270,6 +270,8 @@ def _chain_lines(chain: dict, *, cut: bool = True) -> list[str]:
         lines.append(side("Tie-breaker:", chain["tiebreaker"]))
     elif chain["evaluator"] is None:
         lines.append(f"  {'Tie-breaker:':<12} not run")
+    elif chain["rule_applied"] == "same-side-weaker":
+        lines.append(f"  {'Tie-breaker:':<12} not run (verdicts on the same side; the weaker one stands)")
     else:
         lines.append(f"  {'Tie-breaker:':<12} not run (analyst and Evaluator agreed)")
     pipeline = f"  {'Pipeline:':<12} {chain['pipeline_verdict'] or _EMPTY} ({chain['pipeline_confidence'] or _EMPTY})"

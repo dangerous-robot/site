@@ -1028,7 +1028,7 @@ def draft(
                                  reruns one agent over the claim's stored sources (no
                                  search, no ingest): the analyst rewrites the claim and
                                  nulls the sidecar's audit; the Evaluator rewrites the
-                                 sidecar (and the claim's verdict when the tie-breaker
+                                 sidecar (and the claim's verdict when the disagreement
                                  settles on another one). A draft is rewritten in place;
                                  a published or archived claim gets a pending draft
     --claim REF --criterion SLUG attaches a new criterion to a draft: appends it to
@@ -1385,10 +1385,12 @@ def draft(
     a = result.analyst_output
     click.echo(f"Verdict:    {a.verdict.verdict.value} ({a.verdict.confidence.value})")
     c = result.consistency
-    if c is not None and c.tiebreaker_verdict is not None and c.pipeline_verdict is not None:
+    if c is not None and not c.verdict_agrees and c.pipeline_verdict is not None:
+        # A same-side pair settles with no tie-breaker, so there is no third verdict to name.
+        tiebreaker = f", tie-breaker {c.tiebreaker_verdict.value}" if c.tiebreaker_verdict is not None else ""
         click.echo(
             f"Settled:    {c.pipeline_verdict.value} ({c.rule_applied}; analyst {c.primary_verdict.value}, "
-            f"Evaluator {c.assessed_verdict.value}, tie-breaker {c.tiebreaker_verdict.value})"
+            f"Evaluator {c.assessed_verdict.value}{tiebreaker})"
         )
     _print_restatement(result)
     click.echo(f"Analyst title: {a.verdict.title}")
@@ -1765,8 +1767,8 @@ def _rerun_claim(
         _check_provider_api_keys(ctx.obj.get("analyst_model") or ctx.obj["model"])
         analysis = None
     else:
-        # The tie-breaker runs when the Evaluator disagrees with the claim,
-        # and the rewriter when the tie-breaker moves the claim's verdict.
+        # The tie-breaker runs when the Evaluator disagrees with the claim
+        # across sides, and the rewriter when the settled verdict moves.
         _check_provider_api_keys([
             ctx.obj.get("auditor_model") or ctx.obj["model"],
             ctx.obj.get("tiebreaker_model") or ctx.obj["model"],
@@ -1786,12 +1788,12 @@ def _rerun_claim(
         else:
             click.echo(
                 f"Models:    auditor {cfg.model_for('auditor')}, tiebreaker {cfg.model_for('tiebreaker')} "
-                f"(when the verdicts differ), rewriter {cfg.model_for('rewriter')} "
-                "(when the tie-breaker moves the verdict)"
+                f"(when the verdicts differ and share no side), rewriter {cfg.model_for('rewriter')} "
+                "(when the settled verdict moves)"
             )
             writes = (
                 "the sidecar in place, and the claim's verdict, narrative and takeaway "
-                "when the tie-breaker settles on another"
+                "when the disagreement settles on another"
             )
         if live_status is not None:
             writes = f"a pending draft at {_rel(pending, root)} (the claim is {live_status})"

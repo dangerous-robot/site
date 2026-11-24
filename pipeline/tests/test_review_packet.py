@@ -311,6 +311,22 @@ def test_an_agreed_run_says_the_tiebreaker_did_not_run_and_no_restatement(tmp_pa
     assert len(restated) == 1 and "none" in restated[0], part1
 
 
+def test_a_same_side_settlement_says_why_the_tiebreaker_did_not_run(tmp_path) -> None:
+    claim = _write_packet_claim(tmp_path, tiebreak=False, restatement=None)
+    sidecar = _sidecar(claim)
+    sidecar["audit"].update({
+        "analyst_verdict": "true", "auditor_verdict": "mostly-true", "verdict_agrees": False,
+        "pipeline_verdict": "mostly-true", "pipeline_confidence": "medium", "rule_applied": "same-side-weaker",
+    })
+    claim.with_suffix(".audit.yaml").write_text(yaml.safe_dump(sidecar, sort_keys=False), encoding="utf-8")
+    part1 = [line.strip() for line in _part(_lines(_text_packet(tmp_path)), 1)]
+    tie = next(line for line in part1 if line.startswith("Tie-breaker:"))
+    assert "not run" in tie and "agreed" not in tie
+    assert "same side" in tie
+    pipeline = next(line for line in part1 if line.startswith("Pipeline:"))
+    assert "mostly-true (medium)" in pipeline and "same-side-weaker" in pipeline
+
+
 def test_a_failed_restater_shows_restatement_unavailable_with_the_finding(tmp_path) -> None:
     _write_packet_claim(tmp_path, restatement=None)
     findings = tmp_path / "research" / "findings" / "2026"

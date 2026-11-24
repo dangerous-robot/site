@@ -221,7 +221,7 @@ class VerificationResult(BaseModel):
     # The sidecar's ``restatement`` block for a weak or tie-broken verdict
     # (``loop/restate.py``), or None when the restater did not run or failed.
     restatement: dict | None = None
-    # The narrative and takeaway rewritten for a verdict the tie-breaker moved,
+    # The narrative and takeaway rewritten when the settled verdict differs from the analyst's,
     # with the sidecar's ``rewrite`` block (``loop/rewrite.py``); None when the
     # rewriter did not run or failed.
     rewrite: RewriteResult | None = Field(default=None, exclude=True)

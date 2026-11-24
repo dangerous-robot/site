@@ -71,9 +71,9 @@ async def _log_infomaniak_response(response: httpx.Response) -> None:
 
 AgentName = Literal["researcher", "analyst", "auditor", "ingestor", "tiebreaker", "rewriter", "restater"]
 # Canonical iteration order for the agents that participate in a single
-# claim verification (the tie-breaker runs only on a verdict disagreement,
-# the rewriter only when the tie-breaker moved the verdict, the restater
-# only on a weak or tie-broken verdict).
+# claim verification (the tie-breaker runs only on a disagreement with no
+# shared side, the rewriter only when the settled verdict differs from the
+# analyst's, the restater only on a weak or tie-broken verdict).
 # Used by VerifyConfig.model_for and CLI helpers that enumerate per-agent
 # overrides; adding an agent means editing this tuple and the matching
 # VerifyConfig fields.

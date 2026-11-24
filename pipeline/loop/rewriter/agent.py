@@ -1,4 +1,4 @@
-"""Rewriter agent: the claim's narrative and takeaway for a verdict the tie-breaker moved.
+"""Rewriter agent: the claim's narrative and takeaway for a verdict the settlement moved.
 
 It sees the settled verdict, the reasoning that decided it, the text written
 for the replaced verdict and the sources the verdict was graded on. It does
@@ -43,7 +43,12 @@ def build_rewriter_prompt(bundle: RewriteBundle) -> str:
     if bundle.grading_rule:
         lines += ["", "Grading rule (how the evidence maps to a verdict):", bundle.grading_rule.strip()]
     settled = f"Settled verdict: {bundle.verdict} ({bundle.confidence} confidence)"
-    if bundle.rule_applied:
+    if bundle.rule_applied == "same-side-weaker":
+        settled += (
+            "; the analyst and the Evaluator gave verdicts on the same side of the scale, "
+            "so the weaker one stands (same-side-weaker)"
+        )
+    elif bundle.rule_applied:
         settled += f"; settled by the tie-breaker ({bundle.rule_applied})"
     lines += ["", settled, f"Replaced verdict: {bundle.replaced_verdict}"]
     lines += ["", "Reasoning that decided the settled verdict:", bundle.deciding_reasoning.strip() or "(none)"]

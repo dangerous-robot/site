@@ -16,8 +16,10 @@ Covered:
   no confidence and neither earlier opinion (mirrors
   ``test_auditor_agent.py`` ``TestBundleNeverLeaksVerdict``);
 - a tie-breaker verdict matching either side becomes ``pipeline_verdict``
-  with that side's confidence; a three-way split takes the weakest by the
-  Q-B5 ordering with that side's confidence;
+  with that side's confidence; a three-way split takes the weaker of a
+  same-side pair, else the weakest by the Q-B5 ordering at the lowest
+  confidence; a same-side pair of the analyst and the Evaluator settles with
+  no tie-breaker;
 - an agreeing pair with two evidence gaps runs no tie-breaker (the
   ``needs_review`` reason survives for the packet);
 - a tie-breaker failure abandons the run with a finding at ``step: tiebreak``;
@@ -254,19 +256,23 @@ async def test_tiebreaker_matching_the_evaluator_sets_the_pipeline_verdict(tmp_p
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    "analyst, evaluator, tiebreak, expected, expected_confidence",
+    "analyst, evaluator, tiebreak, expected, expected_confidence, rule",
     [
-        (("true", "high"), ("false", "high"), ("unverified", "low"), "unverified", "low"),
-        (("mostly-true", "high"), ("false", "medium"), ("mixed", "high"), "mixed", "high"),
-        (("true", "high"), ("mostly-false", "medium"), ("not-applicable", "medium"), "not-applicable", "medium"),
-        (("mixed", "low"), ("true", "high"), ("mostly-false", "medium"), "mixed", "low"),
-        # A rank tie (mostly-true, mostly-false) goes to the tie-breaker's side, then the Evaluator's.
-        (("true", "high"), ("mostly-true", "medium"), ("mostly-false", "low"), "mostly-false", "low"),
-        (("mostly-true", "medium"), ("mostly-false", "high"), ("true", "high"), "mostly-true", "medium"),
+        # No two verdicts share a side: the weakest, at the lowest of the three confidences.
+        (("true", "high"), ("false", "high"), ("unverified", "low"), "unverified", "low", "three-way-split-weakest"),
+        (("mostly-true", "high"), ("false", "medium"), ("mixed", "high"), "mixed", "medium", "three-way-split-weakest"),
+        (("true", "high"), ("mostly-false", "medium"), ("not-applicable", "medium"), "not-applicable", "medium",
+         "three-way-split-weakest"),
+        (("mixed", "low"), ("true", "high"), ("mostly-false", "medium"), "mixed", "low", "three-way-split-weakest"),
+        # The tie-breaker shares a side with one grader: the weaker of that pair, at the lower confidence.
+        (("mostly-true", "medium"), ("mostly-false", "high"), ("true", "high"), "mostly-true", "medium",
+         "three-way-split-same-side"),
+        (("mixed", "high"), ("false", "medium"), ("mostly-false", "high"), "mostly-false", "medium",
+         "three-way-split-same-side"),
     ],
 )
-async def test_three_way_split_takes_the_weakest_by_the_ordering(
-    tmp_path, analyst, evaluator, tiebreak, expected, expected_confidence,
+async def test_three_way_split_settles_by_the_rules(
+    tmp_path, analyst, evaluator, tiebreak, expected, expected_confidence, rule,
 ) -> None:
     write_entity(tmp_path)
     result = await _run(
@@ -278,8 +284,67 @@ async def test_three_way_split_takes_the_weakest_by_the_ordering(
     c = result.consistency
     assert c.pipeline_verdict == Verdict(expected)
     assert c.pipeline_confidence == Confidence(expected_confidence)
-    assert c.rule_applied == "three-way-split-weakest"
+    assert c.rule_applied == rule
     assert result.finding.outcome == "split"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("analyst", "evaluator", "expected"),
+    [
+        (("true", "high"), ("mostly-true", "low"), ("mostly-true", "low")),
+        (("mostly-true", "low"), ("true", "high"), ("mostly-true", "low")),
+        (("false", "medium"), ("mostly-false", "high"), ("mostly-false", "medium")),
+    ],
+)
+async def test_a_same_side_split_never_calls_the_tiebreaker(tmp_path, analyst, evaluator, expected) -> None:
+    import loop
+
+    write_entity(tmp_path)
+    calls: list[str] = []
+    with scripted_agents(
+        analyst=analyst_args(verdict=analyst[0], confidence=analyst[1]),
+        auditor=auditor_args(verdict=evaluator[0], confidence=evaluator[1]),
+        tiebreaker_model=failing_model(calls=calls),
+    ):
+        result = await loop.run(claim_spec(tmp_path), _config(tmp_path))
+
+    assert calls == [], "no tie-breaker on a same-side pair"
+    c = result.consistency
+    assert (c.pipeline_verdict, c.pipeline_confidence) == (Verdict(expected[0]), Confidence(expected[1]))
+    assert c.rule_applied == "same-side-weaker"
+    assert c.tiebreaker_verdict is None
+    assert c.verdict_agrees is False
+    # A same-side settlement is routine: it leaves no split finding.
+    assert result.finding is None or result.finding.outcome != "split"
+
+
+def test_a_same_side_draft_records_the_rule_and_no_tiebreaker(tmp_path) -> None:
+    from common.frontmatter import parse_frontmatter
+
+    write_entity(tmp_path)
+    with scripted_agents(
+        analyst=analyst_args(verdict="true", confidence="high"),
+        auditor=auditor_args(verdict="mostly-true", confidence="medium"),
+        tiebreaker_model=failing_model(),
+    ):
+        result = _draft(tmp_path)
+
+    assert result.exit_code == 0, result.output
+    assert "Settled:    mostly-true (same-side-weaker; analyst true, Evaluator mostly-true)" in result.output
+    assert "tie-breaker" not in next(line for line in result.output.splitlines() if line.startswith("Settled:"))
+    fm, _ = parse_frontmatter(written_claims(tmp_path)[0].read_text(encoding="utf-8"))
+    assert (fm["verdict"], fm["confidence"]) == ("mostly-true", "medium")
+    sidecar = _sidecar(tmp_path)
+    audit = sidecar["audit"]
+    assert audit["pipeline_verdict"] == "mostly-true"
+    assert audit["pipeline_confidence"] == "medium"
+    assert audit["rule_applied"] == "same-side-weaker"
+    assert audit["verdict_agrees"] is False
+    assert "tiebreaker_verdict" not in audit
+    assert "tiebreaker" not in sidecar["models_used"]
+    assert "tiebreaker" not in sidecar["pipeline_run"]["agents"]
+    assert not (tmp_path / "research" / "findings").exists()
 
 
 def test_verdict_strength_ordering_is_the_q_b5_default() -> None:
@@ -354,6 +419,7 @@ def test_sidecar_records_all_three_sides_and_the_claim_takes_the_pipeline_verdic
         result = _draft(tmp_path)
 
     assert result.exit_code == 0, result.output
+    assert "Settled:    true (tiebreaker-matched-evaluator; analyst mixed, Evaluator true, tie-breaker true)" in result.output
     claim = written_claims(tmp_path)[0]
     fm, _ = parse_frontmatter(claim.read_text(encoding="utf-8"))
     assert fm["verdict"] == "true"
@@ -390,6 +456,26 @@ def test_agreed_run_writes_the_pipeline_verdict_and_no_tiebreaker_keys(tmp_path)
     assert "tiebreaker" not in sidecar["models_used"]
     assert "tiebreaker" not in sidecar["pipeline_run"]["agents"]
     assert not (tmp_path / "research" / "findings").exists()
+
+
+def test_a_same_side_draft_whose_rewriter_fails_records_one_partial_finding(tmp_path) -> None:
+    from common.frontmatter import parse_frontmatter
+
+    write_entity(tmp_path)
+    with scripted_agents(
+        analyst=analyst_args(verdict="true", confidence="high"),
+        auditor=auditor_args(verdict="mostly-true", confidence="medium"),
+        tiebreaker_model=failing_model(),
+        rewriter_model=failing_model(),
+    ):
+        result = _draft(tmp_path)
+
+    assert result.exit_code == 0, result.output
+    fm, _ = parse_frontmatter(written_claims(tmp_path)[0].read_text(encoding="utf-8"))
+    assert fm["verdict"] == "mostly-true"
+    assert "rewriter" not in _sidecar(tmp_path)["pipeline_run"]["agents"]
+    (finding,) = _findings(tmp_path)
+    assert (finding["step"], finding["outcome"]) == ("rewrite", "partial")
 
 
 def test_a_capped_level_still_caps_the_pipeline_confidence(tmp_path) -> None:
@@ -555,6 +641,37 @@ def test_rerun_evaluator_records_a_tie_broken_disagreement(tmp_path) -> None:
     assert finding["outcome"] == "split"
     assert finding["command"] == "dr draft --rerun evaluator"
     assert finding["claim_ref"] == "subjects/example/claim"
+
+
+def test_rerun_evaluator_settles_a_same_side_pair_without_the_tiebreaker(tmp_path) -> None:
+    from common.frontmatter import parse_frontmatter, serialize_frontmatter
+    from orchestrator.cli import main
+
+    claim_dir = _rerun_repo(tmp_path)
+    claim = claim_dir / "claim.md"
+    fm, body = parse_frontmatter(claim.read_text(encoding="utf-8"))
+    fm.update(verdict="true", confidence="high")
+    claim.write_text(serialize_frontmatter(fm, body), encoding="utf-8")
+    calls: list[str] = []
+    with scripted_agents(
+        auditor=auditor_args(verdict="mostly-true", confidence="medium"),
+        tiebreaker_model=failing_model(calls=calls),
+    ):
+        result = CliRunner().invoke(main, [
+            "--model", "test", "--auditor-model", "test", "--tiebreaker-model", "test", "--rewriter-model", "test",
+            "draft", "--claim", "subjects/example/claim", "--rerun", "evaluator", "--repo-root", str(tmp_path),
+        ])
+
+    assert result.exit_code == 0, result.output
+    assert calls == []
+    data = yaml.safe_load((claim_dir / "claim.audit.yaml").read_text(encoding="utf-8"))
+    assert data["audit"]["rule_applied"] == "same-side-weaker"
+    assert "tiebreaker_verdict" not in data["audit"]
+    # The settled verdict is not the claim's, so the rewriter ran.
+    assert data["pipeline_run"]["agents"] == ["auditor", "rewriter"]
+    fm, _ = parse_frontmatter(claim.read_text(encoding="utf-8"))
+    assert (fm["verdict"], fm["confidence"]) == ("mostly-true", "medium")
+    assert not (tmp_path / "research" / "findings").exists() or _findings(tmp_path) == []
 
 
 # --------------------------------------------------------------------------- #

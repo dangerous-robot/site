@@ -1301,7 +1301,7 @@ def write_claim_run(
     never reaches the writer leaves no record, no source and no claim.
 
     The claim's ``verdict`` and ``confidence`` are the pipeline's: the
-    analyst's, or the side the tie-breaker settled on
+    analyst's, or the verdict the disagreement settled on
     (``result.consistency.pipeline_verdict``). When the fit lowered the
     level to a capped one, the confidence is capped at low whichever side
     won; a capped level the analyst chose keeps its confidence, and
@@ -1964,7 +1964,7 @@ def write_evaluator_rerun(
     block, pick included, is carried unchanged: a rerun never restates.
 
     The claim file is rewritten only when the pipeline verdict
-    (``result.consistency.pipeline_verdict``, the side the tie-breaker
+    (``result.consistency.pipeline_verdict``, the verdict the disagreement
     settled on) differs from the claim's ``verdict``: the claim then takes
     that verdict and ``pipeline_confidence`` (capped at low on a capped
     level the level fit set, as ``write_claim_run`` does). Before the claim

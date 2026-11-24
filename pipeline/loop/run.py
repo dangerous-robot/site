@@ -34,7 +34,7 @@ from loop.ingest import _addresses_with_aliases, _build_source_dict, _ingest_cla
 from loop.recheck import _recheck_cached_sources
 from loop.policy import STEP_ON_EXHAUSTION, Rule, classify_exception, is_http_status, rule_for
 from loop.restate import needs_restatement, restate_step
-from loop.rewrite import needs_rewrite, rewrite_step
+from loop.rewrite import needs_rewrite, rewrite_step, rewrite_trigger
 from loop.research import _apply_url_dedup, _research, _warn_uncovered
 from loop.spec import ClaimSpec, VerificationResult, VerifyConfig, _cfg_repo_root
 from orchestrator.entity_resolution import entity_identity_for
@@ -417,7 +417,12 @@ async def _evaluate_and_settle(
     sources: list[dict],
     say: Callable[..., None],
 ) -> bool:
-    """The Evaluator step, then the tie-breaker step on a disagreement; False when either was abandoned."""
+    """The Evaluator step, then the tie-breaker step on a disagreement ``compare`` left unsettled.
+
+    A same-side pair settles in ``compare`` and records no split finding:
+    no third grader ran and nothing is left for a person to triage.
+    False when either step was abandoned.
+    """
     analyst_out = result.analyst_output
 
     async def evaluate():
@@ -544,8 +549,8 @@ async def run(
     2. Ingestor: fetch and structure each source
     3. Analyst: synthesize sources into a claim with verdict
     4. Evaluator: independently assess the claim
-    5. Tie-break a disagreement (``loop/tiebreaker/``)
-    6. Rewrite the narrative for a verdict the tie-breaker moved (``loop/rewriter/``)
+    5. Tie-break a disagreement whose verdicts share no side (``loop/tiebreaker/``)
+    6. Rewrite the narrative for a verdict the settlement moved (``loop/rewriter/``)
     7. Restate a weak or tie-broken verdict (``loop/restater/``)
 
     The Evaluator and the tie-breaker grade ``spec.statement``;
@@ -732,13 +737,15 @@ async def run(
                     progress("  ! %s", result.errors[-1])
                 return driver.finish(result)
 
-            # Step 5: rewrite the narrative and takeaway when the tie-breaker
+            # Step 5: rewrite the narrative and takeaway when the settlement
             # moved the verdict. A failure keeps the settled verdict and the
             # analyst's narrative.
             if needs_rewrite(result.consistency):
                 say("  › Rewriting the summary")
                 logger.info("Rewriting the summary for the settled verdict...")
-                await _rewrite(driver, result, spec, cfg, sources=cited_sources, trigger="tie-broken")
+                await _rewrite(
+                    driver, result, spec, cfg, sources=cited_sources, trigger=rewrite_trigger(result.consistency),
+                )
                 if result.rewrite is not None:
                     result.uncited_by_title = uncited_by_title(
                         result.analyst_output.verdict.model_copy(update={"narrative": result.rewrite.narrative}),

@@ -107,6 +107,8 @@ def _answers(answers: list[dict], calls: list[str]) -> FunctionModel:
         ("mixed", "true", "false", False),       # three-way split on the analyst's verdict
         ("true", "mixed", "false", True),        # three-way split on the Evaluator's verdict
         ("true", "false", "mixed", True),        # three-way split on the tie-breaker's verdict
+        ("true", "mostly-true", None, True),     # same-side pair, the analyst held the stronger verdict
+        ("mostly-true", "true", None, False),    # same-side pair, the analyst held the weaker verdict
     ],
 )
 def test_needs_rewrite_only_when_the_settled_verdict_is_not_the_analysts(
@@ -124,6 +126,17 @@ def test_deciding_reasoning_is_the_settled_sides() -> None:
     assert deciding_reasoning(_comparison("true", "false", "mixed")) == "Tie-breaker reasoning."
     # A three-way split that settles on the Evaluator's verdict (C4).
     assert deciding_reasoning(_comparison("true", "mixed", "false")) == "Evaluator reasoning."
+    # A same-side pair settled with no tie-breaker.
+    assert deciding_reasoning(_comparison("true", "mostly-true")) == "Evaluator reasoning."
+
+
+async def test_a_same_side_prompt_names_no_tiebreaker(tmp_path) -> None:
+    prompts: list[str] = []
+    model = capturing_model(prompts, rewriter_args(takeaway="Mostly true."))
+    await _step(tmp_path, _comparison("true", "mostly-true"), model=model)
+    assert "Settled verdict: mostly-true (medium confidence)" in prompts[0]
+    assert "tie-breaker" not in prompts[0].lower()
+    assert "same side" in prompts[0]
 
 
 # --------------------------------------------------------------------------- #
@@ -272,6 +285,37 @@ async def test_no_rewrite_when_the_analysts_verdict_stands(tmp_path, auditor, ti
     if tiebreaker is not None:
         assert result.consistency.rule_applied == "tiebreaker-matched-analyst"
         assert restated == ["restater"], "a tie-break that matched the analyst still restates"
+
+
+async def test_a_same_side_pair_that_moves_the_verdict_rewrites_once(tmp_path) -> None:
+    calls: list[str] = []
+    restated: list[str] = []
+    tiebroken: list[str] = []
+    result = await _run(
+        tmp_path, analyst=analyst_args(verdict="true", narrative="Report at report confirms the claim: it is true."),
+        auditor=auditor_args(verdict="mostly-true"),
+        tiebreaker_model=failing_model(calls=tiebroken),
+        rewriter_model=default_rewriter_model(calls),
+        restater_model=_counting_restater(restated),
+    )
+    assert tiebroken == []
+    assert calls == ["rewriter"]
+    assert result.rewrite.block["trigger"] == "same-side"
+    assert result.rewrite.block["verdict"] == "mostly-true" and result.rewrite.block["replaced_verdict"] == "true"
+    assert restated == [], "a polar same-side settlement is neither weak nor tie-broken"
+    assert result.finding is None
+
+
+async def test_no_rewrite_when_the_analyst_held_the_weaker_same_side_verdict(tmp_path) -> None:
+    calls: list[str] = []
+    tiebroken: list[str] = []
+    result = await _run(
+        tmp_path, analyst=analyst_args(verdict="mostly-true"), auditor=auditor_args(verdict="true"),
+        tiebreaker_model=failing_model(calls=tiebroken), rewriter_model=default_rewriter_model(calls),
+    )
+    assert tiebroken == [] and calls == []
+    assert result.consistency.pipeline_verdict == Verdict.MOSTLY_TRUE
+    assert result.rewrite is None
 
 
 def _counting_restater(calls: list[str]) -> FunctionModel:
@@ -586,7 +630,7 @@ def test_the_evaluator_rerun_dry_run_names_the_rewriter(tmp_path) -> None:
         *models, "draft", "--claim", ref, "--rerun", "evaluator", "--dry-run", "--repo-root", str(tmp_path),
     ])
     assert result.exit_code == 0, result.output
-    assert "rewriter test (when the tie-breaker moves the verdict)" in result.output
+    assert "rewriter test (when the settled verdict moves)" in result.output
     assert "the claim's verdict, narrative and takeaway" in result.output
 
 

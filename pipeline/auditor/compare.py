@@ -88,6 +88,16 @@ def compare(
             "pipeline_confidence": primary_confidence,
             "rule_applied": "agreed",
         }
+    elif _same_side(primary_verdict, assessment.verdict):
+        # Two graders on one side need no third opinion: only the "mostly" is in dispute.
+        verdict, confidence = _weaker_pair(
+            (primary_verdict, primary_confidence), (assessment.verdict, assessment.confidence),
+        )
+        settled = {
+            "pipeline_verdict": verdict,
+            "pipeline_confidence": confidence,
+            "rule_applied": "same-side-weaker",
+        }
 
     return ComparisonResult(
         claim_id=claim_id,
@@ -121,8 +131,8 @@ VERDICT_STRENGTH: dict[Verdict, int] = {
 
 
 def needs_tiebreak(result: ComparisonResult) -> bool:
-    """True when the verdicts differ; evidence gaps alone never call the tie-breaker."""
-    return not result.verdict_agrees
+    """True when ``compare`` could not settle the verdicts; evidence gaps alone never call the tie-breaker."""
+    return result.pipeline_verdict is None
 
 
 def _polarity(verdict: Verdict) -> int:
@@ -133,19 +143,35 @@ def _polarity(verdict: Verdict) -> int:
     return -1 if order < VERDICT_ORDER[Verdict.MIXED] else 1
 
 
+def _same_side(a: Verdict, b: Verdict) -> bool:
+    """True when both verdicts sit on the true side, or both on the false side."""
+    return _polarity(a) == _polarity(b) != 0
+
+
+def _lowest_confidence(*confidences: Confidence) -> Confidence:
+    return max(confidences, key=CONFIDENCE_ORDER.__getitem__)
+
+
+def _weaker_pair(a: tuple[Verdict, Confidence], b: tuple[Verdict, Confidence]) -> tuple[Verdict, Confidence]:
+    """The weaker verdict of a same-side pair, with the lower of the two confidences."""
+    verdict = min((a[0], b[0]), key=VERDICT_STRENGTH.__getitem__)
+    return verdict, _lowest_confidence(a[1], b[1])
+
+
 def settle_verdict(result: ComparisonResult, tiebreak: IndependentAssessment | None) -> ComparisonResult:
     """Settle a disagreement with the tie-breaker's blind assessment.
 
     A tie-breaker verdict equal to either side's is the pipeline verdict, with
-    that side's confidence. Three distinct verdicts settle on the weakest by
-    ``VERDICT_STRENGTH``, with its side's confidence. A rank tie (mostly-true
-    against mostly-false) goes to the verdict on the tie-breaker's side of the
-    scale, then to the Evaluator's.
+    that side's confidence. When it equals neither and shares a side with one
+    of them, the weaker of that pair settles, with the lower of the pair's
+    confidences. With no shared side the weakest of the three by
+    ``VERDICT_STRENGTH`` settles, with the lowest of the three confidences.
 
-    An agreement is returned unchanged; a disagreement with no assessment
-    raises ``ValueError``.
+    A result ``compare`` already settled (an agreement or a same-side pair)
+    is returned unchanged; an unsettled one with no assessment raises
+    ``ValueError``.
     """
-    if result.verdict_agrees:
+    if result.pipeline_verdict is not None:
         return result
     if tiebreak is None:
         raise ValueError("a verdict disagreement needs the tie-breaker's assessment to settle")
@@ -167,19 +193,22 @@ def settle_verdict(result: ComparisonResult, tiebreak: IndependentAssessment | N
             rule_applied="tiebreaker-matched-evaluator",
         )
     else:
-        # Preference order on a rank tie: the tie-breaker, the Evaluator, the analyst.
         sides = [
             (tiebreak.verdict, tiebreak.confidence),
             (result.assessed_verdict, result.assessed_confidence),
             (result.primary_verdict, result.primary_confidence),
         ]
-        weakest = min(VERDICT_STRENGTH[v] for v, _c in sides)
-        tied = [side for side in sides if VERDICT_STRENGTH[side[0]] == weakest]
-        same_side = [s for s in tied if _polarity(s[0]) == _polarity(tiebreak.verdict) != 0]
-        verdict, confidence = (same_side or tied)[0]
-        update.update(
-            pipeline_verdict=verdict,
-            pipeline_confidence=confidence,
-            rule_applied="three-way-split-weakest",
-        )
+        # The analyst and the Evaluator share no side here (``compare`` settles
+        # that pair), so a shared side always includes the tie-breaker.
+        partner = next((s for s in sides[1:] if _same_side(s[0], tiebreak.verdict)), None)
+        if partner is not None:
+            verdict, confidence = _weaker_pair(sides[0], partner)
+            rule = "three-way-split-same-side"
+        else:
+            verdict = min(sides, key=lambda s: VERDICT_STRENGTH[s[0]])[0]
+            # Three graders with three verdicts and no shared side do not support
+            # more confidence than the least sure of them.
+            confidence = _lowest_confidence(*(c for _v, c in sides))
+            rule = "three-way-split-weakest"
+        update.update(pipeline_verdict=verdict, pipeline_confidence=confidence, rule_applied=rule)
     return result.model_copy(update=update)
