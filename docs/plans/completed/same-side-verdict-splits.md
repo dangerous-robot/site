@@ -1,6 +1,6 @@
 # Same-side verdict splits settle in code
 
-**Status**: Built; code, tests and docs (2026-11-23). R3's confidence rule and R4 await Brandon's yes
+**Status**: Done; code, tests and docs (2026-11-23). Brandon confirmed R3's confidence rule, R4 and the loss of restatement candidates on a same-side split (2026-11-23)
 **Last updated**: 2026-11-23
 **Roadmap**: `docs/v1.0.0-roadmap.md` RE-BZ (Same-side verdict splits settle in code), beta.12, patch
 **Decision**: Brandon, 2026-11-23: a same-side pair settles on the weaker verdict with the lower of the two confidences.
@@ -9,7 +9,7 @@
 
 | Date | Reviewer | What changed |
 |---|---|---|
-| 2026-11-23 | self-review against 7362e99 | Rules R1 to R4 written from Brandon's answer; R3's confidence rule and R4 are the agent's proposals and are marked as such |
+| 2026-11-23 | self-review against 7362e99 | Rules R1 to R4 written from Brandon's answer; R3's confidence rule and R4 were the agent's proposals; Brandon confirmed both on 2026-11-23 |
 
 ## Problem
 
@@ -27,8 +27,8 @@ Any verdict difference between the analyst and the Evaluator calls the tie-break
 |---|---|---|---|---|---|
 | R1 | The analyst and the Evaluator differ and share a side (`true` with `mostly-true`, or `false` with `mostly-false`) | the weaker of the two | the lower of the two | `same-side-weaker` | no |
 | R2 | The tie-breaker ran, its verdict equals neither, and two of the three verdicts share a side | the weaker of those two | the lower of those two | `three-way-split-same-side` | yes |
-| R3 | The tie-breaker ran, its verdict equals neither, and no two verdicts share a side | the weakest of the three, as today | the lowest of the three (agent's proposal; today it is the confidence of the grader whose verdict won) | `three-way-split-weakest` | yes |
-| R4 | The settled verdict differs from the analyst's and no tie-breaker ran (R1 with the analyst on the stronger verdict) | n/a | n/a | n/a | The rewriter runs, as it does after a tie-break (agent's proposal) |
+| R3 | The tie-breaker ran, its verdict equals neither, and no two verdicts share a side | the weakest of the three, as today | the lowest of the three (Brandon, 2026-11-23; before, it was the confidence of the grader whose verdict won) | `three-way-split-weakest` | yes |
+| R4 | The settled verdict differs from the analyst's and no tie-breaker ran (R1 with the analyst on the stronger verdict) | n/a | n/a | n/a | The rewriter runs, as it does after a tie-break (Brandon, 2026-11-23) |
 
 Unchanged: an agreement (`agreed`), and a tie-breaker verdict equal to either side's (`tiebreaker-matched-analyst`, `tiebreaker-matched-evaluator`, with that side's confidence).
 
