@@ -24,9 +24,10 @@ Covered:
 - the polarity guard: the prompt carries the original statement and its
   pipeline verdict, the cited marker and the independence labels, and neither
   the Evaluator's nor the tie-breaker's reasoning nor any expected verdict;
-  candidates rank by decisiveness in either direction, the model's order is
-  discarded, and the code-side checks apply (unknown source ids dropped,
-  quotes verified, decisiveness caps, the confidence cap);
+  candidates rank by fidelity, then decisiveness in either direction, then
+  verified quotes; the model's order breaks only a full tie, and the
+  code-side checks apply (unknown source ids dropped, quotes verified,
+  decisiveness and fidelity caps, the confidence cap);
 - the same-entity rule: a candidate that names neither the entity (name,
   legal name or alias) nor an entity file the original statement names is
   dropped and listed with its reason; a proposal with every candidate
@@ -355,7 +356,7 @@ def test_restater_model_option_reaches_the_config(tmp_path, monkeypatch) -> None
 
 
 def test_restater_instructions_carry_the_polarity_guard_and_no_thesis() -> None:
-    """D4: ranked by how decisively the evidence settles each candidate, never given a thesis."""
+    """D4: decisiveness scored by how decisively the evidence settles each candidate, never given a thesis."""
     text = (PIPELINE_DIR / "loop" / "restater" / "instructions.md").read_text(encoding="utf-8")
     assert POLARITY_GUARD in text
     assert "negative impact" not in text.lower()
@@ -394,6 +395,106 @@ def test_restater_instructions_name_every_output_field_and_value() -> None:
     for enum in (Frame, Verdict, Confidence, VerificationLevel):
         for value in enum:
             assert f"`{value.value}`" in text, f"{enum.__name__}.{value.value}"
+
+
+@pytest.mark.parametrize(("value", "fidelity"), [
+    ("4", 4), (4.0, 4), (" 4 ", 4), (4.6, 5), (4.5, 5), (4.4, 4), (5.4, 5), (1, 1),
+    # Off the 1 to 5 scale, a score may be on another scale (0 to 10), so it is
+    # unscored rather than clamped: a clamped 10 would rank first.
+    (5.5, None), (6, None), (9, None), (10, None), (1e9, None), (0, None), (-3, None),
+    ("4/5", None), ("high", None), (True, None), (False, None),
+    (None, None), (float("nan"), None), ("inf", None), ([4], None),
+])
+def test_a_fidelity_the_model_gives_is_coerced_never_refused(value, fidelity) -> None:
+    """An odd fidelity must never fail validation and spend the restater's retries."""
+    from loop.restater.models import RestatementCandidate
+
+    good = candidate(f"{ENTITY_NAME} used 183 TWh of electricity in 2024.")
+    assert RestatementCandidate.model_validate({**good, "fidelity": value}).fidelity == fidelity
+
+
+@pytest.mark.parametrize(("value", "keeps"), [
+    (True, True), (False, False), ("true", True), ("FALSE", False), (" True ", True),
+    ("yes", None), (1, None), (0, None), (None, None), ("", None),
+])
+def test_keeps_scope_reads_only_a_bool_or_the_words_true_and_false(value, keeps) -> None:
+    from loop.restater.models import RestatementCandidate
+
+    good = candidate(f"{ENTITY_NAME} used 183 TWh of electricity in 2024.")
+    assert RestatementCandidate.model_validate({**good, "keeps_scope": value}).keeps_scope is keeps
+
+
+def test_a_candidate_without_fidelity_or_keeps_scope_still_validates() -> None:
+    from loop.restater.models import RestatementCandidate
+
+    c = RestatementCandidate.model_validate(candidate(f"{ENTITY_NAME} used 183 TWh of electricity in 2024."))
+    assert (c.fidelity, c.keeps_scope) == (None, None)
+
+
+def test_the_schema_the_restater_sees_requires_every_candidate_field() -> None:
+    """Missing values default in code, but the model is still asked for both new fields."""
+    from pydantic_ai.messages import ModelResponse, ToolCallPart
+    from pydantic_ai.models.function import FunctionModel
+
+    from loop.restater.agent import restater_agent
+    from loop.restater.models import RestatementCandidate, RestaterDeps
+
+    assert set(RestatementCandidate.model_json_schema()["required"]) == set(RestatementCandidate.model_fields)
+    seen: list[dict] = []
+
+    def _fn(messages, info):
+        seen.append(info.output_tools[0].parameters_json_schema)
+        return ModelResponse(parts=[ToolCallPart(tool_name=info.output_tools[0].name, args=restater_args())])
+
+    with restater_agent.override(model=FunctionModel(_fn)):
+        restater_agent.run_sync("prompt", deps=RestaterDeps(allowed_names=(ENTITY_NAME,)))
+    (schema,) = seen
+    defs = schema.get("$defs", {})
+    sent = defs["RestatementCandidate"] if "RestatementCandidate" in defs else schema
+    assert {"fidelity", "keeps_scope"} <= set(sent["required"])
+    assert set(sent["required"]) == set(RestatementCandidate.model_fields)
+
+
+@pytest.mark.asyncio
+async def test_fidelity_ranks_before_decisiveness_and_a_full_tie_keeps_the_models_order(tmp_path) -> None:
+    """Texts in reverse spelling order: a full tie keeps the order the model gave."""
+    import loop
+
+    write_entity(tmp_path)
+    _grid_source(tmp_path)
+    quote = {"source": "2026/grid", "quote": "gas supplied most of its power in 2024", "note": "states it"}
+    # No scope word in the original, so no code-side cap moves these scores.
+    sentence = f"{ENTITY_NAME} ran on gas-fired power in 2024"
+
+    def scored(text: str, fidelity: int | None, **kw) -> dict:
+        c = candidate(text, **kw)
+        if fidelity is not None:
+            c["fidelity"] = fidelity
+            c["keeps_scope"] = True
+        return c
+
+    proposal = restater_args(candidates=[
+        scored(f"{ENTITY_NAME} was gas-powered in 2024, says one report.", 3, decisiveness=4, supporting=[quote]),
+        scored(f"{ENTITY_NAME} unscored candidate.", None, decisiveness=4, supporting=[quote]),
+        scored(f"{ENTITY_NAME} zebra gas power in 2024.", 4, decisiveness=2),
+        scored(f"{ENTITY_NAME} apple gas power in 2024.", 4, decisiveness=2),
+        scored(f"{ENTITY_NAME} ran on gas-fired power in 2024.", 5, decisiveness=2),
+    ])
+    with scripted_agents(
+        analyst=analyst_args(verdict="unverified"), auditor=auditor_args(verdict="unverified"), restater=proposal,
+    ):
+        result = await loop.run(claim_spec(tmp_path, sentence=sentence), _config(tmp_path))
+    ranked = result.restatement["candidates"]
+    assert [c["text"] for c in ranked] == [
+        f"{ENTITY_NAME} ran on gas-fired power in 2024.",
+        f"{ENTITY_NAME} zebra gas power in 2024.",
+        f"{ENTITY_NAME} apple gas power in 2024.",
+        f"{ENTITY_NAME} was gas-powered in 2024, says one report.",
+        f"{ENTITY_NAME} unscored candidate.",
+    ]
+    assert [c["fidelity"] for c in ranked] == [5, 4, 4, 3, None]
+    assert [c["decisiveness"] for c in ranked] == [2, 2, 2, 4, 4]
+    assert result.restatement["schema_version"] == 2
 
 
 def test_why_unverified_enum_has_the_five_d10_values() -> None:
@@ -532,7 +633,7 @@ async def test_restater_prompt_carries_the_original_and_no_opinion(tmp_path) -> 
 
 @pytest.mark.asyncio
 async def test_candidates_rank_by_decisiveness_in_either_direction(tmp_path) -> None:
-    """The model's order is discarded; a refuted candidate ranks above a confirmed one when the evidence is stronger."""
+    """With no fidelity scored, a refuted candidate ranks above a confirmed one when the evidence is stronger."""
     write_entity(tmp_path)
     proposal = restater_args(candidates=[
         candidate(f"{ENTITY_NAME} ran on renewable power in 2024.", expected_verdict="true", decisiveness=2),
@@ -829,6 +930,30 @@ async def test_pool_cap_keeps_consulted_sources_and_cuts_the_disk_pool(tmp_path)
 # --------------------------------------------------------------------------- #
 # One block per sidecar: written, carried, replaced, removed                       #
 # --------------------------------------------------------------------------- #
+
+
+def test_draft_writes_a_candidate_the_sources_cannot_settle_below_one_they_can(tmp_path) -> None:
+    """A hand-written order, so the harness's copy of the floor sort is checked against a fixed answer."""
+    write_entity(tmp_path)
+    unsettled = candidate(f"{ENTITY_NAME} data centers used more than 4% of US electricity in 2024.", decisiveness=1)
+    settled = candidate(f"{ENTITY_NAME} publishes the electricity its data centers use each year.", decisiveness=3)
+    unsettled["fidelity"], settled["fidelity"] = 5, 2
+    args = restater_args(candidates=[unsettled, settled])
+    with scripted_agents(
+        analyst=analyst_args(verdict="unverified"), auditor=auditor_args(verdict="unverified"), restater=args,
+    ):
+        result = _draft(tmp_path)
+    assert result.exit_code == 0, result.output
+
+    expected = [
+        (1, f"{ENTITY_NAME} publishes the electricity its data centers use each year."),
+        (2, f"{ENTITY_NAME} data centers used more than 4% of US electricity in 2024."),
+    ]
+    block = _sidecar(tmp_path)["restatement"]
+    assert [(c["rank"], c["text"]) for c in block["candidates"]] == expected
+    assert [(c["fidelity"], c["scope_check"]) for c in block["candidates"]] == [(2, "lost"), (5, "kept")]
+    oracle = expected_restatement_block(args=args, scope_checks=["lost", "kept"])
+    assert [(c["rank"], c["text"]) for c in oracle["candidates"]] == expected, "the harness agrees with the fixed order"
 
 
 def test_draft_writes_one_restatement_block_with_the_plan_shape(tmp_path) -> None:

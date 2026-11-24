@@ -1474,6 +1474,8 @@ def _restatement_candidate(restates_ref: str, pick: int, root: Path) -> tuple[Pa
 
 def _print_restatement(result) -> None:
     """The run's restatement candidates, or why there are none when the restater failed."""
+    from orchestrator.review_queue import fidelity_label
+
     block = result.restatement
     finding = result.finding
     if block is not None:
@@ -1481,7 +1483,7 @@ def _print_restatement(result) -> None:
         click.echo(f"Restatement: {len(candidates)} candidates ({block.get('trigger')})")
         for c in candidates:
             click.echo(
-                f"  #{c['rank']} decisiveness {c['decisiveness']}/4 expected: "
+                f"  #{c['rank']} decisiveness {c['decisiveness']}/4 fidelity {fidelity_label(c)}/5 expected: "
                 f"{c['expected_verdict']} ({c['expected_confidence']})  \"{c['text']}\""
             )
     elif finding is not None and finding.step == "restate" and finding.outcome == "partial":

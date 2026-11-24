@@ -4,7 +4,8 @@ It sees the claim, the pipeline verdict, the analyst's narrative as context,
 the Evaluator's evidence gaps and a pool of sources; never either reviewer's
 reasoning or a verdict any candidate should get (the polarity guard in its
 instructions). The loop's code-side checks (``loop/restate.py``) rank what it
-returns; its own order is discarded.
+returns by the fidelity and decisiveness it scored, after their caps; its own
+order breaks only a full tie.
 """
 
 from __future__ import annotations

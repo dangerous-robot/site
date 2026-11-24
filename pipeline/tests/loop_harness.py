@@ -285,6 +285,11 @@ def evaluated_candidate(raw: dict, rank: int, **overrides) -> dict:
         "expected_confidence": raw["expected_confidence"],
         "verification_level_estimate": raw["verification_level_estimate"],
         "decisiveness": min(raw["decisiveness"], 2),
+        # The harness candidates carry no fidelity; a case that scripts one sets it in ``overrides``.
+        "fidelity": None,
+        "fidelity_claimed": None,
+        "keeps_scope": None,
+        "scope_check": "none",
         "needs_new_research": raw["needs_new_research"] or min(raw["decisiveness"], 2) <= 1,
         "supporting": refs(raw["supporting"]),
         "contradicting": refs(raw["contradicting"]),
@@ -305,27 +310,32 @@ def expected_restatement_block(
     sent: int | None = None,
     model: str = "test",
     args: dict | None = None,
+    scope_checks: list[str] | None = None,
 ) -> dict:
     """The sidecar ``restatement`` block ``write_claim_run`` writes for a scripted run.
 
-    The harness candidates carry no evidence refs, so both come out at
-    decisiveness 2 and keep the scripted order (ties keep ``needs_new_research``
-    false first, then candidate text order).
+    The harness candidates carry no evidence refs and no fidelity, so both
+    come out at decisiveness 2, unscored, and keep the scripted order (a
+    full tie keeps the model's order). ``scope_checks`` gives each ranked
+    candidate's ``scope_check`` against ``statement``; the default fits
+    ``SENTENCE`` and the default candidates: the first replaces its "more
+    than 4%" with a figure (``kept``), the second drops it (``lost``).
     """
     args = args or restater_args()
-    ranked = sorted(
-        args["candidates"],
-        key=lambda c: (-min(c["decisiveness"], 2), c["needs_new_research"] or min(c["decisiveness"], 2) <= 1, c["text"]),
-    )
+    # Below decisiveness 2 a candidate sorts last; otherwise the order is the model's.
+    ranked = sorted(args["candidates"], key=lambda c: min(c["decisiveness"], 2) <= 1)
+    checks = scope_checks if scope_checks is not None else ["kept", "lost"]
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "model": model,
         "trigger": trigger,
         "original": {"statement": statement, "verdict": verdict, "confidence": confidence},
         "pool": {"consulted": consulted, "on_disk": on_disk, "sent": sent if sent is not None else consulted + on_disk},
         "why_unverified": args["why_unverified"],
         "why_unverified_note": args["why_unverified_note"],
-        "candidates": [evaluated_candidate(c, i + 1) for i, c in enumerate(ranked)],
+        "candidates": [
+            evaluated_candidate(c, i + 1, scope_check=check) for i, (c, check) in enumerate(zip(ranked, checks, strict=True))
+        ],
         "dropped": [],
         "picked": None,
     }

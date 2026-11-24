@@ -5,14 +5,18 @@ settled the pipeline verdict. It sends the restater the run's consulted
 sources plus the best-matching sources already in ``research/sources/``,
 then checks what comes back in code: evidence refs must name a sent source,
 quotes are searched in the source text, decisiveness and confidence are
-capped by what was verified, a candidate about another entity is dropped,
-and the candidates are ranked by decisiveness whatever order the model gave.
+capped by what was verified, fidelity is capped when a scope word is added
+or dropped, a candidate about another entity is dropped, and the candidates
+are ranked by fidelity, then decisiveness, then verified supporting quotes;
+the model's order breaks only a full tie.
 The result is the sidecar's ``restatement`` block; the step writes nothing.
 """
 
 from __future__ import annotations
 
+import logging
 import math
+import re
 from collections import Counter
 from collections.abc import Iterable
 from pathlib import Path
@@ -28,8 +32,31 @@ from loop.spec import ClaimSpec, VerificationResult, VerifyConfig, _cfg_repo_roo
 from orchestrator.entity_resolution import ResolvedEntity
 from orchestrator.persistence import load_source_dict
 
+logger = logging.getLogger(__name__)
+
 WEAK_VERDICTS = frozenset({Verdict.UNVERIFIED, Verdict.MIXED, Verdict.NOT_APPLICABLE})
-SCHEMA_VERSION = 1
+# 2 adds fidelity, fidelity_claimed, keeps_scope and scope_check to each candidate.
+SCHEMA_VERSION = 2
+
+# Scope words, matched as whole words. The model grades its own candidates,
+# so code caps the fidelity it claims when a scope word is added or dropped.
+SCOPE_UNIVERSAL = ("all", "every", "any", "always", "never", "none", "entirely")
+# A partial scope widened to one of these reads as broadened.
+SCOPE_MAJORITY = ("most", "mostly", "usually", "typically")
+# A threshold the candidate replaces with an exact figure keeps the point.
+SCOPE_THRESHOLD = ("more than", "fewer than", "less than", "at least", "at most", "nearly", "roughly")
+# "not all" says some members lack the fact, so it is a partial scope.
+SCOPE_NEGATED_UNIVERSAL = ("not all", "not every")
+SCOPE_PARTIAL = (
+    "some", "many", "several", "few", "often", "sometimes", "half", "rarely",
+    *SCOPE_MAJORITY, *SCOPE_THRESHOLD, *SCOPE_NEGATED_UNIVERSAL,
+)
+_YEAR = re.compile(r"(?:19|20)\d\d")
+FIDELITY_CAP_BROADENED = 2
+FIDELITY_CAP_SCOPE_LOST = 3
+# An unscored candidate ranks below a scored 1; a midpoint default would let
+# it outrank a candidate the model scored 2.
+FIDELITY_UNSCORED = 0
 
 # Pool ranking weights: a source that names the entity counts most, then one
 # that uses the statement's words, then one that uses the sub-questions'.
@@ -226,11 +253,115 @@ def _refs(refs, sources_by_id: dict[str, dict]) -> list[dict]:
     ]
 
 
+def _has_phrase(words: list[str], phrases: Iterable[str]) -> bool:
+    for phrase in phrases:
+        target = phrase.split()
+        n = len(target)
+        if any(words[i:i + n] == target for i in range(len(words) - n + 1)):
+            return True
+    return False
+
+
+def _scope_words(text: str) -> list[str]:
+    # Unlike ``_words``, a hyphenated word stays one word ("all-electric" is
+    # not "all") and a percentage keeps its "%".
+    return re.findall(r"[\w%]+(?:-[\w%]+)*", text.lower())
+
+
+_NEGATED = {p.split()[1] for p in SCOPE_NEGATED_UNIVERSAL}
+
+
+def _universal_words(words: list[str]) -> set[str]:
+    # The "all" in "not all" belongs to a partial scope, not a universal one.
+    return {w for i, w in enumerate(words)
+            if w in SCOPE_UNIVERSAL and not (w in _NEGATED and i and words[i - 1] == "not")}
+
+
+def _has_number(words: list[str]) -> bool:
+    # A year ("in 2024") is a time frame, not a figure that can stand in for a threshold.
+    return any(any(ch.isdigit() for ch in w) and not _YEAR.fullmatch(w) for w in words)
+
+
+def scope_check(original: str, text: str) -> str:
+    """How ``text`` treats the scope words of ``original``: ``broadened``, ``lost``, ``kept`` or ``none``.
+
+    ``broadened``: the candidate has a universal word ("all", "every") the
+    original lacks, or a majority word ("most", "usually") where the
+    original has a partial word ("some", "not all") and no majority word.
+    ``lost``: the original has a scope word and the candidate has none.
+    ``kept``: the original has one and so does the candidate, or the
+    original's only scope words are thresholds ("more than 4%") and both
+    sentences have a number. ``none``: the original has none.
+
+    Whole words only. Not caught: a synonym outside the lists, a bare group
+    name that reads as "all", a dropped point with no scope word, and a
+    scope word that moves to a different noun ("some data centers ... all
+    sites"). False hits: "every year" reads as an added "every", and "do not
+    always" reads as an added "always".
+    """
+    o_words, t_words = _scope_words(original), _scope_words(text)
+    if _universal_words(t_words) - _universal_words(o_words):
+        return "broadened"
+    if (_has_phrase(t_words, SCOPE_MAJORITY) and not _has_phrase(o_words, SCOPE_MAJORITY)
+            and _has_phrase(o_words, SCOPE_PARTIAL)):
+        return "broadened"
+    scope_words = (*SCOPE_UNIVERSAL, *SCOPE_PARTIAL)
+    if not _has_phrase(o_words, scope_words):
+        return "none"
+    if _has_phrase(t_words, scope_words):
+        return "kept"
+    other = [p for p in scope_words if p not in SCOPE_THRESHOLD]
+    threshold_only = not _has_phrase(o_words, other)
+    return "kept" if threshold_only and _has_number(o_words) and _has_number(t_words) else "lost"
+
+
+def capped_fidelity(claimed: int | None, keeps_scope: bool | None, check: str) -> int | None:
+    """``claimed`` after the scope caps; an unscored candidate stays unscored."""
+    if claimed is None:
+        return None
+    if check == "broadened":
+        return min(claimed, FIDELITY_CAP_BROADENED)
+    if check == "lost" or keeps_scope is False:
+        return min(claimed, FIDELITY_CAP_SCOPE_LOST)
+    return claimed
+
+
+def _settles_nothing(c: dict) -> bool:
+    # The decisiveness floor: a candidate the sources cannot settle sorts after
+    # every one they can, whatever its fidelity, because the operator spends
+    # one paid run on rank 1 and the most faithful candidate is often a near
+    # copy of the unsettled original. Kept to this function and its use in
+    # _rank_key so it can be removed alone.
+    return (c.get("decisiveness") or 0) <= 1
+
+
+def _verified_support(c: dict) -> int:
+    return sum(1 for r in c.get("supporting") or [] if isinstance(r, dict) and r.get("quote_verified"))
+
+
+def _rank_key(c: dict) -> tuple:
+    return (_settles_nothing(c), -(c.get("fidelity") or FIDELITY_UNSCORED),
+            -(c.get("decisiveness") or 0), -_verified_support(c))
+
+
+def rank_candidates(candidates: list[dict]) -> list[dict]:
+    """``candidates`` sorted by fidelity, then decisiveness, then verified supporting quotes; ranks from 1.
+
+    A candidate at decisiveness 1 or below sorts after every other. The
+    sort is stable and never reads the text, so a full tie keeps the
+    model's order. Returns copies; the input is unchanged. A stored block
+    is never re-ranked: picks resolve by its stored ``rank``.
+    """
+    return [{**c, "rank": i} for i, c in enumerate(sorted(candidates, key=_rank_key), 1)]
+
+
 def evaluate_proposal(
     proposal: RestatementProposal,
     sources_by_id: dict[str, dict],
     names: tuple[str, ...],
     max_candidates: int,
+    *,
+    statement: str,
 ) -> tuple[list[dict], list[dict]]:
     """The ranked candidates and the dropped ones, after the code-side checks.
 
@@ -238,9 +369,12 @@ def evaluate_proposal(
     source is kept and marked unverified. Without a verified supporting
     quote decisiveness is at most 2, and an ``unverified`` candidate is at
     most 1; at 1 or less the candidate needs new research. A ``claimed`` or
-    ``self-reported`` level caps confidence at low. A candidate that names
-    none of ``names`` is dropped. The rest are ranked by decisiveness, then
-    those needing no new research, then text.
+    ``self-reported`` level caps confidence at low. Fidelity is capped at 2
+    when the candidate widens ``statement``'s scope (``broadened``), and
+    at 3 when it drops ``statement``'s scope word or the model says it does
+    not keep the scope (``scope_check`` lists what counts). A candidate that
+    names none of ``names`` is dropped. The rest are ranked by
+    ``rank_candidates``.
     """
     kept: list[dict] = []
     dropped: list[dict] = []
@@ -258,6 +392,7 @@ def evaluate_proposal(
         confidence = c.expected_confidence
         if c.verification_level_estimate in _SELF_REPORTED_LEVELS and confidence != Confidence.LOW:
             confidence = Confidence.LOW
+        check = scope_check(statement, c.text)
         kept.append({
             "rank": 0,
             "text": c.text,
@@ -266,16 +401,20 @@ def evaluate_proposal(
             "expected_confidence": confidence.value,
             "verification_level_estimate": c.verification_level_estimate.value,
             "decisiveness": decisiveness,
+            "fidelity": capped_fidelity(c.fidelity, c.keeps_scope, check),
+            "fidelity_claimed": c.fidelity,
+            "keeps_scope": c.keeps_scope,
+            "scope_check": check,
             "needs_new_research": c.needs_new_research or decisiveness <= 1,
             "supporting": supporting,
             "contradicting": contradicting,
             "rationale": c.rationale,
         })
-    kept.sort(key=lambda c: (-c["decisiveness"], c["needs_new_research"], c["text"]))
-    kept = kept[:max_candidates]
-    for i, c in enumerate(kept, 1):
-        c["rank"] = i
-    return kept, dropped
+    if kept and all(c["fidelity"] is None for c in kept):
+        # Ranking then falls back to decisiveness alone; a model that never
+        # scores fidelity is worth seeing in the log.
+        logger.warning("restater scored no candidate's fidelity; %d ranked by decisiveness alone", len(kept))
+    return rank_candidates(kept)[:max_candidates], dropped
 
 
 # --------------------------------------------------------------------------- #
@@ -352,7 +491,9 @@ async def restate_step(
             model=model_spec, timeout_s=cfg.restater_timeout_s,
         )
 
-    candidates, dropped = evaluate_proposal(proposal, sources_by_id, names, cfg.restate_max_candidates)
+    candidates, dropped = evaluate_proposal(
+        proposal, sources_by_id, names, cfg.restate_max_candidates, statement=spec.statement,
+    )
     block = {
         "schema_version": SCHEMA_VERSION,
         "model": model_spec,

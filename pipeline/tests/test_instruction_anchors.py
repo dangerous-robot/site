@@ -1,4 +1,4 @@
-"""Prompt and instruction anchors for the Analyst, the Evaluator and the ingestor.
+"""Prompt and instruction anchors for the Analyst, the Evaluator, the ingestor and the restater.
 
 These cases pin prompt wording through the public agent functions and the
 loop's public ``audit_claim``; other edits to the instruction files must keep
@@ -354,3 +354,44 @@ def test_grade_limit_is_read_as_a_limit_not_a_grade(module: str) -> None:
     text = _words(importlib.import_module(module)._INSTRUCTIONS)
     for anchor in GRADE_LIMIT_ANCHORS:
         assert anchor in text
+
+
+class TestRestaterKeepsTheOriginal:
+    """The restater scores fidelity apart from the evidence and keeps the original's scope word."""
+
+    def test_fidelity_is_judged_apart_from_the_evidence(self) -> None:
+        from loop.restater.agent import _INSTRUCTIONS
+
+        assert "a candidate the sources refute can score 5" in _words(_INSTRUCTIONS)
+
+    def test_an_absolute_scope_word_needs_the_original(self) -> None:
+        """Code caps any added absolute word, so the instructions allow no exception."""
+        from loop.restater.agent import _INSTRUCTIONS
+
+        text = _words(_INSTRUCTIONS)
+        assert 'Write "all", "every" or "any" only when the original does.' in text
+        assert "for every member" not in text
+
+    def test_a_scope_word_stays_and_an_operator_is_named_as_the_example(self) -> None:
+        """Code reads a dropped scope word as lost, and the same-entity rule drops an operator named alone."""
+        from loop.restater.agent import _INSTRUCTIONS
+
+        text = _words(_INSTRUCTIONS)
+        assert 'Keep the original\'s scope word: "some" stays "some", never "most" or "all".' in text
+        assert "keep the word and name an operator a passage names as the example" in text
+        assert '"some US data centers, such as Equinix, ..."' in text
+        assert "becomes a named operator" not in text
+
+    def test_the_fidelity_rubric_scores_a_narrowed_point_4(self) -> None:
+        from loop.restater.agent import _INSTRUCTIONS
+
+        assert "- 4: the same point, narrowed to one year, one service, one operator or one number" in _words(
+            _INSTRUCTIONS)
+
+    def test_an_unverified_candidate_is_described_by_its_decisiveness_not_a_rank(self) -> None:
+        """The sort key never reads the expected verdict; the decisiveness floor puts it last."""
+        from loop.restater.agent import _INSTRUCTIONS
+
+        text = _words(_INSTRUCTIONS)
+        assert "`unverified` is allowed for a candidate, and its decisiveness is 1 or 0." in text
+        assert "ranks last" not in text

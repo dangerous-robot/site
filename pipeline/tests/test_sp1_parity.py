@@ -230,8 +230,11 @@ def _apply_re_au_differences(sidecar: dict, statement: str) -> None:
 
     sidecar["pipeline_run"]["agents"].append("restater")
     sidecar["models_used"]["restater"] = "MODEL"
+    # Against SENTENCE's "more than 4%", the first default candidate gives a figure and
+    # the second drops it; the criterion statement has no scope word.
     sidecar["restatement"] = expected_restatement_block(
         statement=statement, verdict="mixed", confidence="medium", consulted=4, model="MODEL",
+        scope_checks=["kept", "lost"] if statement == SENTENCE else ["none", "none"],
     )
 
 

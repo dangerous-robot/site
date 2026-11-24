@@ -7,6 +7,7 @@ reasoning or a verdict any candidate should get.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from enum import Enum
 
@@ -50,8 +51,20 @@ class EvidenceRef(BaseModel):
     note: str = Field(max_length=200)               # what the passage establishes
 
 
+FIDELITY_MIN = 1
+FIDELITY_MAX = 5
+
+# The schema the model sees lists every candidate field as required, even the
+# two that default to None below; this key replaces pydantic's own list.
+_CANDIDATE_REQUIRED = [
+    "text", "frame", "expected_verdict", "expected_confidence", "verification_level_estimate",
+    "decisiveness", "fidelity", "keeps_scope", "supporting", "contradicting", "needs_new_research",
+    "rationale",
+]
+
+
 class RestatementCandidate(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", json_schema_extra={"required": _CANDIDATE_REQUIRED})
 
     # One affirmative sentence with the entity as subject; polarity lives in the verdict.
     text: str = Field(max_length=200)
@@ -60,6 +73,22 @@ class RestatementCandidate(BaseModel):
     expected_confidence: Confidence
     verification_level_estimate: VerificationLevel
     decisiveness: int = Field(ge=0, le=4)
+    # No ge/le and forgiving coercion: an odd value must never fail validation
+    # and spend the restater's retries. None ranks below every scored value.
+    fidelity: int | None = Field(
+        default=None,
+        description=(
+            "How well the candidate keeps the original statement's point: "
+            "1 (a different claim) to 5 (the same point and scope)."
+        ),
+    )
+    keeps_scope: bool | None = Field(
+        default=None,
+        description=(
+            "True when the candidate's scope (a scope word such as some, most or all, or a named "
+            "operator) is the original's or narrower; false when broader or gone."
+        ),
+    )
     # ``supporting`` backs the expected verdict, whichever direction it is;
     # ``contradicting`` cuts against it. Both are required (an empty list is
     # an answer) so a missing key is re-asked, never defaulted.
@@ -68,6 +97,34 @@ class RestatementCandidate(BaseModel):
     needs_new_research: bool
     # Reader-facing: cites sources by title, never by id or "Source N".
     rationale: str = Field(max_length=400)
+
+    @field_validator("fidelity", mode="before")
+    @classmethod
+    def _coerce_fidelity(cls, v: object) -> int | None:
+        if v is None or isinstance(v, bool):
+            return None
+        try:
+            score = float(v)  # type: ignore[arg-type]
+        except (TypeError, ValueError):
+            return None
+        if not math.isfinite(score):
+            return None
+        # Half rounds up (4.5 is 5), unlike Python's round().
+        rounded = math.floor(score + 0.5)
+        # Off the scale the model may be using another one (0 to 10); a
+        # clamped 10 would rank first, so the candidate goes unscored.
+        return rounded if FIDELITY_MIN <= rounded <= FIDELITY_MAX else None
+
+    @field_validator("keeps_scope", mode="before")
+    @classmethod
+    def _coerce_keeps_scope(cls, v: object) -> bool | None:
+        # Only a bool or the words true/false count; pydantic's lax bool would
+        # read 1 or "yes" as a claim about scope the model never made.
+        if isinstance(v, bool):
+            return v
+        if isinstance(v, str) and v.strip().lower() in ("true", "false"):
+            return v.strip().lower() == "true"
+        return None
 
     @field_validator("rationale")
     @classmethod

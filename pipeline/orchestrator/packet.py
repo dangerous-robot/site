@@ -29,7 +29,7 @@ import click
 from common.frontmatter import claim_statement, parse_frontmatter
 from common.sidecar import pipeline_verdict_of, read_sidecar
 from common.source_classification import classify_source_type, independence_for_source_type
-from orchestrator.review_queue import QueueItem, _partial_restate_runs, item_for
+from orchestrator.review_queue import QueueItem, _partial_restate_runs, fidelity_label, item_for
 
 PACKET_WIDTH = 100
 PART_TITLES = {
@@ -120,7 +120,9 @@ def _verdict_chain(item: QueueItem, fm: dict, body: str, sidecar: dict) -> dict:
     if item.restatement:
         restatement = {
             "candidates": [
-                {k: c.get(k) for k in ("rank", "text", "expected_verdict", "expected_confidence", "decisiveness")}
+                {k: c.get(k) for k in (
+                    "rank", "text", "expected_verdict", "expected_confidence", "decisiveness", "fidelity",
+                )}
                 for c in item.restatement.get("candidates") or [] if isinstance(c, dict)
             ],
             "picked": item.restatement.get("picked"),
@@ -261,7 +263,7 @@ def _chain_lines(chain: dict, *, cut: bool = True) -> list[str]:
             picked = " [picked]" if restatement.get("picked") is not None and restatement["picked"] == c["rank"] else ""
             lines.append(
                 f"  Restated #{c['rank']}: {c['expected_verdict']} ({c['expected_confidence']}), "
-                f"decisiveness {c['decisiveness']}/4: {c['text']}{picked}"
+                f"decisiveness {c['decisiveness']}/4, fidelity {fidelity_label(c)}/5: {c['text']}{picked}"
             )
     else:
         lines.append(f"  {'Restated:':<12} none")

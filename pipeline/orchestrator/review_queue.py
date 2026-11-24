@@ -458,6 +458,12 @@ def _edit_fields(item: QueueItem, claim_path: Path) -> QueueItem | None:
         return updated
 
 
+def fidelity_label(candidate: dict) -> str:
+    """A restatement candidate's fidelity for display; ``?`` when unscored or the block predates the field."""
+    value = candidate.get("fidelity")
+    return "?" if value is None else str(value)
+
+
 def _pick_restatement(item: QueueItem, claim_path: Path) -> None:
     """The ``r`` key: list the restatement candidates and record the reviewer's pick.
 
@@ -474,7 +480,7 @@ def _pick_restatement(item: QueueItem, claim_path: Path) -> None:
     for c in candidates:
         click.echo(
             f"  #{c.get('rank')} {c.get('expected_verdict', '')} ({c.get('expected_confidence', '')}) "
-            f"decisiveness {c.get('decisiveness', '?')}/4  {c.get('text', '')}"
+            f"decisiveness {c.get('decisiveness', '?')}/4 fidelity {fidelity_label(c)}/5  {c.get('text', '')}"
         )
     answer = click.prompt("Candidate number (blank to cancel)", default="", show_default=False).strip()
     if not answer:

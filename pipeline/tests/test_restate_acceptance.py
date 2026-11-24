@@ -198,5 +198,5 @@ async def test_live_restater_over_the_fixture_returns_a_proposal_of_the_right_sh
         for ref in c["supporting"] + c["contradicting"]:
             assert ref["source"] in pool_ids | consulted, ref
     assert any(c["supporting"] or c["contradicting"] for c in block["candidates"]), (
-        "no candidate carries a quote, so the ranking is by text, not by how decisively the evidence settles it"
+        "no candidate carries a quote, so no verified quote can separate candidates of equal fidelity and decisiveness"
     )

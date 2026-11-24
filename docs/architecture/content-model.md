@@ -190,14 +190,14 @@ A draft whose pipeline verdict is `unverified`, `mixed` or `not-applicable`, or 
 
 | Field | Type | Notes |
 |-------|------|-------|
-| `restatement.schema_version` | number | Block format version |
+| `restatement.schema_version` | number | Block format version: 2 adds the four fidelity keys to each candidate; a version 1 block has none and keeps its stored ranks |
 | `restatement.model` | string | The Restater's model |
 | `restatement.trigger` | enum | `weak-verdict` or `tie-broken` (a weak verdict wins when both apply) |
 | `restatement.original` | object | `statement`, `verdict`, `confidence`: what was drafted and the verdict the pipeline settled on |
 | `restatement.pool` | object | `consulted` (sources the run read), `on_disk` (matching sources in `research/sources/` not read by the run), `sent` (sources the Restater received) |
 | `restatement.why_unverified` | enum | `quantifier-unsupported`, `term-mismatch`, `upstream-provider`, `entity-silent` or `other` |
 | `restatement.why_unverified_note` | string | The Restater's one-paragraph explanation |
-| `restatement.candidates` | array | Ranked from 1; each has `rank`, `text`, `frame`, `expected_verdict`, `expected_confidence`, `verification_level_estimate`, `decisiveness` (0 to 4), `needs_new_research`, `supporting`, `contradicting` (each a list of `source`, `quote`, `quote_verified`, `note`) and `rationale` |
+| `restatement.candidates` | array | Ranked from 1 by `fidelity`, then `decisiveness`, then the count of supporting quotes with `quote_verified`; a candidate at decisiveness 1 or below ranks after every other, and a full tie keeps the Restater's order. Each has `rank`, `text`, `frame`, `expected_verdict`, `expected_confidence`, `verification_level_estimate`, `decisiveness` (0 to 4), `fidelity` (1 to 5 after the scope caps, or null when the Restater gave none), `fidelity_claimed` (the Restater's value, or null), `keeps_scope` (the Restater's answer, or null), `scope_check` (`kept`, `lost`, `broadened` or `none`), `needs_new_research`, `supporting`, `contradicting` (each a list of `source`, `quote`, `quote_verified`, `note`) and `rationale` |
 | `restatement.dropped` | array | Candidates removed by the same-entity rule, each with `text` and `reason` |
 | `restatement.picked` | number or null | The rank an operator ran as a new claim. Set by the `r` key in `dr review` (the operator's pick, before the run) and by `dr draft --restates --pick` after the new claim is written |
 | `restates` | string | Top-level key in the new claim's sidecar: the ref of the claim it restates; written by `dr draft --restates`. Carried forward by later writes and never removed |

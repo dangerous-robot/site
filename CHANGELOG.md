@@ -16,6 +16,7 @@ A claim whose verdict changed shows a dated note on its page. See [Corrections](
 - A stored source keeps every row of a scorecard that a page lays out without a table.
 - A search result the scoring step skips is still read, and a mistyped address is never fetched.
 - The second grader reads every source a run found, not only the ones the first grader cited.
+- A suggested rewording of a claim ranks first by how well it keeps the original's point.
 - When two graders differ only between "true" and "mostly true" (or "false" and "mostly false"), the draft takes the more cautious verdict.
 
 ## Version 1.0.0-beta.11 (November 22, 2026)

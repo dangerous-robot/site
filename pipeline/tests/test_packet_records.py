@@ -251,7 +251,7 @@ def test_the_restater_marks_quotes_with_the_shared_rule(quote, verified) -> None
 
     sources = {"2026/a": {"title": "A report", "summary": "", "key_quotes": [],
                           "body": "The therapist said energy use rose. Google's figure is 0.24 Wh."}}
-    kept, _dropped = evaluate_proposal(_proposal(quote), sources, (ENTITY_NAME,), 5)
+    kept, _dropped = evaluate_proposal(_proposal(quote), sources, (ENTITY_NAME,), 5, statement="S")
     assert kept[0]["supporting"][0]["quote_verified"] is verified
 
 
