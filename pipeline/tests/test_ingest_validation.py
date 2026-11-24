@@ -230,6 +230,32 @@ def test_quote_not_on_a_hyphenated_page_dropped() -> None:
 
 
 @pytest.mark.parametrize(
+    "quote, page",
+    [
+        ("responsible scaling", "respon-\nsible scaling"),
+        ("long-term", "long-\nterm"),
+        ("CO2", "CO\n2"),
+    ],
+    ids=["hyphen-inside-a-word", "quote-hyphen-at-line-end", "inline-tag-split"],
+)
+def test_short_quote_across_a_line_end_kept(quote: str, page: str) -> None:
+    assert _kept([quote], page) == [quote]
+
+
+@pytest.mark.parametrize(
+    "quote, page",
+    [
+        ("fell 5%", "fell -\n5%"),
+        ("2025", "20-\n25"),
+        ("A B", "A -\nB"),
+    ],
+    ids=["minus-before-a-number", "hyphen-inside-a-number", "hyphen-between-words"],
+)
+def test_hyphen_at_a_line_end_outside_a_word_dropped(quote: str, page: str) -> None:
+    assert _kept([quote], page) is None
+
+
+@pytest.mark.parametrize(
     "quote",
     [
         "“Google will reach 100% renewable energy\"",

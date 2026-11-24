@@ -14,7 +14,7 @@
   >
     <title id="pipeline-diagram-title">How a claim moves from a question to a published verdict</title>
     <desc id="pipeline-diagram-desc">
-      A person names the claim and the product or subject it is about. A researcher agent searches the web, and arXiv for academic topics. An ingestor agent fetches and stores each source, from archive.org when the live page fails. The run stops, and nothing is written, when it finds fewer than 4 usable sources or an agent fails after retries. An analyst agent weighs the sources and drafts a verdict, confidence and summary. An evaluator agent grades the claim again from the same sources, without seeing the draft's verdict. Only when the two verdicts differ, a third blind verdict settles it. A person reads the draft and its sources and approves it. A draft that is not approved stays a draft for rework or a rerun. The published verdict appears on the site with the reviewer's name.
+      A person names the claim and the product or subject it is about. A researcher agent searches the web, and arXiv for academic topics. An ingestor agent fetches and stores each source, from archive.org when the live page fails. The run stops, and nothing is written, when it finds fewer than 4 usable sources or an agent fails after retries. An analyst agent weighs the sources and drafts a verdict, confidence and summary. An evaluator agent grades the claim again from the same sources, without seeing the draft's verdict. When the two verdicts differ only between true and mostly true, or false and mostly false, the draft takes the more cautious one. Only when the two verdicts conflict, a third blind verdict settles it. A person reads the draft and its sources and approves it. A draft that is not approved stays a draft for rework or a rerun. The published verdict appears on the site with the reviewer's name.
     </desc>
     <defs>
       <marker id="pd-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
@@ -75,7 +75,7 @@
     <!-- N5a Tie-breaker (side) -->
     <rect class="pd-box pd-side-auto" x="56" y="400" width="256" height="48" rx="4" />
     <text class="pd-text pd-role" x="66" y="417">Tie-breaker</text>
-    <text class="pd-text" x="66" y="431">Only when the two verdicts differ;</text>
+    <text class="pd-text" x="66" y="431">Only when the two verdicts conflict;</text>
     <text class="pd-text" x="66" y="443">a third blind verdict settles it</text>
 
     <!-- N6 Human review -->

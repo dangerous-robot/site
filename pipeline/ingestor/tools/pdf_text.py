@@ -6,6 +6,7 @@ import asyncio
 import io
 import logging
 import time
+from collections.abc import Callable
 from typing import Any
 
 import httpx
@@ -20,6 +21,8 @@ PDF_MAX_PAGES = 60
 # one small file of repeated text operators parsed for over two minutes.
 PDF_READ_SECONDS = 15
 _PDF_MAGIC = b"%PDF-"
+# is_pdf_bytes looks no further than this.
+_SNIFF_BYTES = 1024
 # A server that does not know the type, or that sends every file as a download.
 _UNKNOWN_TYPES = ("", "application/octet-stream")
 _now = time.monotonic
@@ -39,7 +42,7 @@ class _UnreadablePdf(PageReadError):
 
 def is_pdf_bytes(data: bytes) -> bool:
     # Only the very start counts: an HTML page can mention "%PDF-1.7" in its text.
-    return data[:1024].lstrip()[: len(_PDF_MAGIC)] == _PDF_MAGIC
+    return data[:_SNIFF_BYTES].lstrip()[: len(_PDF_MAGIC)] == _PDF_MAGIC
 
 
 def extract_pdf_data(
@@ -123,14 +126,31 @@ def _metadata_title(reader) -> str | None:
     return title.strip() if isinstance(title, str) and title.strip() else None
 
 
-async def read_capped(resp: httpx.Response, limit: int) -> bytes:
-    """The body of a streamed response, refused once it passes ``limit`` bytes."""
+async def read_capped(
+    resp: httpx.Response,
+    limit: int,
+    *,
+    keep_reading: Callable[[bytes], bool] | None = None,
+) -> bytes:
+    """The body of a streamed response, refused once it passes ``limit`` bytes.
+
+    ``keep_reading`` sees the first ``_SNIFF_BYTES`` bytes (or the whole body
+    when it is shorter); when it returns False the response is closed and
+    only the bytes read so far are returned.
+    """
     length = resp.headers.get("content-length", "")
     if length.isdigit() and int(length) > limit:
         raise PageReadError(f"file is {int(length) / 1_048_576:.1f} MB, over the {limit / 1_048_576:.0f} MB limit")
     body = bytearray()
     async for chunk in resp.aiter_bytes():
         body += chunk
+        if keep_reading is not None and len(body) >= _SNIFF_BYTES:
+            if not keep_reading(bytes(body)):
+                # Closing now drops the connection instead of draining a body
+                # that may run to the size limit.
+                await resp.aclose()
+                return bytes(body)
+            keep_reading = None
         if len(body) > limit:
             raise PageReadError(f"file is over the {limit / 1_048_576:.0f} MB limit")
     return bytes(body)
@@ -146,7 +166,8 @@ async def read_page(
 
     An HTML or ``text/`` page is parsed as before. Any other type is read
     only up to ``max_bytes`` and known as a PDF by ``application/pdf`` or by
-    a body that starts with the PDF header; anything else is refused, since
+    a body that starts with the PDF header; anything else is refused after
+    its first bytes, since
     a quote check against such a body would mark every quote missing. With
     no type the body is parsed as HTML, and so is a body that starts with
     the header under no type or ``application/octet-stream`` but that pypdf
@@ -161,7 +182,9 @@ async def read_page(
     if "html" in mime or mime.startswith("text/"):
         await resp.aread()
         return extract_page_data(resp.text, url)
-    data = await read_capped(resp, max_bytes)
+    # A type that can only be read as a PDF is decided by its first bytes.
+    sniff = None if mime in ("", "application/pdf") else is_pdf_bytes
+    data = await read_capped(resp, max_bytes, keep_reading=sniff)
     if mime == "application/pdf" or is_pdf_bytes(data):
         try:
             # Parsing a long report takes about a second; other ingests and

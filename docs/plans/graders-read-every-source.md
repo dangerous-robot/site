@@ -1,6 +1,6 @@
 # Graders read every ingested source
 
-**Status**: Built; code, tests and docs (2026-11-24)
+**Status**: Built; code, tests and docs (2026-11-24, commit b48db38). Left: one paid full run of the year-matching claim (Brandon's yes first)
 **Last updated**: 2026-11-24
 **Roadmap**: `docs/v1.0.0-roadmap.md` RE-BY (Graders read every ingested source), beta.12, patch
 **Decision**: Brandon, 2026-11-23: the Evaluator, the tie-breaker and the rewriter receive every ingested source; the cited filter decides only the list on the claim. An uncited source gets no file under `research/sources/`, and the sidecar marks each consulted id that has no file. The claim page lists cited sources only, as today.
@@ -105,7 +105,7 @@ Pins from `grep -rn` in `pipeline/tests`: `test_restate.py:1233` ("two or more s
 
 ## Open questions
 
-Both answers below were settled by the lead for the build; each awaits Brandon's confirmation.
+Brandon confirmed both answers below on 2026-11-24.
 
 - Q1 (rerun input). Answer: yes. `--rerun evaluator` and `--rerun analyst` give the agents every consulted source that has a file, not only the claim's listed sources, and the sidecar records what they did not receive (`pipeline_run.sources_not_sent`). A consulted source with no file cannot be sent: the rerun prints its id and records it. Code: `unlisted_consulted_sources` and its call in `_rerun_claim` (`orchestrator/cli.py`); reverting that call alone returns the reruns to the listed sources.
 - Q2 (rule F1). Answer: build F1 as stated above. A source the rewritten narrative names joins the claim's list and gets a file. Code: `list_named_sources` (`loop/analyse.py`), called in three places in `loop/run.py`: after `_rewrite` in `run`, after `_rewrite` in the evaluator branch of `rerun`, and before the level fit in the analyst branch of `rerun`. The two rerun writers (`write_evaluator_rerun`, `write_analyst_rerun`) read the result as `result.listed_ids`. The analyst-branch call goes past both answers; deleting that one call (keep `fit_ids` as the listed ids that loaded) reverts it alone.

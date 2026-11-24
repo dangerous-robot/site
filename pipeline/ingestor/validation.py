@@ -285,9 +285,15 @@ def _fragment_pattern(fragment: str) -> re.Pattern[str]:
     # page space or newline. A page space must match a quote space, so words
     # never run together ("the rapist" is not in "the therapist"). A PDF
     # splits a long word with a hyphen at a line end ("respon-\nsible"), so a
-    # page newline may also follow a hyphen the quote does not have.
-    parts = ["[ \n]" if ch == " " else re.escape(ch) for ch in fragment]
-    pattern = "(?:-?\n)?".join(parts)
+    # page newline may also follow a hyphen the quote does not have, but only
+    # between two letters: elsewhere a hyphen can be a minus sign or a range
+    # ("fell -\n5%" does not say "fell 5%").
+    pattern = ""
+    for i, ch in enumerate(fragment):
+        if i:
+            inside_word = fragment[i - 1].isalpha() and ch.isalpha()
+            pattern += "(?:-?\n)?" if inside_word else "\n?"
+        pattern += "[ \n]" if ch == " " else re.escape(ch)
     if _WORD.match(fragment[0]):
         pattern = r"(?<!\w)" + pattern
     if _WORD.match(fragment[-1]):

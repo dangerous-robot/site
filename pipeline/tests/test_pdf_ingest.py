@@ -177,6 +177,71 @@ def test_pypdf_warnings_stay_out_of_the_progress_output() -> None:
     assert logging.getLogger("pypdf").getEffectiveLevel() > logging.WARNING
 
 
+# Hostile files, checked against the pinned pypdf: each must end as a
+# recorded error or a bounded result, never an uncaught exception or a hang.
+
+def _raw_pdf(objs: list[bytes]) -> bytes:
+    out = bytearray(b"%PDF-1.4\n")
+    offsets = []
+    for number, body in enumerate(objs, 1):
+        offsets.append(len(out))
+        out += b"%d 0 obj\n" % number + body + b"\nendobj\n"
+    xref = len(out)
+    out += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objs) + 1)
+    for offset in offsets:
+        out += b"%010d 00000 n \n" % offset
+    out += b"trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (len(objs) + 1, xref)
+    return bytes(out)
+
+
+_CATALOG = b"<< /Type /Catalog /Pages 2 0 R >>"
+_BARE_PAGE = b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] >>"
+
+
+@pytest.mark.parametrize("body, reason", [
+    (_raw_pdf([_CATALOG, b"<< /Type /Pages /Kids [2 0 R 3 0 R] /Count 2 >>", _BARE_PAGE]), "could not be read"),
+    (_raw_pdf([_CATALOG, b"<< /Type /Pages /Kids [] /Count 0 >>"]), "no text"),
+    (PDF[:200], "could not be read"),
+], ids=["page-tree-loop", "zero-pages", "truncated"])
+def test_a_hostile_pdf_becomes_a_recorded_error(body, reason) -> None:
+    with pytest.raises(PageReadError, match=reason):
+        extract_pdf_data(body, URL)
+
+
+def test_a_page_count_larger_than_the_real_pages_reads_the_real_page() -> None:
+    lying = _raw_pdf([
+        _CATALOG,
+        b"<< /Type /Pages /Kids [4 0 R] /Count 999999999 >>",
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792]"
+        b" /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>",
+        b"<< /Length 38 >>\nstream\nBT /F1 12 Tf 72 720 Td (Real page) Tj ET\nendstream",
+    ])
+    assert extract_pdf_data(lying, URL)["text"].startswith("Real page")
+
+
+def _encrypted(user_password: str, algorithm: str) -> bytes:
+    import io
+
+    from pypdf import PdfReader, PdfWriter
+
+    writer = PdfWriter(clone_from=PdfReader(io.BytesIO(PDF)))
+    writer.encrypt(user_password=user_password, owner_password="owner", algorithm=algorithm)
+    out = io.BytesIO()
+    writer.write(out)
+    return out.getvalue()
+
+
+@pytest.mark.parametrize("algorithm", ["RC4-128", "AES-256"])
+def test_a_pdf_encrypted_with_an_empty_password_is_read(algorithm) -> None:
+    assert "Overall Grade B C D" in extract_pdf_data(_encrypted("", algorithm), URL)["text"]
+
+
+def test_an_aes256_pdf_with_a_password_is_recorded_as_encrypted() -> None:
+    with pytest.raises(PageReadError, match="PDF is encrypted"):
+        extract_pdf_data(_encrypted("secret", "AES-256"), URL)
+
+
 _CP1252_PAGE = (
     "<html><head><title>Café</title></head>"
     "<body><p>Naïve résumé — café text here.</p></body></html>"
@@ -237,6 +302,44 @@ async def test_other_types_that_are_not_a_pdf_are_refused(content_type) -> None:
     result, deps = await _fetch(httpx.Response(200, content=b"PK\x03\x04 zip bytes", headers={"content-type": content_type}))
     assert "Unsupported content type" in result["error"]
     assert deps.fetched_text == {}
+
+
+class _CountingStream(httpx.AsyncByteStream):
+    """A large body that counts the bytes a reader pulls from it."""
+
+    def __init__(self, first: bytes, chunk: int, total: int) -> None:
+        self.first, self.chunk, self.total, self.pulled = first, chunk, total, 0
+
+    async def __aiter__(self):
+        sent = 0
+        while sent < self.total:
+            piece = self.first if sent == 0 else b"\0" * self.chunk
+            self.pulled += len(piece)
+            sent += len(piece)
+            yield piece
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("first_chunk", [b"PK\x03\x04" + b"\0" * 65_532, b"PK"], ids=["large-chunks", "tiny-first-chunk"])
+async def test_a_refused_type_is_refused_from_its_first_bytes_without_reading_the_body(first_chunk) -> None:
+    stream = _CountingStream(first_chunk, 65_536, 10 * 1024 * 1024)
+    result, deps = await _fetch(httpx.Response(200, stream=stream, headers={"content-type": "application/zip"}))
+    assert "Unsupported content type" in result["error"]
+    assert deps.fetched_text == {}
+    assert stream.pulled <= 2 * 65_536
+
+
+@pytest.mark.asyncio
+async def test_a_pdf_sent_in_small_chunks_under_another_type_is_still_read() -> None:
+    chunks = [PDF[i:i + 100] for i in range(0, len(PDF), 100)]
+
+    class _Chunked(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            for piece in chunks:
+                yield piece
+
+    result, _deps = await _fetch(httpx.Response(200, stream=_Chunked(), headers={"content-type": "binary/octet-stream"}))
+    assert "Overall Grade B C D" in result["text"]
 
 
 @pytest.mark.asyncio

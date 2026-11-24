@@ -1,6 +1,6 @@
 # Restater ranks by fidelity
 
-**Status**: Built; code, tests and docs (2026-11-24)
+**Status**: Done; code, tests and docs (2026-11-24, commit da398f7). No paid run has used the fidelity fields yet
 **Last updated**: 2026-11-23
 **Roadmap**: `docs/v1.0.0-roadmap.md` RE-CA (Restater ranks by fidelity), beta.12, patch
 **Decision**: Brandon, 2026-11-23: the restater model scores each candidate's fidelity 1 to 5 and says whether it keeps the original's scope, in the same call. Code ranks by fidelity, then decisiveness, then the count of verified supporting quotes, never by text. The named-organization question is out of scope.
@@ -105,11 +105,11 @@ The entity-as-subject rule (`restate.py:72-113`, applied at `:248-250`) stays as
 
 Q1. Decisiveness floor. What: should a candidate at decisiveness 1 or below sort after the rest whatever its fidelity? Why: the most faithful candidate is often a near-copy of the unsettled original, and the queue rule spends one paid run on the top candidate. If skipped: a fidelity 5, decisiveness 1 candidate can be rank 1. Recommendation: yes, `decisiveness <= 1` goes first in the key, and `instructions.md:90-91` keeps "ranks last".
 
-Q1 is settled by the lead for the build; awaits Brandon's confirmation. Built as yes. To revert it alone: remove `_settles_nothing` and its place in `_rank_key` (`pipeline/loop/restate.py`), the two floor tests in `pipeline/tests/test_restate_ranking.py`, the floor sort in `expected_restatement_block` (`pipeline/tests/loop_harness.py`), "and ranks last" in `instructions.md`, and the floor clause in `research-flow.md`, `content-model.md` and the runbook's rank 1 sentence.
+Q1 is settled: Brandon confirmed the floor rule on 2026-11-24. Built as yes. To revert it alone: remove `_settles_nothing` and its place in `_rank_key` (`pipeline/loop/restate.py`), the two floor tests in `pipeline/tests/test_restate_ranking.py`, the floor sort in `expected_restatement_block` (`pipeline/tests/loop_harness.py`), "and ranks last" in `instructions.md`, and the floor clause in `research-flow.md`, `content-model.md` and the runbook's rank 1 sentence.
 
 ## Outcome
 
-Built on `main` after `b48db38`, uncommitted. No paid run.
+Built on `main` after `b48db38`, commit `da398f7`. No paid run.
 
 - Line numbers moved after `b48db38`; the readers are as listed, at `cli.py:1469` and `:1486`, `persistence.py:963`, `packet.py:124` and `:265`, `review_queue.py:483` and `:488`, `content-model.md:200`, `UNSCHEDULED.md:341` and `:421`. `b48db38` did not change the restater's pool (`result.sources`, every ingested source). It changed `[cited]`: the marker now also covers a source the rewritten narrative names (`listed_ids` in `loop/run.py`). Ranking does not read the marker.
 - `RestatementCandidate` has `fidelity` and `keeps_scope`, coerced as specified; 4.5 rounds up to 5. The schema the model sees requires all twelve fields; a test reads it from the agent's output tool.
@@ -131,3 +131,10 @@ Review fixes, one line each:
 - Tests: anchors pin the new SCOPE sentences, the fidelity rubric's 4 line and the `unverified` sentence. A draft test checks a hand-written floor order against both the written block and the harness. A block with every candidate unscored logs one warning.
 - Plan: the sort key above shows the floor first.
 
+## Review history
+
+| Date | Reviewer | Scope | Changes |
+|------|----------|-------|---------|
+| 2026-11-23 | agent (claude-opus-5-5, plan writer) | basic | Plan written from Brandon's 2026-11-23 decision; one open question on the decisiveness floor |
+| 2026-11-24 | agent (claude-opus-5-5, read-only reviewer) | implementation | Ranking correct over 126 combinations; eight findings on the scope check, the instructions and one backlog row, all applied (see Outcome) |
+| 2026-11-24 | human (Brandon) | basic | Confirmed the decisiveness floor rule |
