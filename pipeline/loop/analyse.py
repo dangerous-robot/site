@@ -405,10 +405,58 @@ def _apply_cited_filter(
         )
         return result.sources
 
-    url_ids = [(url, sid) for url, sid, _sd in result.cached_sources] + [
-        (url, f"{sf.year}/{sf.slug}") for url, sf in result.source_files
-    ]
-    result.uncited_urls = {url for url, sid in url_ids if sid not in cited}
+    result.uncited_urls = {url for url, sid in _url_ids(result) if sid not in cited}
     if result.uncited_urls:
         logger.info("Uncited sources left off the claim: %s", sorted(result.uncited_urls))
     return [sd for sd in result.sources if sd.get("source_id") in cited]
+
+
+def _url_ids(result: VerificationResult) -> list[tuple[str, str]]:
+    return [(url, sid) for url, sid, _sd in result.cached_sources] + [
+        (url, f"{sf.year}/{sf.slug}") for url, sf in result.source_files
+    ]
+
+
+def list_named_sources(
+    result: VerificationResult,
+    verdict: VerdictAssessment,
+    narrative: str,
+    listed_ids: list[str],
+    overrides_before_fit: list[SourceOverride],
+    *,
+    by_id: bool = False,
+) -> list[str]:
+    """The claim's listed ids: ``listed_ids`` plus every other source ``narrative`` relies on.
+
+    The graders and the rewriter read every ingested source (a rerun's
+    analyst every consulted source with a file), so a narrative can name one
+    the claim does not list; the claim must list what its text names. By
+    default only titles count: ``cited_sources`` and overrides were settled
+    when ``listed_ids`` was, and a rewriter returns text, not ids. With
+    ``by_id`` (a new analyst verdict) the full run's cited rule applies:
+    titles, ``cited_sources`` and the analyst's own overrides. An added
+    source leaves ``result.uncited_urls`` (so the writer gives it a file)
+    and gets back its entries from ``overrides_before_fit``, which the level
+    fit dropped. The level is not fitted again: any list between the cited
+    one and the full one fits the same level, or the cited filter would have
+    kept the full list.
+    """
+    if by_id:
+        relied_on = verdict.model_copy(update={"narrative": narrative})
+        analyst_overrides = [o for o in verdict.source_overrides or [] if not o.code_relabel]
+    else:
+        relied_on = verdict.model_copy(update={"narrative": narrative, "cited_sources": []})
+        analyst_overrides = []
+    named = cited_source_ids(relied_on, result.sources, overrides=analyst_overrides)
+    listed = set(listed_ids)
+    added = [sid for sid in named if sid not in listed]
+    if not added:
+        return list(listed_ids)
+    logger.info("The narrative names sources the claim did not list; listing them: %s", added)
+    result.uncited_urls -= {url for url, sid in _url_ids(result) if sid in added}
+    kept = verdict.source_overrides or []
+    have = {o.source for o in kept}
+    restored = [o.model_copy() for o in overrides_before_fit if o.source in added and o.source not in have]
+    if restored:
+        verdict.source_overrides = [*kept, *restored]
+    return [*listed_ids, *added]

@@ -1385,3 +1385,243 @@ def test_an_operator_takeaway_is_lost_when_an_analyst_rerun_stopped_between_its_
 
     assert result.exit_code == 0, result.output
     assert _fm(claim)["takeaway"] == "New analyst takeaway."
+
+
+# --------------------------------------------------------------------------- #
+# A rerun sends every consulted source that has a file                          #
+# --------------------------------------------------------------------------- #
+
+# Consulted entries the claim does not list. Only ``extra-filed`` can reach the
+# agents: ``extra-unwritten`` is marked as having no file (a later claim wrote
+# another page under its id), ``extra-moved`` is an old entry whose id now holds
+# another page, and ``extra-missing`` has no file at all.
+EXTRA_FILED = "2026/extra-filed"
+NOT_SENT = ["2026/extra-unwritten", "2026/extra-moved", "2026/extra-missing"]
+
+
+def _write_source(root, sid: str, url: str, title: str, body: str, publisher: str = "Other Lab") -> None:
+    path = root / "research" / "sources" / f"{sid}.md"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fm = {"url": url, "title": title, "publisher": publisher, "accessed_date": "2026-10-01",
+          "kind": "report", "independence": "independent", "summary": "An unlisted page."}
+    path.write_text(serialize_frontmatter(fm, f"{body}\n"), encoding="utf-8")
+
+
+def _repo_with_unlisted(root, **kwargs):
+    claim = _repo(root, **kwargs)
+    _write_source(root, EXTRA_FILED, "https://example.org/extra-filed", "Extra Filed Paper",
+                  "BODY-EXTRA-FILED", publisher="Probe Subject")
+    _write_source(root, "2026/extra-unwritten", "https://example.org/another-claims-page", "Another page",
+                  "BODY-OTHER-PAGE")
+    _write_source(root, "2026/extra-moved", "https://example.org/some-other-page", "Some other page",
+                  "BODY-MOVED-PAGE")
+    sidecar = _sidecar(claim)
+    sidecar["sources_consulted"] += [
+        {"id": EXTRA_FILED, "url": "https://example.org/extra-filed", "title": "Extra Filed Paper", "ingested": True},
+        {"id": "2026/extra-unwritten", "url": "https://example.org/extra-unwritten", "title": "Unwritten",
+         "ingested": True, "written": False},
+        {"id": "2026/extra-moved", "url": "https://example.org/extra-moved", "title": "Moved", "ingested": True},
+        {"id": "2026/extra-missing", "url": "https://example.org/extra-missing", "title": "Missing", "ingested": True},
+    ]
+    _sidecar_path(claim).write_text(yaml.safe_dump(sidecar, sort_keys=False, allow_unicode=True), encoding="utf-8")
+    return claim
+
+
+def _assert_sent_once(prompt: str) -> None:
+    assert "BODY-EXTRA-FILED" in prompt
+    assert "BODY-OTHER-PAGE" not in prompt and "BODY-MOVED-PAGE" not in prompt
+
+
+def test_rerun_evaluator_sends_every_consulted_source_with_a_file_and_records_the_rest(tmp_path) -> None:
+    claim = _repo_with_unlisted(tmp_path, verdict="mixed")
+    claim_before = claim.read_bytes()
+    entries_before = _sidecar(claim)["sources_consulted"]
+    captured: list[str] = []
+
+    with scripted_agents(auditor_model=capturing_model(captured, auditor_args(verdict="mixed"))):
+        result = _rerun(tmp_path, "evaluator")
+
+    assert result.exit_code == 0, result.output
+    [prompt] = captured
+    _assert_sent_once(prompt)
+    assert "Sources:   4 listed, 1 more consulted" in result.output
+    assert "not sent (no file): " + ", ".join(NOT_SENT) in result.output
+    assert claim.read_bytes() == claim_before
+    sidecar = _sidecar(claim)
+    assert sidecar["sources_consulted"] == entries_before, "every entry is kept as it was"
+    assert sidecar["pipeline_run"]["sources_not_sent"] == NOT_SENT
+
+
+def test_rerun_evaluator_with_every_consulted_source_listed_records_none_unsent(tmp_path) -> None:
+    claim = _repo(tmp_path)
+
+    with scripted_agents():
+        result = _rerun(tmp_path, "evaluator")
+
+    assert result.exit_code == 0, result.output
+    assert _sidecar(claim)["pipeline_run"]["sources_not_sent"] == []
+
+
+def test_rerun_records_a_listed_source_whose_file_is_gone(tmp_path) -> None:
+    claim = _repo(tmp_path)
+    (tmp_path / "research" / "sources" / f"{SOURCE_IDS[3]}.md").unlink()
+
+    with scripted_agents():
+        result = _rerun(tmp_path, "evaluator")
+
+    assert result.exit_code == 0, result.output
+    assert f"not sent (no file): {SOURCE_IDS[3]}" in result.output
+    assert _sidecar(claim)["pipeline_run"]["sources_not_sent"] == [SOURCE_IDS[3]]
+
+
+def test_rerun_evaluator_whose_rewrite_names_an_unlisted_source_lists_it(tmp_path) -> None:
+    claim = _repo_with_unlisted(tmp_path, verdict="true")
+    tiebroken: list[str] = []
+
+    with scripted_agents(
+        auditor=auditor_args(verdict="false"),
+        tiebreaker_model=capturing_model(tiebroken, auditor_args(verdict="false")),
+        rewriter={"narrative": "Extra Filed Paper gives a lower share."},
+    ):
+        result = _rerun(tmp_path, "evaluator")
+
+    assert result.exit_code == 0, result.output
+    _assert_sent_once(tiebroken[0])
+    fm = _fm(claim)
+    assert fm["verdict"] == "false"
+    assert fm["sources"] == [*SOURCE_IDS, EXTRA_FILED]
+
+
+def test_rerun_evaluator_whose_rewrite_adds_an_entity_source_records_its_relabel(tmp_path) -> None:
+    """The added page is the entity's own, though its file says independent."""
+    kept = {"source": SOURCE_IDS[0], "independence": "unknown", "reason": "An operator's label."}
+    claim = _repo_with_unlisted(tmp_path, verdict="true", fm_extra={"source_overrides": [dict(kept)]})
+
+    with scripted_agents(auditor=auditor_args(verdict="false"), tiebreaker=auditor_args(verdict="false"),
+                         rewriter={"narrative": "Extra Filed Paper gives a lower share."}):
+        result = _rerun(tmp_path, "evaluator")
+
+    assert result.exit_code == 0, result.output
+    fm = _fm(claim)
+    assert fm["sources"] == [*SOURCE_IDS, EXTRA_FILED]
+    assert fm["source_overrides"][0] == kept
+    [added] = fm["source_overrides"][1:]
+    assert added["source"] == EXTRA_FILED
+    assert added["independence"] == "first-party"
+    assert added["reason"].startswith("Entity match:")
+
+
+def test_rerun_evaluator_whose_rewrite_names_no_unlisted_source_keeps_the_list(tmp_path) -> None:
+    claim = _repo_with_unlisted(tmp_path, verdict="true")
+
+    with scripted_agents(auditor=auditor_args(verdict="false"), tiebreaker=auditor_args(verdict="false"),
+                         rewriter={"narrative": "Report 1 gives a lower share."}):
+        result = _rerun(tmp_path, "evaluator")
+
+    assert result.exit_code == 0, result.output
+    assert _fm(claim)["sources"] == SOURCE_IDS
+
+
+def test_rerun_analyst_sends_every_consulted_source_with_a_file_and_fits_the_listed_ones(tmp_path) -> None:
+    """The analyst reads the unlisted page, but its entity-match relabel never reaches the claim."""
+    claim = _repo_with_unlisted(tmp_path)
+    captured: list[str] = []
+
+    with scripted_agents(analyst_model=capturing_model(captured, analyst_args(verdict="false"))):
+        result = _rerun(tmp_path, "analyst")
+
+    assert result.exit_code == 0, result.output
+    _assert_sent_once(captured[0])
+    fm = _fm(claim)
+    assert fm["sources"] == SOURCE_IDS
+    assert EXTRA_FILED not in {o["source"] for o in fm.get("source_overrides") or []}
+    sidecar = _sidecar(claim)
+    assert [e["id"] for e in sidecar["sources_consulted"]] == [*SOURCE_IDS, EXTRA_FILED, *NOT_SENT]
+    assert sidecar["pipeline_run"]["sources_not_sent"] == NOT_SENT
+
+
+def test_rerun_analyst_whose_narrative_names_an_unlisted_source_lists_it(tmp_path) -> None:
+    claim = _repo_with_unlisted(tmp_path)
+
+    with scripted_agents(analyst=analyst_args(verdict="false", narrative="Extra Filed Paper gives a lower share.")):
+        result = _rerun(tmp_path, "analyst")
+
+    assert result.exit_code == 0, result.output
+    fm = _fm(claim)
+    assert fm["sources"] == [*SOURCE_IDS, EXTRA_FILED]
+    # Its relabel counts once it is listed: the page is the entity's own.
+    [override] = [o for o in fm["source_overrides"] if o["source"] == EXTRA_FILED]
+    assert override["independence"] == "first-party"
+
+
+@pytest.mark.parametrize("relies_by", ["cited_sources", "override"])
+def test_rerun_analyst_that_relies_on_an_unlisted_source_by_id_lists_it(tmp_path, relies_by) -> None:
+    """The full run's cited rule: an id in ``cited_sources`` or an analyst override counts, title or not."""
+    claim = _repo_with_unlisted(tmp_path)
+    args = analyst_args(verdict="false", narrative="Report 1 gives a lower share.")
+    if relies_by == "cited_sources":
+        args["cited_sources"] = [SOURCE_IDS[0], EXTRA_FILED]
+    else:
+        args["source_overrides"] = [{"source": EXTRA_FILED, "independence": "unknown",
+                                     "reason": "The page restates another report."}]
+
+    with scripted_agents(analyst=args):
+        result = _rerun(tmp_path, "analyst")
+
+    assert result.exit_code == 0, result.output
+    fm = _fm(claim)
+    assert fm["sources"] == [*SOURCE_IDS, EXTRA_FILED]
+    # The level fit keeps its override once it is listed; the entity match wins the label.
+    [override] = [o for o in fm["source_overrides"] if o["source"] == EXTRA_FILED]
+    assert override["independence"] == "first-party"
+
+
+def test_unlisted_consulted_sources_checks_every_entry_against_its_file(tmp_path) -> None:
+    from orchestrator.persistence import unlisted_consulted_sources
+
+    arxiv_abs, arxiv_pdf = "https://arxiv.org/abs/2401.01234", "https://arxiv.org/pdf/2401.01234v2"
+    _write_source(tmp_path, "2026/reused", "https://other.example/page", "Reused", "B")
+    _write_source(tmp_path, "2026/same", "https://example.com/same", "Same", "B")
+    _write_source(tmp_path, "2026/paper", arxiv_pdf, "Paper", "B")
+    _write_source(tmp_path, "2026/dup", "https://example.com/dup", "Dup", "B")
+    sidecar = {"sources_consulted": [
+        # A later claim wrote another page under this id.
+        {"id": "2026/reused", "url": "https://example.com/orig", "written": True},
+        {"id": "2026/same", "url": "https://www.example.com/same/", "written": True},
+        # Another form of one paper: the source index keys both forms as one.
+        {"id": "2026/paper", "url": arxiv_abs},
+        {"id": "2026/dup", "url": "https://example.com/dup"},
+        {"id": "2026/dup", "url": "https://example.com/dup"},
+        {"id": "2026/deleted", "url": "https://example.com/gone", "written": True},
+        {"id": "2026/unwritten", "url": "https://example.com/unwritten", "written": False},
+    ]}
+
+    sent, not_sent = unlisted_consulted_sources(sidecar, [], tmp_path)
+
+    assert [sd["source_id"] for sd in sent] == ["2026/same", "2026/paper", "2026/dup"]
+    assert not_sent == ["2026/reused", "2026/deleted", "2026/unwritten"]
+
+
+def test_rerun_dry_run_names_the_sources_it_would_not_send(tmp_path) -> None:
+    _repo_with_unlisted(tmp_path)
+    before = _snapshot(tmp_path)
+
+    result = _rerun(tmp_path, "evaluator", "--dry-run")
+
+    assert result.exit_code == 0, result.output
+    assert "Sources:   4 listed, 1 more consulted with a file; no search, no ingest" in result.output
+    assert "not sent (no file): " + ", ".join(NOT_SENT) in result.output
+    assert _snapshot(tmp_path) == before
+
+
+def test_a_full_run_after_a_rerun_drops_the_unsent_record(tmp_path) -> None:
+    claim = _repo_with_unlisted(tmp_path)
+    with scripted_agents():
+        assert _rerun(tmp_path, "evaluator").exit_code == 0
+    assert "sources_not_sent" in _sidecar(claim)["pipeline_run"]
+
+    with scripted_agents():
+        result = _dr(tmp_path, "draft", "--claim", REF, "--force", "--skip-wayback")
+
+    assert result.exit_code == 0, result.output
+    assert "sources_not_sent" not in _sidecar(claim)["pipeline_run"]

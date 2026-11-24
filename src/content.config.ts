@@ -50,6 +50,9 @@ const auditSchema = z.object({
     run_id: z.string().optional(),
     // The level fit's note when it lowered the analyst's verification level.
     level_clamp: z.string().optional(),
+    // A rerun's consulted source ids that no file holds, so its agents never
+    // read them. Only a rerun writes it.
+    sources_not_sent: z.array(z.string()).optional(),
   }),
   // Per-agent model lineage. Optional during the v1 transition: existing sidecars
   // written before this field landed validate without it; new sidecars always carry it.
@@ -69,6 +72,9 @@ const auditSchema = z.object({
     url: httpUrl,
     title: z.string(),
     ingested: z.boolean(),
+    // False when the run gave the source no file under research/sources/ (the
+    // claim does not list it). Sidecars written before the field have none.
+    written: z.boolean().optional(),
     acquisition: z.object({
       stage: z.enum(['research', 'ingest']),
       origin: z.enum(['brave', 'tavily', 'arxiv', 's2', 'openalex', 'edgar']).optional(),

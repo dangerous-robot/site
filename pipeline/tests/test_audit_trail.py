@@ -145,7 +145,21 @@ class TestBuildSourcesConsulted:
             "url": "https://anthropic.com/voluntary-commitments",
             "title": "Voluntary Commitments",
             "ingested": True,
+            "written": True,
             "quotes": [],
+        }
+
+    def test_an_uncited_fresh_source_is_marked_unwritten_and_an_uncited_cached_one_written(self):
+        sf_cited = _make_source_file("cited", 2026, "Cited")
+        sf_uncited = _make_source_file("uncited", 2026, "Uncited")
+        cached = [("https://example.com/cached", "2025/cached", {"title": "Cached"})]
+        result = _build_sources_consulted(
+            [("https://example.com/cited", sf_cited), ("https://example.com/uncited", sf_uncited)],
+            cached_sources=cached,
+            uncited_urls={"https://example.com/uncited", "https://example.com/cached"},
+        )
+        assert {e["id"]: e["written"] for e in result} == {
+            "2025/cached": True, "2026/cited": True, "2026/uncited": False,
         }
 
     def test_combined_fresh_and_cached(self):

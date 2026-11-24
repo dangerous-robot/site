@@ -769,6 +769,27 @@ def test_runner_reads_draft_sidecars_for_refresh_check(tmp_path):
     assert any(i.check_id == "refresh-pending-review" for i in issues)
 
 
+def test_a_consulted_source_with_no_file_raises_no_lint_issue(tmp_path):
+    """A sidecar entry marked ``written: false`` names an id with no file under
+    research/sources/; lint must not treat that id as a broken reference."""
+    import yaml
+
+    from linter.runner import run_all_checks
+
+    claim_dir = tmp_path / "research" / "claims" / "brave"
+    claim_dir.mkdir(parents=True)
+    (claim_dir / "c.md").write_text("---\ntitle: T\nstatus: draft\n---\nBody.\n", encoding="utf-8")
+    sidecar = {"sources_consulted": [
+        {"id": "2026/never-written", "url": "https://example.org/x", "title": "X", "ingested": True, "written": False},
+    ]}
+    (claim_dir / "c.audit.yaml").write_text(yaml.safe_dump(sidecar), encoding="utf-8")
+
+    issues, _ = run_all_checks(tmp_path)
+
+    assert issues, "control: the bare claim draws other issues, so the run reached the claim"
+    assert not [i for i in issues if "never-written" in i.message or "sources_consulted" in i.message]
+
+
 class TestUnsafeMarkup:
     CLAIM = _p("research/claims/acme/some-claim.md")
     ENTITY = _p("research/entities/companies/acme.md")

@@ -983,11 +983,44 @@ def _declaration(block: str, key: str) -> str:
     return "\n".join(lines[start:end])
 
 
+def test_an_entry_marked_unwritten_is_never_read_from_disk(tmp_path) -> None:
+    """A later claim can write another page under an id this run left unwritten:
+    ``written: false`` keeps the packet off that file."""
+    from orchestrator.packet import build_packet
+
+    claim = _write_packet_claim(tmp_path)
+    _write_source_file(tmp_path, 6)  # another page now holds source 6's id
+    sidecar = _sidecar(claim)
+    sidecar["sources_consulted"][6]["written"] = False
+    claim.with_suffix(".audit.yaml").write_text(yaml.safe_dump(sidecar, sort_keys=False), encoding="utf-8")
+
+    record = build_packet(claim, tmp_path)
+
+    [quotes] = [q for q in record["quotes"] if q["source"] == _source_id(6)]
+    [independence] = [i for i in record["independence"] if i["source"] == _source_id(6)]
+    assert quotes["written"] is False and quotes["archived_url"] is None
+    assert independence["written"] is False and independence["publisher"] == ""
+
+
+def test_control_an_old_entry_with_no_written_key_reads_the_file(tmp_path) -> None:
+    from orchestrator.packet import build_packet
+
+    claim = _write_packet_claim(tmp_path)
+    _write_source_file(tmp_path, 6)
+
+    record = build_packet(claim, tmp_path)
+
+    [independence] = [i for i in record["independence"] if i["source"] == _source_id(6)]
+    assert independence["written"] is True and independence["publisher"] == "Publisher 6"
+
+
 def test_the_site_schema_declares_the_packet_keys() -> None:
     block = _audit_schema_block()
     consulted = _declaration(block, "sources_consulted")
     for field in ("quotes:", "passage:", "found:", "checked_against:", "shared_with:"):
         assert field in consulted, f"sources_consulted lacks {field}"
+    assert "written: z.boolean().optional()" in consulted
+    assert "sources_not_sent: z.array(z.string()).optional()" in _declaration(block, "pipeline_run")
     research = _declaration(block, "research")
     assert "rejected:" in research and "reason:" in research
     assert ".optional()" in research
@@ -1000,6 +1033,12 @@ def test_the_site_schema_declares_the_packet_keys() -> None:
     audit = _declaration(block, "audit")
     for field in ("pipeline_verdict", "rule_applied", "tiebreaker_verdict", "tiebreaker_reasoning"):
         assert field in audit
+
+
+def test_the_claim_page_links_an_unwritten_source_to_its_url() -> None:
+    """An id with no file must not link to a source page another claim may have written under it."""
+    page = (REPO_ROOT / "src" / "pages" / "research" / "claims" / "[...slug].astro").read_text(encoding="utf-8")
+    assert "src.written === false ? undefined : sourceMap.get(src.id)" in page
 
 
 def test_the_walkthrough_survives_a_claim_that_stops_parsing(tmp_path, monkeypatch) -> None:

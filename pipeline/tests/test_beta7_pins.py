@@ -144,6 +144,79 @@ async def test_nothing_cited_keeps_every_source(tmp_path) -> None:
     assert result.uncited_urls == set()
 
 
+# --- The graders read every ingested source; the cited filter decides only the claim's list ---
+
+_BODIES = {URLS[0]: "BODY-CITED-ONE", URLS[1]: "BODY-CITED-TWO", URLS[2]: "BODY-UNCITED-FRESH"}
+_CACHED_BODY = "BODY-UNCITED-CACHED"
+
+
+def _store_cached_fourth(repo_root) -> None:
+    path = repo_root / "research" / "sources" / "2026" / "cached-fourth.md"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        f"---\nurl: {URLS[3]}\ntitle: Stored fourth page\npublisher: Example Publisher\n"
+        "accessed_date: 2026-01-01\nkind: article\nindependence: independent\n"
+        f"summary: Stored.\n---\n\n{_CACHED_BODY}. Third parties confirm the energy data it publishes.\n",
+        encoding="utf-8",
+    )
+
+
+@pytest.mark.asyncio
+async def test_the_graders_and_the_rewriter_read_every_ingested_source(tmp_path) -> None:
+    """Two cited fresh sources, one uncited fresh source and one uncited cached source:
+    the Evaluator, the tie-breaker and the rewriter get all four bodies; the claim
+    lists the two cited ones; the uncited fresh source gets no file and ``written: false``."""
+    import yaml
+
+    from tests.loop_harness import auditor_args, capturing_model, ingest_model
+    from orchestrator.persistence import write_claim_run
+
+    write_entity(tmp_path)
+    _store_cached_fourth(tmp_path)
+    evaluator, tiebreaker, rewriter = [], [], []
+    analyst = analyst_args(
+        verdict="true", level="claimed", confidence="low",
+        cited_sources=["2026/report", "2026/second-report"],
+    )
+    with scripted_agents(
+        ingestor=ingest_model(bodies=_BODIES), analyst=analyst,
+        auditor_model=capturing_model(evaluator, auditor_args(verdict="false")),
+        tiebreaker_model=capturing_model(tiebreaker, auditor_args(verdict="false")),
+        rewriter_model=capturing_model(rewriter, {"narrative": "The share was lower."}),
+    ):
+        result = await _run(tmp_path)
+
+    assert result.analyst_output is not None, result.errors
+    assert result.uncited_urls == {URLS[2], URLS[3]}
+    for name, prompts in (("Evaluator", evaluator), ("tie-breaker", tiebreaker), ("rewriter", rewriter)):
+        assert len(prompts) == 1, name
+        for body in (*_BODIES.values(), _CACHED_BODY):
+            assert body in prompts[0], f"the {name} prompt lacks {body}"
+
+    claim = write_claim_run(result, claim_spec(tmp_path), loop_config(tmp_path), repo_root=tmp_path, claim_slug="probe")
+    fm, _body = parse_frontmatter(claim.read_text(encoding="utf-8"))
+    assert fm["sources"] == ["2026/report", "2026/second-report"]
+    sources_dir = tmp_path / "research" / "sources" / "2026"
+    assert not (sources_dir / "third-report.md").exists()
+    assert (sources_dir / "cached-fourth.md").exists()
+    sidecar = yaml.safe_load(claim.with_suffix(".audit.yaml").read_text(encoding="utf-8"))
+    written = {e["id"]: e["written"] for e in sidecar["sources_consulted"]}
+    assert written == {
+        "2026/report": True, "2026/second-report": True,
+        "2026/third-report": False, "2026/cached-fourth": True,
+    }
+
+
+@pytest.mark.asyncio
+async def test_with_nothing_uncited_every_entry_is_written(tmp_path) -> None:
+    """Control: when the claim lists every source, every sidecar entry says ``written: true``."""
+    write_entity(tmp_path)
+    with scripted_agents(analyst=analyst_args(cited_sources=[])):
+        result = await _run(tmp_path)
+
+    assert [e["written"] for e in result.sources_consulted()] == [True] * 4
+
+
 # --- The Evaluator grades the statement, whatever the analyst titles (RE-AD, one rule) ---
 
 

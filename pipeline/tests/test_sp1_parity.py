@@ -183,7 +183,14 @@ def _golden(case: str) -> dict:
     _apply_re_au_differences(golden["sidecar"], CRITERION_STATEMENT if case == "criterion" else SENTENCE)
     _apply_re_av_differences(golden["sidecar"])
     _apply_scorer_number_differences(golden["sidecar"])
+    _apply_written_differences(golden["sidecar"])
     return golden
+
+
+def _apply_written_differences(sidecar: dict) -> None:
+    """Every consulted entry records whether the run wrote its file; the harness claim lists all four."""
+    for entry in sidecar["sources_consulted"]:
+        entry["written"] = True
 
 
 def _apply_scorer_number_differences(sidecar: dict) -> None:

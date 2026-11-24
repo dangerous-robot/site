@@ -158,6 +158,45 @@ def load_source_dict(source_id: str, repo_root: Path) -> dict | None:
     }
 
 
+def unlisted_consulted_sources(
+    sidecar: dict, listed_ids: list[str], repo_root: Path,
+) -> tuple[list[dict], list[str]]:
+    """A rerun's extra input: the consulted sources the claim does not list.
+
+    Returns ``(sources, not_sent)``: the source dict of each unlisted
+    ``sources_consulted`` entry a file holds, in sidecar order, and the ids
+    no file holds. An entry marked ``written: false`` is never read. Any
+    other entry is read only when its file still holds the page the run
+    consulted: the file's URL is the same resource as the entry's, or the
+    source index keys the entry's URL to that id (two forms of one paper).
+    A later claim can write another page under an id, whatever ``written``
+    says. A redirect the run followed is not recorded on disk, so an entry
+    whose file holds the redirect target is not sent.
+    """
+    listed = set(listed_ids)
+    sources: list[dict] = []
+    not_sent: list[str] = []
+    url_index: dict[str, str] | None = None
+    for entry in sidecar.get("sources_consulted") or []:
+        if not isinstance(entry, dict) or not entry.get("id"):
+            continue
+        sid = str(entry["id"])
+        if sid in listed or sid in not_sent or any(sd["source_id"] == sid for sd in sources):
+            continue
+        sd = None if entry.get("written") is False else load_source_dict(sid, repo_root)
+        entry_url = str(entry.get("url") or "")
+        if sd is not None and not same_resource(sd.get("url"), entry_url):
+            if url_index is None:
+                url_index = build_source_url_index(repo_root)
+            if not entry_url or url_index.get(canonical_key(entry_url)) != sid:
+                sd = None
+        if sd is None:
+            not_sent.append(sid)
+        else:
+            sources.append(sd)
+    return sources, not_sent
+
+
 def _url_on_disk(path: Path) -> str | None:
     try:
         fm, _ = parse_frontmatter(path.read_text(encoding="utf-8"))
@@ -742,8 +781,15 @@ def _build_sources_consulted(
     archive: dict[str, dict] | None = None,
     quote_checks: dict[str, list[dict]] | None = None,
     source_rechecks: dict[str, dict] | None = None,
+    uncited_urls: set[str] | None = None,
 ) -> list[dict]:
     """Build the sources_consulted list for an audit sidecar.
+
+    Every entry carries ``written``: false for a fresh source whose URL is
+    in ``uncited_urls`` (the writer gives it no file), true otherwise (a
+    cached source already has its file). A reader never reads an unwritten
+    id's file, since a later claim can write another page under it, and
+    checks a written id's file URL against the entry's for the same reason.
 
     Combines freshly-ingested ``source_files`` (``(url, SourceFile)`` tuples)
     with ``cached_sources`` reused via URL dedup
@@ -778,6 +824,7 @@ def _build_sources_consulted(
             "url": url,
             "title": sd.get("title", ""),
             "ingested": True,
+            "written": True,
             "quotes": [
                 {"text": q, "found": None, "checked_against": "not-rechecked", "passage": None}
                 for q in sd.get("key_quotes") or [] if isinstance(q, str)
@@ -801,6 +848,7 @@ def _build_sources_consulted(
             "url": url,
             "title": sf.frontmatter.title,
             "ingested": True,
+            "written": url not in (uncited_urls or ()),
         }
         if archive and url in archive:
             entry["archive"] = dict(archive[url])
@@ -1007,6 +1055,7 @@ def _write_audit_sidecar(
     rewrite: dict | None = None,
     restatement: dict | None = None,
     restates: str | None = None,
+    sources_not_sent: list[str] | None = None,
 ) -> Path:
     """Write the .audit.yaml sidecar alongside a claim file.
 
@@ -1031,6 +1080,11 @@ def _write_audit_sidecar(
 
     ``run_id`` is written as ``pipeline_run.run_id``, so the sidecar names the
     run that wrote it.
+
+    ``sources_not_sent`` (the ids a rerun's agents did not read) is
+    written as ``pipeline_run.sources_not_sent``, an empty list included, so
+    the sidecar says what a rerun's agents read. A full run passes None:
+    its agents read every consulted source.
 
     ``rewrite`` (the rewriter's block, ``loop/rewrite.py``) and
     ``restatement`` (the run's ``restatement`` block) are written after
@@ -1164,6 +1218,8 @@ def _write_audit_sidecar(
         pipeline_run_block["run_id"] = run_id
     if level_clamp:
         pipeline_run_block["level_clamp"] = level_clamp
+    if sources_not_sent is not None:
+        pipeline_run_block["sources_not_sent"] = list(sources_not_sent)
     if failure is not None:
         pipeline_run_block["failure"] = {
             k: v for k, v in dataclasses.asdict(failure).items() if v is not None
@@ -1236,10 +1292,10 @@ def _source_ids_in_research_order(
 ) -> list[str]:
     """The claim's source ids in the researcher's URL order, each once.
 
-    ``fresh_ids_by_url`` maps each cited fresh source's requested URL to its
-    id. Cached sources the analyst did not cite are left out. An id whose URL
+    ``fresh_ids_by_url`` maps each listed fresh source's requested URL to its
+    id. Cached sources in ``uncited_urls`` are left out. An id whose URL
     the researcher did not list (none today) follows the ordered ones, so no
-    cited source is dropped.
+    listed source is dropped.
     """
     id_by_url = {
         url: sid for url, sid, _sd in result.cached_sources if url not in result.uncited_urls
@@ -1296,7 +1352,7 @@ def write_claim_run(
 
     The order is the same on every path: ``mark_forced_rewrite`` when
     ``force`` (it clears a draft's sign-off), then the subject record when
-    ``create_entity`` and none exists (``write_subject_record``), then the cited source files
+    ``create_entity`` and none exists (``write_subject_record``), then the listed source files
     (``persist_sources``), then the claim, then the full sidecar. A run that
     never reaches the writer leaves no record, no source and no claim.
 
@@ -1922,19 +1978,21 @@ def _existing_sidecar(claim_path: Path) -> dict:
 
 
 def _carried_sources_consulted(existing: dict, sources: list[dict]) -> list[dict]:
-    """One ``sources_consulted`` entry per rerun source: the existing sidecar's entry, else a minimal one."""
-    prior_entries = {
-        s["id"]: s
-        for s in existing.get("sources_consulted") or []
-        if isinstance(s, dict) and s.get("id")
-    }
-    sources_consulted = [
-        dict(prior_entries[sd["source_id"]]) if sd["source_id"] in prior_entries else
-        {"id": sd["source_id"], "url": sd.get("url", ""), "title": sd.get("title", ""), "ingested": True}
+    """The existing sidecar's ``sources_consulted`` entries, unchanged and in order, then a minimal one per new rerun source.
+
+    A rerun ingests nothing, so an entry it did not load (a consulted source
+    with no file) still records what the full run consulted. A rerun source
+    the sidecar does not list was loaded from its file, so it is written.
+    """
+    prior = [dict(s) for s in existing.get("sources_consulted") or [] if isinstance(s, dict) and s.get("id")]
+    have = {s["id"] for s in prior}
+    added = [
+        {"id": sd["source_id"], "url": sd.get("url", ""), "title": sd.get("title", ""),
+         "ingested": True, "written": True}
         for sd in sources
-        if sd.get("source_id")
+        if sd.get("source_id") and sd["source_id"] not in have
     ]
-    return sources_consulted
+    return prior + added
 
 
 def _drop_audit(data: dict) -> bool:
@@ -1991,7 +2049,10 @@ def write_evaluator_rerun(
     had a takeaway, the takeaway to the rewritten one. The record then takes
     that takeaway as the pipeline's (``takeaway_verdict`` null), and the
     sidecar's ``rewrite`` block (trigger ``evaluator-rerun``) keeps the text
-    it replaced, an operator's included. Without a rewrite this rerun, the
+    it replaced, an operator's included. The claim's ``sources`` then take
+    each source the rewritten narrative names (``result.listed_ids``), and
+    its ``source_overrides`` each added source's entity-match relabel
+    (``result.added_overrides``). Without a rewrite this rerun, the
     existing ``rewrite`` block and the rewriter's ``models_used`` entry are
     carried unchanged.
 
@@ -2032,6 +2093,17 @@ def write_evaluator_rerun(
             if rewrite is not None:
                 rewrote = True
                 body = rewrite.narrative.rstrip() + "\n"
+                if result.listed_ids is not None:
+                    # The claim lists each source its new text names.
+                    fm["sources"] = list(result.listed_ids)
+                    overrides = list(fm.get("source_overrides") or [])
+                    have = {o.get("source") for o in overrides if isinstance(o, dict)}
+                    overrides += [
+                        o.model_dump(mode="python", exclude_none=True)
+                        for o in result.added_overrides if o.source not in have
+                    ]
+                    if overrides:
+                        fm["source_overrides"] = overrides
                 if rewrite.takeaway is not None:
                     fm["takeaway"] = disk_takeaway = rewrite.takeaway
                 # The takeaway on disk is now the pipeline's, written for the new verdict.
@@ -2079,6 +2151,7 @@ def write_evaluator_rerun(
         run_id=config.run_id,
         rewrite=rewrite_block,
         restatement=existing.get("restatement"),
+        sources_not_sent=result.sources_not_sent,
     )
 
 
@@ -2097,7 +2170,8 @@ def write_analyst_rerun(
     The claim is written through ``_write_claim_file`` with its keep rules
     (``corrections``, ``tags``, an operator's ``seo_title``, ``takeaway``
     and ``cap_rationale``): ``title`` and ``statement`` are both
-    ``spec.statement``, ``sources`` is the claim's stored list, and the
+    ``spec.statement``, ``sources`` is the claim's stored list (plus each
+    source the new narrative names, ``result.listed_ids``), and the
     verdict, level and ``source_overrides`` are the rerun's (confidence
     capped at low when the level fit lowered the level to a capped one, as
     ``write_claim_run`` does). The sidecar's ``audit`` is set to null before
@@ -2127,6 +2201,8 @@ def write_analyst_rerun(
     mark_forced_rewrite(claim_path)
     fm, _body = parse_frontmatter(claim_path.read_text(encoding="utf-8"))
     source_ids = [str(s) for s in fm.get("sources") or []]
+    if result.listed_ids is not None:
+        source_ids = list(result.listed_ids)
 
     topics = list(ao.verdict.topics)
     if spec.topics:
@@ -2190,6 +2266,7 @@ def write_analyst_rerun(
         drop_models=("auditor", "tiebreaker", "rewriter"),
         run_id=config.run_id,
         restatement=existing.get("restatement"),
+        sources_not_sent=result.sources_not_sent,
     )
     return written
 

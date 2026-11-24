@@ -8,7 +8,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field
 
-from analyst.agent import AnalystOutput
+from analyst.agent import AnalystOutput, SourceOverride
 from auditor.models import ComparisonResult
 from common.content_loader import resolve_repo_root
 from common.findings import Finding
@@ -211,9 +211,11 @@ class VerificationResult(BaseModel):
     final_urls: dict[str, str] = Field(default_factory=dict, exclude=True)
     # Requested URL -> archive lookup record, for fresh sources.
     archive: dict[str, dict] = Field(default_factory=dict, exclude=True)
-    # Ingested URLs (cached or fresh) of sources the analyst did not cite;
-    # kept out of the claim's ``sources:`` and not written. Keyed by URL so
-    # a slug renamed at write time cannot desync it.
+    # Ingested URLs (cached or fresh) of sources the claim does not list:
+    # the analyst did not cite them and the rewritten narrative does not name
+    # them. Kept out of the claim's ``sources:`` and not written, though the
+    # graders read them. Keyed by URL so a slug renamed at write time cannot
+    # desync it.
     uncited_urls: set[str] = Field(default_factory=set, exclude=True)
     # The level fit's note when it lowered the analyst's level (``loop/fit.py``),
     # else None. The writer records it as ``pipeline_run.level_clamp``.
@@ -245,6 +247,16 @@ class VerificationResult(BaseModel):
     # ``refetch_cached_older_than_days``: ``{refetched, checked_at, archive,
     # reason, quotes}``; the writer stores it in ``sources_consulted``.
     source_rechecks: dict[str, dict] = Field(default_factory=dict, exclude=True)
+    # A rerun's claim list: the stored ``sources:`` plus each source the new
+    # narrative names; None leaves the stored list (``loop.rerun``).
+    listed_ids: list[str] | None = Field(default=None, exclude=True)
+    # An Evaluator rerun's entity-match relabels for the sources its rewrite
+    # adds to ``listed_ids``; the writer adds them to ``source_overrides``.
+    added_overrides: list[SourceOverride] = Field(default_factory=list, exclude=True)
+    # The ids a rerun's agents never read: the claim's listed ids whose file
+    # is gone, then the consulted ids no file holds the consulted page for.
+    # The writer records them as ``pipeline_run.sources_not_sent``.
+    sources_not_sent: list[str] = Field(default_factory=list, exclude=True)
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
@@ -260,4 +272,5 @@ class VerificationResult(BaseModel):
         return _build_sources_consulted(
             self.source_files, cached_sources=self.cached_sources, archive=self.archive,
             quote_checks=self.quote_checks, source_rechecks=self.source_rechecks,
+            uncited_urls=self.uncited_urls,
         )

@@ -259,10 +259,98 @@ async def test_a_tie_break_that_moves_the_verdict_rewrites_once(tmp_path) -> Non
     finding = result.finding
     assert (finding.step, finding.outcome) == ("tiebreak", "split")
     assert finding.models_used["rewriter"] == "test"
-    # Only the sources the verdict was graded on (the cited ones) are sent.
-    assert prompts[0].count("\nSource ") == 2
-    assert "Title: Report at report" in prompts[0] and "Title: Report at second-report" in prompts[0]
-    assert "Report at third-report" not in prompts[0]
+    # The sources the verdict was graded on: every ingested source, cited or not.
+    assert prompts[0].count("\nSource ") == 4
+    for slug in ("report", "second-report", "third-report", "fourth-report"):
+        assert f"Title: Report at {slug}" in prompts[0]
+
+
+# --------------------------------------------------------------------------- #
+# The claim lists each source its rewritten narrative names                     #
+# --------------------------------------------------------------------------- #
+
+CITES_ONE_ANALYST = {**analyst_args(verdict="true", level="claimed", confidence="low",
+                             narrative="Report at report confirms the claim: it is true."),
+              "cited_sources": ["2026/report"]}
+
+
+async def _listing_run(tmp_path, *, rewriter: dict | None = None, auditor: str = "false", restater_prompts=None):
+    import loop
+    from tests.loop_harness import ingest_model, restater_args
+
+    write_entity(tmp_path)
+    agents = {}
+    if restater_prompts is not None:
+        agents["restater_model"] = capturing_model(restater_prompts, restater_args())
+    # The entity's own publisher, so the entity match relabels every source.
+    with scripted_agents(
+        ingestor=ingest_model(publisher=ENTITY_NAME), analyst=CITES_ONE_ANALYST,
+        auditor=auditor_args(verdict=auditor), tiebreaker=auditor_args(verdict=auditor),
+        rewriter=rewriter, **agents,
+    ):
+        result = await loop.run(claim_spec(tmp_path), loop_config(tmp_path))
+    return result
+
+
+def _write(tmp_path, result):
+    from common.frontmatter import parse_frontmatter
+    from orchestrator.persistence import write_claim_run
+
+    path = write_claim_run(result, claim_spec(tmp_path), loop_config(tmp_path), repo_root=tmp_path, claim_slug="probe")
+    fm, _body = parse_frontmatter(path.read_text(encoding="utf-8"))
+    return path, fm
+
+
+def _source_file(tmp_path, slug: str):
+    return tmp_path / "research" / "sources" / "2026" / f"{slug}.md"
+
+
+async def test_a_rewrite_that_names_an_uncited_source_lists_it(tmp_path) -> None:
+    restated: list[str] = []
+    result = await _listing_run(
+        tmp_path, rewriter=rewriter_args(narrative="Report at third-report gives a lower share."),
+        restater_prompts=restated,
+    )
+    assert result.uncited_urls == {"https://example.org/second-report", "https://example.org/fourth-report"}
+    # The restater sees the added source as one the claim lists.
+    assert "[cited] 2026/third-report" in restated[0]
+    assert "[consulted] 2026/second-report" in restated[0]
+    path, fm = _write(tmp_path, result)
+    assert fm["sources"] == ["2026/report", "2026/third-report"]
+    assert _source_file(tmp_path, "third-report").exists()
+    assert not _source_file(tmp_path, "second-report").exists()
+    # The entity-match relabel the level fit dropped comes back with the source.
+    overrides = {o["source"]: o for o in fm["source_overrides"]}
+    assert set(overrides) == {"2026/report", "2026/third-report"}
+    assert overrides["2026/third-report"]["independence"] == "first-party"
+    assert overrides["2026/third-report"]["reason"].startswith("Entity match:")
+    sidecar = _sidecar_of(path)
+    written = {e["id"]: e["written"] for e in sidecar["sources_consulted"]}
+    assert written == {"2026/report": True, "2026/second-report": False,
+                       "2026/third-report": True, "2026/fourth-report": False}
+
+
+async def test_a_rewrite_that_names_no_uncited_source_changes_nothing(tmp_path) -> None:
+    restated: list[str] = []
+    result = await _listing_run(
+        tmp_path, rewriter=rewriter_args(narrative="Report at report gives a lower share."),
+        restater_prompts=restated,
+    )
+    assert result.rewrite is not None
+    assert result.uncited_urls == {f"https://example.org/{s}" for s in ("second-report", "third-report", "fourth-report")}
+    assert "[consulted] 2026/third-report" in restated[0]
+    _path, fm = _write(tmp_path, result)
+    assert fm["sources"] == ["2026/report"]
+    assert [o["source"] for o in fm["source_overrides"]] == ["2026/report"]
+
+
+async def test_with_no_rewrite_the_list_is_the_cited_one(tmp_path) -> None:
+    result = await _listing_run(tmp_path, auditor="true")
+    assert result.rewrite is None
+    assert result.uncited_urls == {f"https://example.org/{s}" for s in ("second-report", "third-report", "fourth-report")}
+    _path, fm = _write(tmp_path, result)
+    assert fm["sources"] == ["2026/report"]
+    assert not _source_file(tmp_path, "third-report").exists()
 
 
 @pytest.mark.parametrize(

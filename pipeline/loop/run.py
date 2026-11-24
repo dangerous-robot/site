@@ -26,7 +26,10 @@ from auditor.compare import needs_tiebreak, settle_verdict
 from common.findings import Finding, claim_spec_record, config_record
 from common.logging_setup import bind_run_id, progress
 from common.models import BlockedReason, FailureInfo
-from loop.analyse import _apply_cited_filter, _audit_claim_with_failure, _tiebreak, analyse_claim
+from loop.analyse import (
+    _apply_cited_filter, _audit_claim_with_failure, _tiebreak, analyse_claim, apply_entity_match,
+    list_named_sources,
+)
 from loop.coverage import confirm_coverage
 from loop.errors import StepError
 from loop.fit import fit_verdict_to_written_pool
@@ -553,7 +556,10 @@ async def run(
     6. Rewrite the narrative for a verdict the settlement moved (``loop/rewriter/``)
     7. Restate a weak or tie-broken verdict (``loop/restater/``)
 
-    The Evaluator and the tie-breaker grade ``spec.statement``;
+    The Evaluator and the tie-breaker grade ``spec.statement`` against
+    every ingested source, and the rewriter reads them all too; the cited
+    filter decides only the claim's list, which also takes each source the
+    rewritten narrative names (``list_named_sources``).
     ``spec.grading_rule`` reaches every agent that grades. Each step follows
     the error policy; ``result.finding`` records a retried, abandoned or
     tie-broken run.
@@ -723,16 +729,21 @@ async def run(
                 return driver.finish(result)
 
             # Step 4: Evaluator, then the tie-breaker on a disagreement. The
-            # level fit runs once, on the listed sources, so the Evaluator
-            # grades the fitted verdict and the writer only records the note.
+            # cited filter decides only the claim's list: the graders read
+            # every ingested source. The level fit runs once, on the listed
+            # sources, so the Evaluator grades the fitted verdict and the
+            # writer only records the note.
             cited_sources = _apply_cited_filter(result, result.analyst_output, entity_name)
             cited_ids = [sd["source_id"] for sd in cited_sources if sd.get("source_id")]
+            # The fit drops overrides of unlisted sources; a source the
+            # rewrite later names gets its entries back from this copy.
+            overrides_before_fit = [o.model_copy() for o in result.analyst_output.verdict.source_overrides or []]
             result.level_clamp = fit_verdict_to_written_pool(
                 result.analyst_output.verdict, result.sources, cited_ids, entity_name,
             )
             say("  › Auditing")
             logger.info("Evaluate: running the Evaluator...")
-            if not await _evaluate_and_settle(driver, result, spec, cfg, cited_sources, say):
+            if not await _evaluate_and_settle(driver, result, spec, cfg, result.sources, say):
                 if cfg.show_progress:
                     progress("  ! %s", result.errors[-1])
                 return driver.finish(result)
@@ -740,13 +751,18 @@ async def run(
             # Step 5: rewrite the narrative and takeaway when the settlement
             # moved the verdict. A failure keeps the settled verdict and the
             # analyst's narrative.
+            listed_ids = cited_ids
             if needs_rewrite(result.consistency):
                 say("  › Rewriting the summary")
                 logger.info("Rewriting the summary for the settled verdict...")
                 await _rewrite(
-                    driver, result, spec, cfg, sources=cited_sources, trigger=rewrite_trigger(result.consistency),
+                    driver, result, spec, cfg, sources=result.sources, trigger=rewrite_trigger(result.consistency),
                 )
                 if result.rewrite is not None:
+                    listed_ids = list_named_sources(
+                        result, result.analyst_output.verdict, result.rewrite.narrative,
+                        cited_ids, overrides_before_fit,
+                    )
                     result.uncited_by_title = uncited_by_title(
                         result.analyst_output.verdict.model_copy(update={"narrative": result.rewrite.narrative}),
                         result.sources,
@@ -762,7 +778,7 @@ async def run(
                 logger.info("Restating (%s)...", trigger)
                 await _restate(
                     driver, result, spec, cfg,
-                    cited_ids=cited_ids,
+                    cited_ids=listed_ids,
                     trigger=trigger,
                 )
                 if result.restatement is None and cfg.show_progress:
@@ -780,17 +796,29 @@ async def rerun(
     sources: list[dict],
     agent: str,
     analyst_output: AnalystOutput | None = None,
+    *,
+    listed_ids: list[str] | None = None,
 ) -> VerificationResult:
     """Run one agent over stored sources: no research, no ingest, no write.
 
     ``agent`` is ``"analyst"`` (assess ``spec.statement`` from ``sources``,
-    then fit the level to every stored source, the claim's listed sources;
-    ``consistency`` stays None) or ``"evaluator"`` (grade ``analyst_output``
-    against ``sources``, then settle a disagreement with the tie-breaker and
-    rewrite the claim's narrative when the settled verdict is not the claim's).
+    then fit the level to the claim's listed sources; ``consistency`` stays
+    None) or ``"evaluator"`` (grade ``analyst_output`` against ``sources``,
+    then settle a disagreement with the tie-breaker and rewrite the claim's
+    narrative when the settled verdict is not the claim's).
     Each step follows the same error policy as in ``run``, and
     ``result.finding`` records a retried, abandoned or tie-broken rerun. The
     Evaluator grades ``spec.statement``, as in ``run``.
+
+    ``listed_ids`` is the claim's ``sources:`` list when ``sources`` holds
+    more than the claim lists (every consulted source with a file); None
+    means every source in ``sources`` is listed. With it, a new analyst
+    verdict adds each source the full run's cited rule counts (titles,
+    ``cited_sources`` and the analyst's overrides), a rewritten narrative
+    each source it names by title (``list_named_sources``), and
+    ``result.listed_ids`` is the list the writer puts on the claim. A source
+    the rewrite adds also gets its entity-match relabel
+    (``result.added_overrides``), since this path never ran the entity match.
     """
     if agent not in ("analyst", "evaluator"):
         raise ValueError(f"rerun agent must be 'analyst' or 'evaluator', not {agent!r}")
@@ -815,10 +843,16 @@ async def rerun(
                 driver, result, spec, config,
                 sub_questions=None, repo_root=_cfg_repo_root(config),
             ):
-                result.level_clamp = fit_verdict_to_written_pool(
-                    result.analyst_output.verdict, result.sources,
-                    [sd["source_id"] for sd in result.sources if sd.get("source_id")], entity_name,
-                )
+                verdict = result.analyst_output.verdict
+                loaded = [sd["source_id"] for sd in result.sources if sd.get("source_id")]
+                fit_ids = loaded
+                if listed_ids is not None:
+                    # Before the fit, so the fit keeps the overrides of a source the narrative adds.
+                    result.listed_ids = list_named_sources(
+                        result, verdict, verdict.narrative, listed_ids, [], by_id=True,
+                    )
+                    fit_ids = [sid for sid in result.listed_ids if sid in loaded]
+                result.level_clamp = fit_verdict_to_written_pool(verdict, result.sources, fit_ids, entity_name)
             return driver.finish(result)
 
         result.analyst_output = analyst_output
@@ -827,4 +861,16 @@ async def rerun(
         )
         if settled and needs_rewrite(result.consistency):
             await _rewrite(driver, result, spec, config, sources=result.sources, trigger="evaluator-rerun")
+            if result.rewrite is not None and listed_ids is not None:
+                result.listed_ids = list_named_sources(
+                    result, analyst_output.verdict, result.rewrite.narrative, listed_ids, [],
+                )
+                added = set(result.listed_ids) - set(listed_ids)
+                if added:
+                    # On copies of the added sources only: ``result.sources`` keeps
+                    # the file labels, and a listed source keeps the claim's overrides.
+                    result.added_overrides = apply_entity_match(
+                        [dict(sd) for sd in result.sources if sd.get("source_id") in added],
+                        spec.entity, _cfg_repo_root(config), spec.statement,
+                    )
     return driver.finish(result)

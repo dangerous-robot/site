@@ -352,9 +352,15 @@ def fake_execute_searches(urls: list[str] | None = None, page_text: dict[str, st
 
 def ingest_model(
     *, key_quotes: dict[str, list[str]] | None = None, publisher: str = "Example Publisher",
+    bodies: dict[str, str] | None = None,
 ) -> FunctionModel:
-    """An ingest model that fetches the requested URL, then returns a source for it."""
+    """An ingest model that fetches the requested URL, then returns a source for it.
+
+    ``bodies`` (URL -> body) gives a page its own body, so a test can tell
+    which sources reached a prompt; other pages get one shared body.
+    """
     quotes = key_quotes or {}
+    page_bodies = bodies or {}
 
     async def _fn(messages, info: AgentInfo) -> ModelResponse:
         parts = [p for m in messages for p in getattr(m, "parts", [])]
@@ -373,7 +379,10 @@ def ingest_model(
         }
         if url in quotes:
             frontmatter["key_quotes"] = list(quotes[url])
-        source = {"frontmatter": frontmatter, "body": "Body of the report.", "slug": "page", "year": 2026}
+        source = {
+            "frontmatter": frontmatter, "body": page_bodies.get(url, "Body of the report."),
+            "slug": "page", "year": 2026,
+        }
         return ModelResponse(parts=[ToolCallPart(tool_name=info.output_tools[0].name, args=source)])
 
     return FunctionModel(_fn)

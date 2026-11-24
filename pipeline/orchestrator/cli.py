@@ -973,7 +973,7 @@ def _print_draft_plan(
 @click.option("--llm-concurrency", default=None, type=int, help="Max concurrent LLM calls (default: VerifyConfig.llm_concurrency)")
 @click.option("--restates", "restates_ref", default=None, metavar="REF", help="Run candidate --pick N from the claim's restatement block as a new claim linked back with restates:")
 @click.option("--pick", "pick", default=None, type=click.IntRange(min=1), metavar="N", help="The rank of the restatement candidate to run (with --restates)")
-@click.option("--rerun", "rerun_agent", default=None, type=click.Choice(["analyst", "evaluator"]), help="With --claim: rerun one agent over the claim's stored sources and write the result (a pending draft for a published or archived claim)")
+@click.option("--rerun", "rerun_agent", default=None, type=click.Choice(["analyst", "evaluator"]), help="With --claim: rerun one agent over the claim's stored sources and every other consulted source that has a file, and write the result (a pending draft for a published or archived claim)")
 @click.option("--source", "source_url", default=None, metavar="URL", help="Ingest one page as a source file under research/sources/ (for an editorial page); writes no claim")
 @click.pass_context
 def draft(
@@ -1026,7 +1026,8 @@ def draft(
                                  run instead); a published or archived claim is refused:
                                  dr recheck --claim REF writes a pending draft
     --claim REF --rerun analyst|evaluator
-                                 reruns one agent over the claim's stored sources (no
+                                 reruns one agent over the claim's stored sources and
+                                 every other consulted source that has a file (no
                                  search, no ingest): the analyst rewrites the claim and
                                  nulls the sidecar's audit; the Evaluator rewrites the
                                  sidecar (and the claim's verdict when the disagreement
@@ -1703,10 +1704,16 @@ def _rerun_claim(
 ) -> None:
     """``dr draft --claim REF --rerun analyst|evaluator``: one agent over the claim's stored sources, then the writer.
 
-    Calls ``loop.rerun`` only: no search, no ingest. The analyst assesses
-    the claim's stored statement from its listed sources; the Evaluator
-    grades the analysis the claim file holds, and a disagreement goes to the
-    tie-breaker. A draft is rewritten in place (``write_analyst_rerun``,
+    Calls ``loop.rerun`` only: no search, no ingest. The agents read the
+    claim's listed sources and every other consulted source a file holds
+    (``unlisted_consulted_sources``); the listed ids whose file is gone and
+    the consulted ids no file holds are printed and recorded as
+    ``pipeline_run.sources_not_sent``. The analyst assesses the claim's
+    stored statement; the Evaluator grades the analysis the claim file
+    holds, and a disagreement goes to the tie-breaker. A new analysis or a
+    rewritten narrative that relies on an unlisted source adds it to the
+    claim's list (``loop.rerun``). A
+    draft is rewritten in place (``write_analyst_rerun``,
     ``write_evaluator_rerun``); a published or archived claim gets a pending
     draft under research/pending/ (``write_pending_rerun``) and its live
     files are never opened for writing. A claim that already has a pending
@@ -1716,12 +1723,13 @@ def _rerun_claim(
     ``--paid-dry-run`` prints the run and writes nothing.
     """
     from common.frontmatter import parse_frontmatter
-    from common.sidecar import sidecar_path_for
+    from common.sidecar import read_sidecar, sidecar_path_for
     from loop import VerifyConfig, rerun
     from orchestrator.persistence import (
         load_source_dict,
         pending_path_for,
         planned_claim_path,
+        unlisted_consulted_sources,
         write_analyst_rerun,
         write_evaluator_rerun,
         write_pending_rerun,
@@ -1756,13 +1764,25 @@ def _rerun_claim(
 
     # Same shape the loop gives the analyst: ``source_id`` lets year/slug
     # citation tokens resolve, ``independence`` feeds the prompt.
+    listed_ids = [str(s) for s in fm.get("sources") or []]
     sources: list[dict] = []
-    for sid in fm.get("sources") or []:
+    missing: list[str] = []
+    for sid in listed_ids:
         sd = load_source_dict(sid, root)
         if sd is None:
             click.echo(f"Warning: source '{sid}' not found, skipping", err=True)
+            missing.append(sid)
             continue
         sources.append(sd)
+    listed_count = len(sources)
+    # The full run's graders read every consulted source, so a rerun's agents
+    # read every one a file still holds, not only the claim's list.
+    sidecar = read_sidecar(read_path)
+    extra, not_sent = unlisted_consulted_sources(sidecar if isinstance(sidecar, dict) else {}, listed_ids, root)
+    not_sent = missing + not_sent
+    sources += extra
+    sources_line = f"{listed_count} listed, {len(extra)} more consulted with a file; no search, no ingest"
+    not_sent_line = f"           not sent (no file): {', '.join(not_sent)}" if not_sent else None
 
     if agent == "analyst":
         _check_provider_api_keys(ctx.obj.get("analyst_model") or ctx.obj["model"])
@@ -1782,7 +1802,9 @@ def _rerun_claim(
         _print_dry_run_header(f"--claim --rerun {agent}")
         click.echo(f"Statement: {spec.statement}")
         click.echo(f"Claim:     {ref} (read from {_rel(read_path, root)})")
-        click.echo(f"Sources:   {len(sources)} stored; no search, no ingest")
+        click.echo(f"Sources:   {sources_line}")
+        if not_sent_line:
+            click.echo(not_sent_line)
         if agent == "analyst":
             click.echo(f"Models:    analyst {cfg.model_for('analyst')}")
             writes = "the claim and its sidecar in place; the sidecar's audit becomes null"
@@ -1801,7 +1823,11 @@ def _rerun_claim(
         click.echo(f"Writes:    {writes}")
         return
     progress("Rerunning the %s: %s (%s)%s", agent, spec.statement, ref, " [paid dry run]" if paid_dry_run else "")
-    result = asyncio.run(rerun(spec, cfg, sources, agent=agent, analyst_output=analysis))
+    click.echo(f"Sources:   {sources_line}")
+    if not_sent_line:
+        click.echo(not_sent_line)
+    result = asyncio.run(rerun(spec, cfg, sources, agent=agent, analyst_output=analysis, listed_ids=listed_ids))
+    result.sources_not_sent = not_sent
 
     finding = result.finding
     abandoned = finding is not None and finding.outcome == "abandoned"

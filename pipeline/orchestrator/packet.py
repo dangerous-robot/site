@@ -77,7 +77,11 @@ def build_packet(claim_path: Path, repo_root: Path, *, partial_restate_runs: set
     consulted = [e for e in sidecar.get("sources_consulted") or [] if isinstance(e, dict) and e.get("id")]
     consulted_ids = {str(e["id"]) for e in consulted}
     entries = consulted + [{"id": sid} for sid in cited if sid not in consulted_ids]
-    files = {str(e["id"]): _source_file(str(e["id"]), repo_root) for e in entries}
+    # A later claim can write another page under an id this run left unwritten.
+    files = {
+        str(e["id"]): None if e.get("written") is False else _source_file(str(e["id"]), repo_root)
+        for e in entries
+    }
     overrides = [o for o in fm.get("source_overrides") or [] if isinstance(o, dict)]
 
     record = asdict(item)
