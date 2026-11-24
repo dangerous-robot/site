@@ -116,15 +116,18 @@ async def test_scorer_obvious_split() -> None:
         result = await url_scorer_agent.run(prompt)
 
     scored = result.output
-    kept_urls = {c.url for c in scored.kept}
-    all_returned = kept_urls | set(scored.dropped)
-    all_input = {c.url for c in all_candidates}
+    # The scorer answers with candidate numbers, counted from 1.
+    url_of = {n: c.url for n, c in enumerate(all_candidates, start=1)}
+    kept_urls = {url_of.get(c.number) for c in scored.kept}
+    dropped_urls = {url_of.get(n) for n in scored.dropped}
+    all_returned = kept_urls | dropped_urls
+    all_input = set(url_of.values())
     assert all_input == all_returned, f"URLs missing from output: {all_input - all_returned}"
 
     for c in relevant:
         assert c.url in kept_urls, f"Expected {c.url!r} in kept, got kept={kept_urls}"
     for c in irrelevant:
-        assert c.url in scored.dropped, f"Expected {c.url!r} in dropped, got dropped={scored.dropped}"
+        assert c.url in dropped_urls, f"Expected {c.url!r} in dropped, got dropped={dropped_urls}"
 
 
 # ---------------------------------------------------------------------------

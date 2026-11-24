@@ -63,6 +63,7 @@ The core four-step pipeline as a sequence of messages between agents, with the b
 
 Ingest order and the listed sources:
 
+- The scorer names each candidate by its number, never by URL, so the Researcher fetches only the URLs the searches returned. A candidate the scorer leaves out of both lists is kept at score 3 with every sub-question and logged as a warning.
 - The Researcher ranks the URLs the scorer kept: pages on the entity's own website host first, then by the scorer's score, then by scorer position. A parent company's host gets no boost.
 - A transport failure on one URL (a null body, a provider 5xx or 429, a dropped connection; not a timeout) is retried once for that URL before it is dropped from the pool.
 - Cached sources never shrink the fresh-ingest target: when sibling claims already left sources on disk, the loop still tries `max_sources` fresh candidates. Cached sources only steer the order below.
@@ -268,11 +269,13 @@ sequenceDiagram
 
     Note over Orchestrator: merge web + academic candidates; deduplicate by exact URL string; classify each web candidate with publisher_quality label (primary/secondary/tertiary/forum). Academic candidates carry origin=arxiv on the audit sidecar.
 
-    Orchestrator->>URLScorer: claim + entity context (name, parent_company if set) + candidates (title, snippet, publisher_quality)
+    Orchestrator->>URLScorer: claim + entity context (name, parent_company if set) + numbered candidates (URL, title, snippet, publisher_quality)
     Note over URLScorer: structured output, no tools
-    URLScorer-->>Orchestrator: ScoredURLs (kept ≥ 3 on at least one sub-question, dropped < 3)
+    URLScorer-->>Orchestrator: ScoredURLs by candidate number (kept ≥ 3 on at least one sub-question, dropped < 3)
 
-    Note over Orchestrator: if kept=[] (drop-all), return empty URL list; run blocked as insufficient_sources, nothing written
+    Note over Orchestrator: map numbers back to candidate URLs; ignore and log a number that matches no candidate; keep a candidate in neither list at score 3 with every sub-question, and log it
+
+    Note over Orchestrator: if nothing is kept (drop-all), return empty URL list; run blocked as insufficient_sources, nothing written
 
     Orchestrator-->>Orchestrator: apply max_sources cap, blocklist filter
 ```

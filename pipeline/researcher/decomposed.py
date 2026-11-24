@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -28,7 +29,6 @@ from researcher.agent import search_brave
 from researcher.planner import ResearchPlan, research_planner_agent
 from researcher.scorer import (
     DEFAULT_SCORE,
-    ScoredCandidate,
     ScoredURLs,
     SearchCandidate,
     build_scorer_prompt,
@@ -352,7 +352,7 @@ async def execute_searches(
     return candidates
 
 
-# The scorer returns its dropped URLs with one shared rationale, so each
+# The scorer returns its dropped candidates with one shared rationale, so each
 # rejected candidate carries the scorer's drop rule as its reason
 # (``researcher/scorer.py``) and no score of its own.
 SCORER_DROP_REASON = "scored below 3 on every sub-question"
@@ -456,14 +456,14 @@ async def decomposed_research(
         legal_name=entity_legal_name,
         founded=entity_founded,
     )
+    # A candidate with no scorer tags (scorer failed, or left it out) is
+    # tagged with every sub-question so downstream rules that need non-empty
+    # addresses still hold.
+    fallback_addrs = [sq.id for sq in out.sub_questions] or ["sq1"]
+
     def _fallback_to_candidates() -> tuple[list[str], dict[str, list[str]], dict[str, float]]:
-        # Without scorer output we have no per-URL addresses; tag every
-        # candidate as addressing every sub-question so downstream
-        # invariants (non-empty addresses) still hold. Equal scores keep
-        # the candidates' order.
-        fallback_addrs = [sq.id for sq in out.sub_questions] or ["sq1"]
-        urls = [c.url for c in candidates]
-        return urls, {url: list(fallback_addrs) for url in urls}, {}
+        # Equal scores keep the candidates' order; forms of one page still merge.
+        return _merge_kept([], [c.url for c in candidates], fallback_addrs)
 
     raw_by_url: dict[str, str] = {
         c.url: c.raw_content for c in candidates if c.raw_content
@@ -500,24 +500,48 @@ async def decomposed_research(
                     timeout=cfg.research_timeout_s,
                 )
         scored: ScoredURLs = scorer_res.output
-        out.trace["urls_kept"] = len(scored.kept)
-        out.trace["urls_dropped"] = len(scored.dropped)
+        mapped = _map_numbers(scored, candidates)
+        out.trace["urls_kept"] = len(mapped.kept)
+        out.trace["urls_dropped"] = len(mapped.dropped)
+        out.trace["urls_omitted"] = len(mapped.omitted)
+        out.trace["omitted"] = [c.url for c in mapped.omitted]
+        if mapped.unknown:
+            out.trace["scorer_unknown_numbers"] = list(mapped.unknown)
         out.trace["scorer_rationale"] = scored.rationale
-        titles = {c.url: c.title for c in candidates}
         out.trace["rejected"] = [
-            {"url": u, "title": titles.get(u) or "", "score": None, "reason": SCORER_DROP_REASON}
-            for u in scored.dropped
+            {"url": c.url, "title": c.title or "", "score": None, "reason": SCORER_DROP_REASON}
+            for c in mapped.dropped
         ]
         logger.info(
-            "URL scorer: %d kept, %d dropped (rationale: %s)",
-            len(scored.kept), len(scored.dropped), scored.rationale,
+            "URL scorer: %d kept, %d dropped, %d omitted (rationale: %s)",
+            len(mapped.kept), len(mapped.dropped), len(mapped.omitted), scored.rationale,
         )
-        if not scored.kept and candidates:
+        if mapped.unknown:
+            logger.warning(
+                "URL scorer answered with %d number(s) that match no candidate (1 to %d); "
+                "ignored: %s", len(mapped.unknown), len(candidates), mapped.unknown,
+            )
+        if mapped.omitted:
+            logger.warning(
+                "URL scorer left %d of %d candidates out of both lists; keeping them at "
+                "score %s with every sub-question, unless one is a form of a kept page: %s",
+                len(mapped.omitted), len(candidates), DEFAULT_SCORE,
+                [c.url for c in mapped.omitted],
+            )
+        if not mapped.kept and not mapped.dropped:
+            # An answer that names no candidate is a failed scoring, like a
+            # timeout: the candidates are still fetched, and the run says why.
+            out.errors.append(_research_err(
+                "model_error",
+                f"URL scorer answer named no candidate ({len(mapped.unknown)} unknown numbers)",
+            ))
+        if not mapped.kept and not mapped.omitted:
             logger.warning("URL scorer dropped all %d candidates; returning empty", len(candidates))
             out.trace["scorer_dropped_all"] = True
             out.errors.append(_research_err("scorer_dropped_all", f"URL scorer dropped all {len(candidates)} candidates"))
             return out
-        return _commit(*_merge_kept(scored.kept, candidates))
+        kept = [(c.url, addrs, score) for c, addrs, score in mapped.kept]
+        return _commit(*_merge_kept(kept, [c.url for c in mapped.omitted], fallback_addrs))
     except asyncio.TimeoutError:
         out.errors.append(_research_err("timeout", "URL scorer timed out"))
         return _commit(*_fallback_to_candidates())
@@ -527,41 +551,94 @@ async def decomposed_research(
         return _commit(*_fallback_to_candidates())
 
 
-def _page_key(url: str) -> str:
-    try:
-        return canonicalize(url)
-    except ValueError:
-        return url.strip()
+@dataclass
+class _ScorerAnswer:
+    """The scorer's numbers mapped back onto the candidates."""
+
+    # (candidate, addresses, score) in the scorer's order, one entry per number.
+    kept: list[tuple[SearchCandidate, list[str], float]]
+    dropped: list[SearchCandidate]
+    # In neither list; candidate order.
+    omitted: list[SearchCandidate]
+    # Numbers outside 1..len(candidates), in the order the scorer wrote them.
+    unknown: list[int]
+
+
+def _map_numbers(scored: ScoredURLs, candidates: list[SearchCandidate]) -> _ScorerAnswer:
+    """Map the scorer's candidate numbers to the candidates themselves.
+
+    Only a candidate's own URL is ever returned, so an address the scorer
+    garbled cannot be fetched. A repeated kept number merges (highest score,
+    every tag); a number in both lists counts as kept, since keeping costs
+    one fetch and dropping loses the source.
+    """
+    def candidate(number: int) -> SearchCandidate | None:
+        return candidates[number - 1] if 1 <= number <= len(candidates) else None
+
+    unknown: list[int] = []
+    kept: dict[int, tuple[SearchCandidate, list[str], float]] = {}
+    for sc in scored.kept:
+        c = candidate(sc.number)
+        if c is None:
+            unknown.append(sc.number)
+            continue
+        if sc.number not in kept:
+            kept[sc.number] = (c, [], sc.score)
+        _, addrs, score = kept[sc.number]
+        addrs.extend(a for a in sc.addresses if a not in addrs)
+        kept[sc.number] = (c, addrs, max(score, sc.score))
+
+    dropped: dict[int, SearchCandidate] = {}
+    for number in scored.dropped:
+        c = candidate(number)
+        if c is None:
+            unknown.append(number)
+        elif number not in kept:
+            dropped.setdefault(number, c)
+
+    omitted = [
+        c for n, c in enumerate(candidates, start=1) if n not in kept and n not in dropped
+    ]
+    return _ScorerAnswer(
+        kept=list(kept.values()), dropped=list(dropped.values()), omitted=omitted, unknown=unknown,
+    )
 
 
 def _merge_kept(
-    kept: list[ScoredCandidate], candidates: list[SearchCandidate]
+    kept: list[tuple[str, list[str], float]],
+    omitted: list[str],
+    omitted_addresses: list[str],
 ) -> tuple[list[str], dict[str, list[str]], dict[str, float]]:
-    """Map each kept URL to its candidate's URL and merge same-page duplicates.
+    """Merge kept candidates that are forms of one page, then add the omitted ones.
 
-    The scorer can echo a candidate URL in another form (``www.``, trailing
-    slash, tracking params). Using the candidate's own URL keeps its
-    prefetched body reachable, and merging stops two forms of one page from
-    being ingested as separate sources with the same id. A merged page keeps
-    the highest score any of its forms got.
+    Merging stops two forms of one page (the arXiv abs and html pages, say)
+    from being ingested as separate sources with the same id. The first form
+    kept stands for the page, and the page keeps the highest score any form
+    got. An omitted candidate is kept at ``DEFAULT_SCORE`` with
+    ``omitted_addresses``, unless it is a form of a page the scorer kept: its
+    catch-all tags would then hide the scorer's own.
     """
-    by_page = {_page_key(c.url): c.url for c in candidates}
-    # Forms of one arXiv paper share a key but are separate candidates; the
-    # first one kept stands for the paper.
     by_key: dict[str, str] = {}
     urls: list[str] = []
     addresses: dict[str, list[str]] = {}
     scores: dict[str, float] = {}
-    for sc in kept:
-        url = by_page.get(_page_key(sc.url), sc.url)
+
+    def add(url: str, sq_ids: list[str], score: float) -> None:
         url = by_key.setdefault(canonical_key(url), url)
         if url not in addresses:
             urls.append(url)
             addresses[url] = []
-        scores[url] = max(scores.get(url, sc.score), sc.score)
-        for sq_id in sc.addresses:
+        scores[url] = max(scores.get(url, score), score)
+        for sq_id in sq_ids:
             if sq_id not in addresses[url]:
                 addresses[url].append(sq_id)
+
+    for url, sq_ids, score in kept:
+        add(url, sq_ids, score)
+    scorer_pages = set(by_key)
+    for url in omitted:
+        if canonical_key(url) not in scorer_pages:
+            add(url, omitted_addresses, DEFAULT_SCORE)
     return urls, addresses, scores
 
 

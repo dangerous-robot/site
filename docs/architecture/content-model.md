@@ -124,9 +124,11 @@ The `audit` object has the shape:
 | `research.queries` | string[] | The search queries the planner produced |
 | `research.planner_rationale` | string | The planner's reasoning for the plan |
 | `research.candidates_seen` | number | Candidate URLs the searches returned before scoring |
-| `research.urls_kept`, `research.urls_dropped` | number | How many candidates the scorer kept and dropped |
+| `research.urls_kept`, `research.urls_dropped` | number | How many candidates the scorer kept and dropped. The scorer answers with candidate numbers; a number repeated or in both lists counts once, as kept |
+| `research.urls_omitted`, `research.omitted` | number, string[] | The candidates the scorer left out of both lists: how many, and their URLs. The run keeps each one at score 3 with every sub-question. `urls_kept`, `urls_dropped` and `urls_omitted` add up to `candidates_seen`. All three are absent when the scorer timed out or failed; an answer that names no candidate at all keeps every candidate and records a `model_error`. Sidecars written before the scorer answered with numbers lack both fields |
+| `research.scorer_unknown_numbers` | number[] | Optional. Numbers the scorer wrote that match no candidate (an unreadable answer counts as 0). The run ignores them and fetches nothing for them |
 | `research.scorer_rationale` | string | The scorer's reasoning |
-| `research.scorer_dropped_all` | boolean | Present and `true` when the scorer dropped every candidate |
+| `research.scorer_dropped_all` | boolean | Present and `true` when the scorer kept no candidate and left none out |
 | `research.tool_outcomes` | array | Searches that ran cleanly and found nothing, each `{tool, query, outcome}` |
 | `research.rejected` | array | The candidates the scorer dropped, each `{url, title, score, reason}`. `score` is `null` because the scorer gives its dropped URLs one shared rationale and no score each; `reason` is the scorer's drop rule (`scored below 3 on every sub-question`). The review packet prints them under the searches. `[]` when the scorer dropped none |
 | `research.entity_exclude_dropped`, `research.entity_exclude_spared` | string[] | Optional. URLs removed by the entity's `search_hints.exclude` domains, and the entity's own profile URLs that matched one of those domains but were kept |

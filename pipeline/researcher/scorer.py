@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import math
+import re
+from typing import Annotated
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, BeforeValidator, Field, field_validator
 from pydantic_ai import Agent
 
 from common.models import SubQuestion
@@ -25,8 +27,38 @@ class SearchCandidate(BaseModel):
 DEFAULT_SCORE = 3.0
 
 
+# No candidate has this number, so a reply the parser cannot read lands on the
+# "unknown number" path in code instead of failing validation.
+UNKNOWN_NUMBER = 0
+
+# Whole-string match only: pulling digits out of any text would read an echoed
+# URL such as ``https://example.gov/reports/5`` as candidate 5.
+_NUMBER_TEXT = re.compile(r"\s*(?:candidate\s*)?#?\s*(\d+)\s*", re.IGNORECASE)
+
+
+def _coerce_number(v: object) -> int:
+    # Forgiving for the same reason as the score: a failed validation retries
+    # and then falls back to every candidate tagged with every sub-question.
+    if isinstance(v, bool):
+        return UNKNOWN_NUMBER
+    if isinstance(v, int):
+        return v
+    if isinstance(v, float):
+        return int(v) if v.is_integer() else UNKNOWN_NUMBER
+    if isinstance(v, str):
+        match = _NUMBER_TEXT.fullmatch(v)
+        return int(match.group(1)) if match else UNKNOWN_NUMBER
+    return UNKNOWN_NUMBER
+
+
+CandidateNumber = Annotated[int, BeforeValidator(_coerce_number)]
+
+
 class ScoredCandidate(BaseModel):
-    url: str
+    number: CandidateNumber = Field(
+        default=UNKNOWN_NUMBER,
+        description="The candidate's number from the prompt (the `Candidate N` line).",
+    )
     addresses: list[str] = Field(
         description=(
             "Sub-question ids (each matches a SubQuestion.id within the same "
@@ -56,7 +88,7 @@ class ScoredCandidate(BaseModel):
 
 class ScoredURLs(BaseModel):
     kept: list[ScoredCandidate]
-    dropped: list[str]
+    dropped: list[CandidateNumber]
     rationale: str
 
 
@@ -77,8 +109,8 @@ Rules:
 - For each kept candidate, set `score` to its highest score across the sub-questions.
 - Never drop a candidate because it repeats or duplicates another candidate; duplicates are merged after scoring. Score each one on its own.
 - Drop a candidate (in the `dropped` list) only when it scores < 3 on EVERY sub-question.
-- Every input URL must appear in either `kept` (as a ScoredCandidate) or `dropped` (as a URL string). No omissions.
-- Return URLs as-is (exact strings from input).
+- Each candidate is numbered (`Candidate 1`, `Candidate 2`, ...). Refer to a candidate by its number only: set `number` on a kept candidate and list numbers in `dropped`. Read the URL to judge the candidate, but never write a URL in your answer.
+- Every candidate number must appear in either `kept` or `dropped`. No omissions.
 - Include a brief `rationale` summarizing the scoring decisions across sub-questions.
 - When parent company is provided, sources about the parent company are relevant to claims about the subsidiary.
 - Each candidate has a `publisher_quality` label: `primary` (company or regulatory), `secondary` (academic, research, news), `tertiary` (advocacy, community), or `forum` (Reddit, Quora, HN, etc.).
@@ -122,8 +154,8 @@ def build_scorer_prompt(
         for sq in sub_questions
     )
     candidate_text = "\n".join(
-        f"URL: {c.url}\nTitle: {c.title}\nSnippet: {c.snippet}\nPublisher quality: {c.publisher_quality}\n"
-        for c in candidates
+        f"Candidate {n}\nURL: {c.url}\nTitle: {c.title}\nSnippet: {c.snippet}\nPublisher quality: {c.publisher_quality}\n"
+        for n, c in enumerate(candidates, start=1)
     )
     return (
         entity_block

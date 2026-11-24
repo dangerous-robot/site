@@ -12,7 +12,8 @@ from pydantic_ai.models.test import TestModel
 from researcher.planner import PlannedQuery, ResearchPlan, research_planner_agent
 from researcher.scorer import ScoredCandidate, ScoredURLs, SearchCandidate, url_scorer_agent
 from researcher.decomposed import (
-    _merge_kept,
+    SCORER_DROP_REASON,
+    ResearchOutput,
     _select_research_origins,
     decomposed_research,
     execute_searches,
@@ -151,8 +152,8 @@ async def test_url_scorer_output_shape() -> None:
     with url_scorer_agent.override(
         model=TestModel(
             custom_output_args={
-                "kept": [{"url": "https://a.com", "addresses": ["sq1"]}],
-                "dropped": ["https://b.com"],
+                "kept": [{"number": 1, "addresses": ["sq1"]}],
+                "dropped": [2],
                 "rationale": "test scoring",
             },
         )
@@ -200,12 +201,12 @@ async def test_decomposed_research_step_sequencing() -> None:
         SearchCandidate(url="https://c.com", title="C", snippet="c", from_query="q2"),
     ]
     kept = [
-        ScoredCandidate(url="https://a.com", addresses=["sq1"]),
-        ScoredCandidate(url="https://b.com", addresses=["sq1", "sq2"]),
+        ScoredCandidate(number=1, addresses=["sq1"]),
+        ScoredCandidate(number=2, addresses=["sq1", "sq2"]),
     ]
 
     fake_plan = _plan(["q1", "q2"], "good queries")
-    fake_scored = ScoredURLs(kept=kept, dropped=["https://c.com"], rationale="a and b are better")
+    fake_scored = ScoredURLs(kept=kept, dropped=[3], rationale="a and b are better")
 
     with (
         patch.object(research_planner_agent, "run", new=AsyncMock(return_value=_AgentResult(fake_plan))),
@@ -236,7 +237,7 @@ async def test_semaphore_bounds_concurrency() -> None:
 
     fake_plan = _plan(["q1", "q2"], "ok")
     fake_scored = ScoredURLs(
-        kept=[ScoredCandidate(url="https://x.com", addresses=["sq1"])],
+        kept=[ScoredCandidate(number=1, addresses=["sq1"])],
         dropped=[],
         rationale="good",
     )
@@ -300,7 +301,7 @@ async def test_scorer_drops_all_returns_empty() -> None:
         SearchCandidate(url="https://b.com", title="B", snippet="b", from_query="q1"),
     ]
     fake_plan = _plan(["q1"], "ok")
-    fake_scored = ScoredURLs(kept=[], dropped=["https://a.com", "https://b.com"], rationale="all irrelevant")
+    fake_scored = ScoredURLs(kept=[], dropped=[1, 2], rationale="all irrelevant")
 
     with (
         patch.object(research_planner_agent, "run", new=AsyncMock(return_value=_AgentResult(fake_plan))),
@@ -341,7 +342,7 @@ async def test_parent_company_injected_into_prompts() -> None:
     ]
     fake_plan = _plan(["q1", "q2"], "ok")
     fake_scored = ScoredURLs(
-        kept=[ScoredCandidate(url="https://anthropic.com/claude", addresses=["sq1"])],
+        kept=[ScoredCandidate(number=1, addresses=["sq1"])],
         dropped=[],
         rationale="relevant",
     )
@@ -413,8 +414,8 @@ async def test_entity_exclude_drops_matching_domain_post_scorer() -> None:
     fake_plan = _plan(["q1"], "ok")
     fake_scored = ScoredURLs(
         kept=[
-            ScoredCandidate(url="https://treadlightly.ai/about", addresses=["sq1"]),
-            ScoredCandidate(url="https://treadlightly.org/team", addresses=["sq1"]),
+            ScoredCandidate(number=1, addresses=["sq1"]),
+            ScoredCandidate(number=2, addresses=["sq1"]),
         ],
         dropped=[],
         rationale="LLM didn't catch the collision",
@@ -456,7 +457,7 @@ async def test_website_and_avoid_render_in_scorer_prompt() -> None:
     ]
     fake_plan = _plan(["q1"], "ok")
     fake_scored = ScoredURLs(
-        kept=[ScoredCandidate(url="https://x.example", addresses=["sq1"])],
+        kept=[ScoredCandidate(number=1, addresses=["sq1"])],
         dropped=[],
         rationale="ok",
     )
@@ -688,8 +689,8 @@ async def test_decomposed_research_writes_acquisition_trace() -> None:
     fake_plan = _plan(["q1"], "ok")
     fake_scored = ScoredURLs(
         kept=[
-            ScoredCandidate(url="https://a.com", addresses=["sq1"]),
-            ScoredCandidate(url="https://b.com", addresses=["sq1"]),
+            ScoredCandidate(number=1, addresses=["sq1"]),
+            ScoredCandidate(number=2, addresses=["sq1"]),
         ],
         dropped=[],
         rationale="all good",
@@ -1076,53 +1077,6 @@ def test_founded_omitted_from_scorer_prompt_when_unset() -> None:
     )
 
 
-def test_merge_kept_maps_variants_to_candidate_url_and_merges_addresses() -> None:
-    candidates = [
-        SearchCandidate(url="https://x.com/a", title="A", snippet="a", from_query="q1"),
-        SearchCandidate(url="https://b.com/", title="B", snippet="b", from_query="q1"),
-    ]
-    kept = [
-        ScoredCandidate(url="https://www.x.com/a/?utm_source=y", addresses=["sq1"]),
-        ScoredCandidate(url="https://b.com/", addresses=["sq1"]),
-        ScoredCandidate(url="https://x.com/a", addresses=["sq1", "sq2"]),
-    ]
-
-    urls, addresses, _scores = _merge_kept(kept, candidates)
-
-    assert urls == ["https://x.com/a", "https://b.com/"]
-    assert addresses == {"https://x.com/a": ["sq1", "sq2"], "https://b.com/": ["sq1"]}
-
-
-def test_merge_kept_merges_variants_absent_from_candidates() -> None:
-    kept = [
-        ScoredCandidate(url="https://new.com/p", addresses=["sq1"]),
-        ScoredCandidate(url="https://www.new.com/p/", addresses=["sq2"]),
-    ]
-
-    urls, addresses, _scores = _merge_kept(kept, [])
-
-    assert urls == ["https://new.com/p"]
-    assert addresses == {"https://new.com/p": ["sq1", "sq2"]}
-
-
-def test_merge_kept_merges_forms_of_one_arxiv_paper_first_kept_wins() -> None:
-    abs_url = "https://arxiv.org/abs/2502.12447"
-    html_url = "https://arxiv.org/html/2502.12447v1"
-    candidates = [
-        SearchCandidate(url=abs_url, title="A", snippet="a", from_query="q1"),
-        SearchCandidate(url=html_url, title="H", snippet="h", from_query="q1"),
-    ]
-    kept = [
-        ScoredCandidate(url=html_url, addresses=["sq1"]),
-        ScoredCandidate(url=abs_url, addresses=["sq2"]),
-    ]
-
-    urls, addresses, _scores = _merge_kept(kept, candidates)
-
-    assert urls == [html_url]
-    assert addresses == {html_url: ["sq1", "sq2"]}
-
-
 @pytest.mark.asyncio
 async def test_execute_searches_keeps_arxiv_abs_and_html_apart() -> None:
     """Search dedup stays page-exact; the abs page holds only the abstract."""
@@ -1158,7 +1112,7 @@ async def _exclude_run(
         SearchCandidate(url=u, title="t", snippet="", from_query="q1") for u in urls
     ]
     fake_scored = ScoredURLs(
-        kept=[ScoredCandidate(url=u, addresses=["sq1"]) for u in urls],
+        kept=[ScoredCandidate(number=i, addresses=["sq1"]) for i in range(1, len(urls) + 1)],
         dropped=[],
         rationale="kept all",
     )
@@ -1226,13 +1180,21 @@ async def test_entity_exclude_still_drops_entity_file_excludes(entity_name, webs
 # --------------------------------------------------------------------------- #
 
 async def _scored_run(kept: list[dict], resolved: ResolvedEntity | None):
-    """Run decomposed_research with the scorer scripted through TestModel."""
+    """Run decomposed_research with the scorer scripted through TestModel.
+
+    Each ``kept`` entry names its candidate by ``url`` for readability; the
+    scorer reply carries the candidate's number in its place.
+    """
     urls = [k["url"] for k in kept]
     fake_candidates = [
         SearchCandidate(url=u, title="t", snippet="", from_query="q1") for u in urls
     ]
+    reply = [
+        {"number": n, **{k: v for k, v in entry.items() if k != "url"}}
+        for n, entry in enumerate(kept, start=1)
+    ]
     scorer_model = TestModel(
-        custom_output_args={"kept": kept, "dropped": [], "rationale": "scored"},
+        custom_output_args={"kept": reply, "dropped": [], "rationale": "scored"},
     )
     with (
         patch.object(research_planner_agent, "run", new=AsyncMock(return_value=_AgentResult(_plan(["q1"], "ok")))),
@@ -1315,18 +1277,252 @@ async def test_unusual_scores_validate_and_keep_scorer_tags() -> None:
     }
 
 
-def test_merge_kept_same_page_keeps_highest_score() -> None:
-    kept = [
-        ScoredCandidate(url="https://p.example/x", addresses=["sq1"], score=3),
-        ScoredCandidate(url="https://www.p.example/x/", addresses=["sq2"], score=5),
+@pytest.mark.asyncio
+async def test_same_page_candidates_merge_and_keep_the_highest_score() -> None:
+    c = [
+        SearchCandidate(url="https://p.example/x", title="X", snippet="x", from_query="q1"),
+        SearchCandidate(url="https://q.example/y", title="Y", snippet="y", from_query="q1"),
+        SearchCandidate(url="https://www.p.example/x/", title="X2", snippet="x", from_query="q1"),
     ]
-    urls, addresses, scores = _merge_kept(kept, [])
-    assert urls == ["https://p.example/x"]
-    assert scores == {"https://p.example/x": 5.0}
+    reply = {
+        "kept": [
+            {"number": 1, "addresses": ["sq1"], "score": 3},
+            {"number": 2, "addresses": ["sq1"], "score": 4},
+            {"number": 3, "addresses": ["sq2"], "score": 5},
+        ],
+        "dropped": [],
+        "rationale": "r",
+    }
+    ro = await _run_reply(c, reply)
+
+    # The merged page ranks on its best form's score 5, ahead of the 4.
+    assert ro.urls == ["https://p.example/x", "https://q.example/y"]
+    assert ro.url_addresses["https://p.example/x"] == ["sq1", "sq2"]
 
 
 def test_scored_candidate_score_coercion() -> None:
-    assert ScoredCandidate(url="u", addresses=["sq1"], score="4.5").score == 4.5
-    assert ScoredCandidate(url="u", addresses=["sq1"], score="high").score == 3.0
-    assert ScoredCandidate(url="u", addresses=["sq1"], score=None).score == 3.0
-    assert ScoredCandidate(url="u", addresses=["sq1"]).score == 3.0
+    assert ScoredCandidate(number=1, addresses=["sq1"], score="4.5").score == 4.5
+    assert ScoredCandidate(number=1, addresses=["sq1"], score="high").score == 3.0
+    assert ScoredCandidate(number=1, addresses=["sq1"], score=None).score == 3.0
+    assert ScoredCandidate(number=1, addresses=["sq1"]).score == 3.0
+
+
+# --------------------------------------------------------------------------- #
+# The scorer answers with candidate numbers                                     #
+# --------------------------------------------------------------------------- #
+
+ALL_SQ = ["sq1", "sq2", "sq3"]
+
+
+def _numbered(n: int) -> list[SearchCandidate]:
+    return [
+        SearchCandidate(
+            url=f"https://c{i}.example.gov/page", title=f"C{i}", snippet="s",
+            from_query="q1", raw_content=f"body {i}",
+        )
+        for i in range(1, n + 1)
+    ]
+
+
+async def _run_reply(candidates: list[SearchCandidate], reply: dict) -> ResearchOutput:
+    """Run the researcher on ``candidates`` with ``reply`` validated as the scorer's output."""
+    scored = ScoredURLs.model_validate(reply)
+    with (
+        patch.object(research_planner_agent, "run", new=AsyncMock(return_value=_AgentResult(_plan(["q1"])))),
+        patch.object(url_scorer_agent, "run", new=AsyncMock(return_value=_AgentResult(scored))),
+        patch("researcher.decomposed.execute_searches", new=AsyncMock(return_value=candidates)),
+    ):
+        async with httpx.AsyncClient() as client:
+            return await decomposed_research(
+                "test claim", "TestEntity", _make_cfg(), asyncio.Semaphore(8), client,
+            )
+
+
+def _assert_every_candidate_counted(ro: ResearchOutput) -> None:
+    t = ro.trace
+    assert t["urls_kept"] + t["urls_dropped"] + t["urls_omitted"] == t["candidates_seen"]
+
+
+def _assert_only_candidates(ro: ResearchOutput, candidates: list[SearchCandidate]) -> None:
+    allowed = {c.url for c in candidates}
+    assert set(ro.urls) <= allowed
+    assert set(ro.url_addresses) <= allowed
+    assert set(ro.prefetched_bodies) <= allowed
+
+
+@pytest.mark.asyncio
+async def test_a_candidate_the_scorer_omits_is_kept_at_the_default_score_and_logged(caplog) -> None:
+    c = _numbered(3)
+    reply = {
+        "kept": [{"number": 1, "addresses": ["sq2"], "score": 5}],
+        "dropped": [3],
+        "rationale": "r",
+    }
+    with caplog.at_level("WARNING", logger="researcher.decomposed"):
+        ro = await _run_reply(c, reply)
+
+    # The kept candidate's score 5 ranks above the omitted one's default 3.
+    assert ro.urls == [c[0].url, c[1].url]
+    assert ro.url_addresses[c[1].url] == ALL_SQ
+    assert ro.url_addresses[c[0].url] == ["sq2"]
+    assert ro.prefetched_bodies[c[1].url] == "body 2"
+    assert ro.trace["urls_kept"] == 1
+    assert ro.trace["urls_dropped"] == 1
+    assert ro.trace["urls_omitted"] == 1
+    assert ro.trace["omitted"] == [c[1].url]
+    assert [r["url"] for r in ro.trace["rejected"]] == [c[2].url]
+    _assert_every_candidate_counted(ro)
+    assert ro.errors == []
+    assert any(c[1].url in r.getMessage() and r.levelname == "WARNING" for r in caplog.records)
+
+
+@pytest.mark.asyncio
+async def test_out_of_range_garbled_and_duplicate_numbers_never_reach_the_fetch_list(caplog) -> None:
+    c = _numbered(4)
+    reply = {
+        "kept": [
+            {"number": 1, "addresses": ["sq1"], "score": 4},
+            {"number": "1", "addresses": ["sq2"], "score": 5},
+            {"number": 7, "addresses": ["sq1"], "score": 5},
+            {"number": 0, "addresses": ["sq1"], "score": 5},
+            # The scorer wrote candidate 2's address with the wrong domain.
+            {"number": "https://c2.example.org/page", "addresses": ["sq1"], "score": 5},
+        ],
+        "dropped": [9, "Candidate 3", 4],
+        "rationale": "r",
+    }
+    with caplog.at_level("WARNING", logger="researcher.decomposed"):
+        ro = await _run_reply(c, reply)
+
+    _assert_only_candidates(ro, c)
+    assert not any("example.org" in u for u in ro.urls)
+    # The duplicate merges: highest score, both tags.
+    assert ro.url_addresses[c[0].url] == ["sq1", "sq2"]
+    # Candidate 2 went unanswered, so it is kept under its own address.
+    assert ro.urls == [c[0].url, c[1].url]
+    assert ro.url_addresses[c[1].url] == ALL_SQ
+    assert ro.trace["scorer_unknown_numbers"] == [7, 0, 0, 9]
+    assert ro.trace["urls_kept"] == 1
+    assert ro.trace["urls_dropped"] == 2
+    assert ro.trace["urls_omitted"] == 1
+    _assert_every_candidate_counted(ro)
+    assert any("7" in r.getMessage() and r.levelname == "WARNING" for r in caplog.records)
+
+
+@pytest.mark.asyncio
+async def test_a_number_in_both_lists_counts_as_kept() -> None:
+    c = _numbered(2)
+    reply = {"kept": [{"number": 1, "addresses": ["sq1"]}], "dropped": [1, 2], "rationale": "r"}
+    ro = await _run_reply(c, reply)
+
+    assert ro.urls == [c[0].url]
+    assert ro.trace["rejected"] == [
+        {"url": c[1].url, "title": "C2", "score": None, "reason": SCORER_DROP_REASON},
+    ]
+    assert (ro.trace["urls_kept"], ro.trace["urls_dropped"], ro.trace["urls_omitted"]) == (1, 1, 0)
+    _assert_every_candidate_counted(ro)
+
+
+@pytest.mark.asyncio
+async def test_dropping_every_number_still_reports_scorer_dropped_all() -> None:
+    c = _numbered(2)
+    ro = await _run_reply(c, {"kept": [], "dropped": [2, 1], "rationale": "r"})
+
+    assert ro.urls == []
+    assert ro.trace["scorer_dropped_all"] is True
+    assert [e.error_type for e in ro.errors] == ["scorer_dropped_all"]
+    _assert_every_candidate_counted(ro)
+
+
+@pytest.mark.asyncio
+async def test_keeping_only_unknown_numbers_counts_as_dropping_all() -> None:
+    c = _numbered(2)
+    reply = {"kept": [{"number": 5, "addresses": ["sq1"]}], "dropped": [1, 2], "rationale": "r"}
+    ro = await _run_reply(c, reply)
+
+    assert ro.urls == []
+    assert ro.trace["scorer_dropped_all"] is True
+    assert ro.trace["urls_kept"] == 0
+
+
+@pytest.mark.asyncio
+async def test_an_empty_kept_list_with_an_omitted_candidate_is_not_dropped_all() -> None:
+    c = _numbered(2)
+    ro = await _run_reply(c, {"kept": [], "dropped": [1], "rationale": "r"})
+
+    assert ro.urls == [c[1].url]
+    assert "scorer_dropped_all" not in ro.trace
+    assert ro.errors == []
+
+
+@pytest.mark.asyncio
+async def test_two_candidates_that_are_forms_of_one_paper_are_ingested_once() -> None:
+    abs_url = "https://arxiv.org/abs/2502.12447"
+    html_url = "https://arxiv.org/html/2502.12447v1"
+    c = [
+        SearchCandidate(url=abs_url, title="A", snippet="a", from_query="q1"),
+        SearchCandidate(url=html_url, title="H", snippet="h", from_query="q1"),
+    ]
+    reply = {
+        "kept": [{"number": 2, "addresses": ["sq1"]}, {"number": 1, "addresses": ["sq2"]}],
+        "dropped": [],
+        "rationale": "r",
+    }
+    ro = await _run_reply(c, reply)
+
+    # The first one the scorer kept stands for the paper.
+    assert ro.urls == [html_url]
+    assert ro.url_addresses == {html_url: ["sq1", "sq2"]}
+    assert ro.trace["urls_kept"] == 2
+
+
+@pytest.mark.asyncio
+async def test_an_omitted_form_of_a_kept_page_adds_no_tags() -> None:
+    abs_url = "https://arxiv.org/abs/2502.12447"
+    html_url = "https://arxiv.org/html/2502.12447v1"
+    c = [
+        SearchCandidate(url=abs_url, title="A", snippet="a", from_query="q1"),
+        SearchCandidate(url=html_url, title="H", snippet="h", from_query="q1"),
+    ]
+    ro = await _run_reply(c, {"kept": [{"number": 1, "addresses": ["sq2"]}], "dropped": [], "rationale": "r"})
+
+    assert ro.url_addresses == {abs_url: ["sq2"]}
+    assert ro.trace["urls_omitted"] == 1
+
+
+@pytest.mark.asyncio
+async def test_an_answer_that_names_no_candidate_keeps_them_all_and_records_an_error() -> None:
+    c = _numbered(2)
+    reply = {"kept": [{"number": "https://c1.example.org/page", "addresses": ["sq1"]}], "dropped": [], "rationale": "r"}
+    ro = await _run_reply(c, reply)
+
+    assert ro.urls == [c[0].url, c[1].url]
+    assert [e.error_type for e in ro.errors] == ["model_error"]
+    assert "named no candidate" in ro.errors[0].message
+    _assert_only_candidates(ro, c)
+    _assert_every_candidate_counted(ro)
+
+
+def test_a_kept_entry_with_no_number_is_an_unknown_number_not_a_failed_answer() -> None:
+    scored = ScoredURLs.model_validate({"kept": [{"addresses": ["sq1"]}], "dropped": [], "rationale": "r"})
+    assert scored.kept[0].number == 0
+
+
+@pytest.mark.asyncio
+async def test_a_scorer_failure_still_ingests_two_forms_of_one_paper_once() -> None:
+    abs_url = "https://arxiv.org/abs/2502.12447"
+    html_url = "https://arxiv.org/html/2502.12447v1"
+    c = [
+        SearchCandidate(url=abs_url, title="A", snippet="a", from_query="q1"),
+        SearchCandidate(url=html_url, title="H", snippet="h", from_query="q1"),
+    ]
+    with (
+        patch.object(research_planner_agent, "run", new=AsyncMock(return_value=_AgentResult(_plan(["q1"])))),
+        patch.object(url_scorer_agent, "run", new=AsyncMock(side_effect=RuntimeError("boom"))),
+        patch("researcher.decomposed.execute_searches", new=AsyncMock(return_value=c)),
+    ):
+        async with httpx.AsyncClient() as client:
+            ro = await decomposed_research("test claim", "TestEntity", _make_cfg(), asyncio.Semaphore(8), client)
+
+    assert ro.urls == [abs_url]
+    assert [e.error_type for e in ro.errors] == ["model_error"]

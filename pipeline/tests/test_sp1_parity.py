@@ -26,7 +26,10 @@ differences and no others:
 - the scripted ``mixed`` verdict is in the restater's trigger set, so the
   sidecar gains a ``restatement`` block and lists the restater in
   ``pipeline_run.agents`` and ``models_used`` (RE-AU, Restate inside the
-  loop; ``_apply_re_au_differences``).
+  loop; ``_apply_re_au_differences``);
+- the scorer answers with candidate numbers, so ``research`` counts the
+  candidates it left out of both lists (``urls_omitted`` and ``omitted``;
+  none here; ``_apply_scorer_number_differences``).
 
 Volatile values (``as_of``, ``ran_at``, ``run_id``, the per-agent
 ``models_used`` and ``restatement.model`` read from the operator's ``.env``)
@@ -179,7 +182,14 @@ def _golden(case: str) -> dict:
     _apply_re_ba_differences(golden["sidecar"])
     _apply_re_au_differences(golden["sidecar"], CRITERION_STATEMENT if case == "criterion" else SENTENCE)
     _apply_re_av_differences(golden["sidecar"])
+    _apply_scorer_number_differences(golden["sidecar"])
     return golden
+
+
+def _apply_scorer_number_differences(sidecar: dict) -> None:
+    """The harness scorer answers for every candidate, so none is omitted."""
+    sidecar["research"]["urls_omitted"] = 0
+    sidecar["research"]["omitted"] = []
 
 
 def _apply_re_av_differences(sidecar: dict) -> None:

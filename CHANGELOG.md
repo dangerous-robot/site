@@ -13,6 +13,7 @@ A claim whose verdict changed shows a dated note on its page. See [Corrections](
 ### Research pipeline
 
 - A stored source keeps every row of a scorecard that a page lays out without a table.
+- A search result the scoring step skips is still read, and a mistyped address is never fetched.
 
 ## Version 1.0.0-beta.11 (November 22, 2026)
 

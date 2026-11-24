@@ -13,6 +13,7 @@ so ``fetch_failure_reason`` is None without patching it.
 
 from __future__ import annotations
 
+import re
 from contextlib import contextmanager, nullcontext
 from pathlib import Path
 from unittest.mock import patch
@@ -83,6 +84,35 @@ def scorer_args(urls: list[str] | None = None, *, kept: bool = True) -> dict:
         "dropped": [],
         "rationale": "all relevant",
     }
+
+
+def scorer_model(args: dict) -> FunctionModel:
+    """A scorer model for a reply written with URLs (``scorer_args`` and friends).
+
+    The scorer answers with candidate numbers. This model reads the numbers
+    from the prompt's ``Candidate N`` / ``URL:`` lines and answers with them,
+    so fixtures stay readable. A fixture URL that is no candidate raises
+    ``KeyError``: a typo would otherwise pass through the omitted-candidate
+    path unnoticed.
+    """
+
+    async def _fn(messages, info: AgentInfo) -> ModelResponse:
+        parts = [p for m in messages for p in getattr(m, "parts", [])]
+        prompt = next(str(p.content) for p in parts if isinstance(p, UserPromptPart))
+        numbers = {
+            url: int(n) for n, url in re.findall(r"^Candidate (\d+)\nURL: (.*)$", prompt, re.MULTILINE)
+        }
+        reply = {
+            **args,
+            "kept": [
+                {"number": numbers[k["url"]], **{f: v for f, v in k.items() if f != "url"}}
+                for k in args["kept"]
+            ],
+            "dropped": [numbers[u] for u in args["dropped"]],
+        }
+        return ModelResponse(parts=[ToolCallPart(tool_name=info.output_tools[0].name, args=reply)])
+
+    return FunctionModel(_fn)
 
 
 def analyst_args(
@@ -498,7 +528,7 @@ def scripted_agents(
     )
     with (
         research_planner_agent.override(model=TestModel(custom_output_args=planner or planner_args())),
-        url_scorer_agent.override(model=TestModel(custom_output_args=scorer or scorer_args())),
+        url_scorer_agent.override(model=scorer_model(scorer or scorer_args())),
         ingestor_agent.override(model=ingestor or ingest_model()),
         verdict_only_agent.override(model=analyst_m),
         analyst_agent.override(model=analyst_m),
