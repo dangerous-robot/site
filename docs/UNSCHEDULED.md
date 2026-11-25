@@ -199,6 +199,8 @@ From architectural review (2026-04-18) and TODO.md:
 
 ### Site gaps
 
+- **Act page: two small copy points left after beta.12.1** -- From the last copy review pass on `src/pages/act.astro` (2026-11-25, after the release). Step 2 says "the chatbots that call themselves responsible"; the comparison's own description says "green or responsible", and most listed products sell themselves as green. The step 1 link label would read "See the 1 open petitions" if the list ever drops to one entry. Both ride the next site change to that page. Triage: Reader participation and a visible method; keep; 2026-11-25
+
 - **Voice rules 2 and 10: wording not read by the operator** -- `docs/mission-and-voice.md` rule 2 (a position held without a label) and rule 10 (a person, not a manual) were drafted by an agent on 2026-11-25 from Brandon's feedback on the Act page. He agreed with the direction and has not read the wording. One phrase to check: research pages are "factual, and they are not neutral: the site chose what to check", the agent's reading of his "factual, but not unbiased". Also unread: the narrowed DR1 row in `.claude/copy-review.md`. Triage: Refocus foundation; keep; 2026-11-25
 - **Large quote on the thesis post: placement** -- Brandon approved the quote when it sat right after "There is a second kind of danger that no amount of practice can solve." When the quote became a repeat of the sentence, the agent moved it below that paragraph so the sentence is not read twice in a row. He has not seen the new spot. Moving it back is one line in `src/content/writing/why-dangerous-robot-exists.md`. Triage: none; keep; 2026-11-25
 
