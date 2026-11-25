@@ -1,12 +1,13 @@
 schema_version: 1
 pipeline_run:
-  ran_at: '2026-05-11T06:05:57.387767+00:00'
-  model: infomaniak:openai/gpt-oss-120b
+  ran_at: '2026-11-25T02:03:39.949918+00:00'
+  model: greenpt:gpt-oss-120b
   agents:
   - researcher
   - ingestor
   - analyst
   - auditor
+  run_id: 01cd0be6b47d4afeb67a7cc9721ab3a3
 models_used:
   researcher: infomaniak:mistralai/Ministral-3-14B-Instruct-2512
   ingestor: infomaniak:mistralai/Ministral-3-14B-Instruct-2512
@@ -15,203 +16,924 @@ models_used:
 research:
   mode: decomposed
   tool_outcomes: []
+  rejected:
+  - url: https://internationalaisafetyreport.org
+    title: International AI Safety Report
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.coingecko.com/en/coins/index-coop-eth-2x-flexible-leverage-index/historical_data
+    title: 'Index Coop - ETH 2x Flexible Leverage Index Price History: Download ETH2X-FLI
+      Historical Data | Coingecko'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://tavily.com/knowledge/company/cpdA8Nb2aVhq
+    title: FLI Structures
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://fortune.com/2026/09/14/openai-may-have-violated-californias-ai-safety-law-with-astra-model-releases-ai-watchdog-says
+    title: OpenAI may have violated California’s AI safety law with latest model releases,
+      AI watchdog says | Fortune
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.investing.com/news/company-news/openai-introduces-safety-evaluations-hub-for-ai-model-performance-tracking-93CH-4045808
+    title: OpenAI introduces safety evaluations hub for AI model performance tracking
+      By Investing.com
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://arxiv.org/html/2512.01166v3
+    title: Evaluating AI Providers’ Frontier AI Safety Frameworks
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://finance.yahoo.com/news/g42-publishes-frontier-ai-safety-100000740.html
+    title: G42 Publishes its Frontier AI Safety Framework
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://assets.publishing.service.gov.uk/media/65255655244f8e00138e7362/introduction_to_the_ai_safety_summit.pdf
+    title: '[PDF] Introduction to the AI Safety Summit - GOV.UK'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://cheatsheets.davidveksler.com/airisk.html
+    title: 'AI Existential Risk Cheatsheet: AGI, Safety & Mitigation'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://cset.georgetown.edu/article/ai-safety-evaluations-an-explainer
+    title: 'AI Safety Evaluations: An Explainer | Center for Security and Emerging
+      Technology'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://arxiv.org/html/2603.26676v1
+    title: 'Evaluating Human-AI Safety: A Framework for Measuring Harmful Capability
+      Uplift'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.frontiermodelforum.org/updates/issue-brief-preliminary-taxonomy-of-ai-bio-safety-evaluations
+    title: 'Issue Brief: Preliminary Taxonomy of AI-Bio Safety Evaluations - Frontier
+      Model Forum'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://assets.publishing.service.gov.uk/media/6707a7a3e84ae1fd8592f125/safety_tech_challenge_fund_2_evaluation.pdf
+    title: Evaluation of Safety Tech Challenge Fund Round 2
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.coingecko.com/en/coins/index-coop-eth-2x-flexible-leverage-index/btc
+    title: 'ETH2X-FLI to BTC: Index Coop - ETH 2x Flexible Leverage Index Price in
+      Bitcoin | Coingecko'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://airisk.mit.edu/priorities
+    title: Priority AI risks
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.facebook.com/futureoflifeinstitute/videos/last-week-in-ai-july-6-12/2524768134611308
+    title: 'Future of Life Institute on Facebook: "Last Week in AI: July 6-12"'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://finance.yahoo.com/news/retraction-shifts-applovin-focus-back-180936673.html
+    title: Retraction Shifts AppLovin Focus Back To AI Growth And Earnings
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2503.04743v1
+    title: AI Safety is Stuck in Technical Terms -- A System Safety Response to the
+      International AI Safety Report
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2506.22183v1
+    title: 'A Different Approach to AI Safety: Proceedings from the Columbia Convening
+      on Openness in Artificial Intelligence and AI Safety'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2601.16513v1
+    title: 'Competing Visions of Ethical AI: A Case Study of OpenAI'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2603.28944v2
+    title: Faith in AI can narrow the futures individuals consider
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2611.09870v1
+    title: AI Exposure and the Changing Responsibilities in Job Postings
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2501.02842v1
+    title: Foundations of GenIR
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2506.10217v3
+    title: Data-Centric Safety and Ethical Measures for Data and AI Governance
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2412.05282v2
+    title: International Scientific Report on the Safety of Advanced AI (Interim Report)
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2610.14038v1
+    title: 'From bits to atoms: A survey of cross-layer safety in Embodied AI'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2403.17419v1
+    title: 'AI Safety: Necessary, but insufficient and possibly problematic'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2607.04282v3
+    title: 'The New Shape of Search: How Conversational AI Recomposes Information
+      Seeking'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2308.12400v1
+    title: 'Towards The Ultimate Brain: Exploring Scientific Discovery with ChatGPT
+      AI'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2112.01298v2
+    title: 'Meaningful human control: actionable properties for AI system development'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2408.00025v3
+    title: 'Need of AI in Modern Education: in the Eyes of Explainable AI (xAI)'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2603.08760v1
+    title: 'Clear, Compelling Arguments: Rethinking the Foundations of Frontier AI
+      Safety Cases'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2203.10416v1
+    title: Methodology for Testing and Evaluation of Safety Analytics Approaches
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/1406.4924v1
+    title: 'Laser pointer prohibition: improving safety or driving misclassification'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2610.22243v1
+    title: Shortcut Sensitivity in Agent-Safety Evaluations
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2606.30219v5
+    title: 'EvalSafetyGap: A Hybrid Survey and Conceptual Framework for LLM Evaluation-Safety
+      Failures'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/1304.6694v1
+    title: Technical report- Evaluation methodology in the REVIT project
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2608.02681v2
+    title: Safety in Batches? Understanding and Mitigating Safety Failures in Batch
+      Prompting
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2610.06306v1
+    title: 'Inspect Robots: Evaluating the Capabilities and Safety of Embodied AI'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2408.14522v1
+    title: Methodology of safety evaluation of In-Vessel Retention
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2006.04948v1
+    title: AI Research Considerations for Human Existential Safety (ARCHES)
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2204.03717v1
+    title: Quantitative Evaluation of Common Cause Failures in High Safety-significant
+      Safety-related Digital Instrumentation and Control Systems in Nuclear Power
+      Plants
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2511.22211v2
+    title: 'The AI Regulatory Readiness Index ARRI: Assessing Cross-Jurisdictional
+      Legal Preparedness for AI in Telecommunications'
+    score: null
+    reason: scored below 3 on every sub-question
   queries:
-  - FLI AI Safety Index 2025 methodology
-  - FLI 2025 existential threat index scoring criteria
-  - AI model producers evaluated FLI 2025
-  - Anthropic FLI AI Safety Index score 2025
-  - Google DeepMind existential risk FLI rating
-  - frontier AI companies transparency reports existential risk
-  - third-party review FLI 2025 AI Safety Index
-  planner_rationale: '''Most major AI Model Producers score D or worse'' requires
-    validating the index''s scope, criteria, scores of key players, self-reported
-    practices, and independent critiques to holistically assess the claim.'
-  candidates_seen: 41
-  urls_kept: 18
-  urls_dropped: 24
-  scorer_rationale: "Scoring was prioritized for relevance to the claim and sub-questions\
-    \ about FLI's 2025 AI Safety Index. **Dropped candidates** either deviated from\
-    \ the core focus on FLI's specific index, were about cybersecurity (explicitly\
-    \ excluded), or failed to answer any sub-question effectively. For example, candidates\
-    \ discussing California SB-53, general AI security regulations, or unrelated reports\
-    \ (e.g., Stanford's FMTI or Forbes analyses) were dropped. Higher-quality candidates,\
-    \ such as FLI's official reports, methodology documents, and summaries of expert\
-    \ reviews, were retained for their direct relevance to **sq1–sq5**. Specifically:\n\
-    \n- **kept**: FLI's direct reports, press releases, and summaries provided details\
-    \ on methodology (**sq1**), included companies (**sq2**), listed specific scores\
-    \ for companies like Anthropic, OpenAI, and Google DeepMind (**sq3**), and discussed\
-    \ transparency issues (**sq4** and **sq5**). Social media and supplementary posts\
-    \ (LinkedIn, Facebook) were retained only if they included direct scores or parenthetical\
-    \ summaries of FLI's work.\n\n- **high-score rationale**: The **FLI reports**,\
-    \ including the detailed report ([2025-07 FLI-AI-Safety-Index-Report](https://futureoflife.org/wp-content/uploads/2025/07/FLI-AI-Safety-Index-Report-Summer-2025.pdf))\
-    \ and the **two-pager** ([TwoPager_Digital.pdf](https://futureoflife.org/wp-content/uploads/2025/12/AI-Safety-Index-Report_011225_TwoPager_Digital.pdf)),\
-    \ address all sub-questions comprehensively. They cover methodology (**sq1**),\
-    \ company lists (**sq2**), specific scores by company (**sq3**), whistleblowing\
-    \ policies and transparency gaps (**sq4**), and independent expert critiques (**sq5**);\
-    \ these sources were prioritized for their depth and authority. Tier-2 documents\
-    \ (e.g., YouTube summaries or LinkedIn posts) were kept where they restated verified\
-    \ scores/claims and were cross-referenced.\n\n- **dropped rationale**: Forum links,\
-    \ tertiary analysis, or unrelated reports (e.g., cybersecurity-focused posts or\
-    \ liability discussions) scored **1–2** for **all sub-questions**. Examples:\n\
-    \  - [Scribd leaky two-pager](https://www.scribd.com/document/968413447/AI-Safety-Index-Summer-2025-2-Page-v4-Copia)\
-    \ lacked substance compared to official FLI versions.\n  - Axios, Forbes, or **candidate\
-    \ [biocomm.ai](https://blog.biocomm.ai/2025/07/17/ai-safety-index-by-fli-summer-2025/)**\
-    \ provided paraphrased critiques without primary data.\n\n### Key Insight\nThe\
-    \ **Summer 2025** and **Winter 2025** reports from FLI are seminal for verifying\
-    \ the claim. Key examples: Only 3/7 companies in Summer 2025 demonstrated meaningful\
-    \ testing for existential risks (**sq4**), and Anthropic/Google DeepMind scored\
-    \ **Fs for "
-  urls_after_blocklist: 16
+  - FLI AI Safety Index latest publication date
+  - FLI AI Safety Index major AI model producers listed
+  - existential safety scores FLI AI Safety Index frontier AI
+  - FLI existential safety evaluation methodology
+  - criticisms FLI AI Safety Index scores accuracy
+  - retraction FLI AI Safety Index findings
+  planner_rationale: 'The sub-questions decompose the claim into its core components:
+    the latest index, the specific companies evaluated, their scores, the methodology
+    behind the scores, and potential disputes or criticisms that could challenge the
+    claim.'
+  candidates_seen: 64
+  urls_kept: 21
+  urls_dropped: 43
+  urls_omitted: 0
+  omitted: []
+  scorer_rationale: 'The scoring for candidates was conducted based on their relevance
+    to each of the five sub-questions (sq1 to sq5). **kept** candidates include those
+    that scored >= 3 on at least one sub-question. The rationale for key selections
+    is as follows:
+
+
+    - **sq1 (latest FLI AI Safety Index and publication date)**: Candidates 1, 2,
+    4, 6, 13, 21, 25, and 34 directly address this by providing publication dates
+    and versions (e.g., Summer 2026, Winter 2025, etc.).
+
+    - **sq2 (major AI Model Producers in the FLI AI Safety Index)**: Candidates 7,
+    11, 12, 14, 18, 31, 32, and 33 explicitly name the companies (e.g., OpenAI, Anthropic,
+    Google DeepMind, etc.) classified as major producers, earning high scores.
+
+    - **sq3 (existential safety scores for major producers)**: Candidates 3, 5, 7,
+    12, 19, 24, and 32 mention scores (e.g., D+ or no score above D+) or grade assessments
+    (e.g., all got C’s, D’s, or F’s), addressing the claim directly.
+
+    - **sq4 (FLI AI Safety Index evidence/methodology)**: Candidates 2, 4, 13, 21,
+    25, and 34 provide details on evaluation criteria, independent panel procedures,
+    and grading methodology.
+
+    - **sq5 (disputes/retractions/criticisms)**: Candidate 7 and 15 discuss criticisms
+    or gaps in FLI’s scoring, illuminating controversies around the Index’s credibility.
+
+
+    Candidates were **dropped** if they addressed none of the sub-questions adequately,
+    often tangential or unrelated topics, or pertained to the explicitly avoided **cybersecurity**
+    topics. Key exclusions covered metrics unrelated to the Index (e.g., cryptocurrency
+    indices), evaluations of non-major entities, and discursive or speculative content
+    without grounding in FLI’s findings. Examples include Crypto tracking (Candidate
+    9), technical AI research unrelated to FLI (Candidates 20-23), or out-of-scope
+    discussions (Candidates 55-64).'
+  urls_after_blocklist: 19
 sub_questions:
 - id: sq1
-  question: What is the latest FLI AI Safety Index for Existential Threat (2025 or
-    newer) and its methodology?
-  rationale: Understanding the index's scoring criteria and methodology is essential
-    to interpreting the claim's context.
+  question: What is the latest FLI AI Safety Index and when was it published?
+  rationale: Understanding the index’s version and publication date ensures we assess
+    the correct standards and timeframe for scoring.
+  kind: coverage
   queries:
-  - FLI AI Safety Index 2025 methodology
-  - FLI 2025 existential threat index scoring criteria
+  - FLI AI Safety Index latest publication date
   citations:
-  - 2025/ai-safety-index-summer-2025
+  - 2026/ai-safety-index-explained
+  - 2026/ai-safety-index-summer-2026
+  - 2026/ai-safety-index-summer-2026-report
   - 2025/ai-safety-index-report-summer-2025
-  - 2025/ai-safety-index-summer-2025-edition
-  - 2025/watch
-  - 2025/1441254323968196
-- id: sq2
-  question: Which major AI model producers are included in FLI's 2025 AI Safety Index
-    for Existential Threat?
-  rationale: Identifying the entities evaluated by FLI helps verify whether the claim
-    applies to all 'major' producers or a subset.
-  queries:
-  - AI model producers evaluated FLI 2025
-  citations:
+  - 2026/what-is-the-ai-safety-index
+  - 2026/ai-safety-index-summer-2026-digitalpdf
+  - 2025/ai-safety-index-winter-2025
+  snippet_only:
   - 2025/ai-safety-index-summer-2025
-  - 2025/ai-safety-index-report-summer-2025
-  - 2025/ai-safety-index-summer-2025-edition
-  - 2025/watch
-  - 2025/1441254323968196
-- id: sq3
-  question: What are the scores of major AI model producers like Anthropic, OpenAI,
-    Google DeepMind, Meta Platforms, and Mistral AI in FLI's 2025 AI Safety Index?
-  rationale: Direct score lookup for prominent producers is critical to assess the
-    claim's accuracy and scope.
-  queries:
-  - Anthropic FLI AI Safety Index score 2025
-  - Google DeepMind existential risk FLI rating
-  citations:
-  - 2025/ai-safety-index-summer-2025
-  - 2025/ai-safety-index-report-summer-2025
   - 2025/ai-safety-future-of-life-institute-risk-mitigation
-  - 2025/ai-safety-index-summer-2025-edition
-  - 2025/fli-index-2025-winter-anthropicpdf
+- id: sq2
+  question: Which companies are classified as major AI model producers (or frontier
+    AI producers) in the FLI AI Safety Index?
+  rationale: Identifying the specific entities evaluated in the index ensures relevance
+    for the claim.
+  kind: coverage
+  queries:
+  - FLI AI Safety Index major AI model producers listed
+  citations: []
+  snippet_only:
+  - 2026/ai-safety-index-summer-2026-report
+  - 2026/the-2026-ai-safety-index-nine-ai
+  - 2026/fli-ai-safety-index-2026-enterprise-buyer-readout
+  - 2025/ai-safety
+  - 2024/fli-ai-safety-index-2024
+  - 2026/what-is-the-ai-safety-index
+  - 2026/1452068000291543
+- id: sq3
+  question: What are the existential safety scores assigned to major AI model producers
+    in the latest FLI AI Safety Index?
+  rationale: Directly addresses the claim by retrieving the scores of major producers
+    for verification.
+  kind: coverage
+  queries:
+  - existential safety scores FLI AI Safety Index frontier AI
+  citations:
+  - 2026/ai-safety-index-summer-2026
+  - 2026/fli-ai-safety-index-2026-enterprise-buyer-readout
+  - 2026/ai-safety-index-summer-2026-digitalpdf
+  - 2025/ai-safety-index-winter-2025
+  snippet_only:
+  - 2025/ai-safety-index-summer-2025
+  - 2026/ai-safety-index-summer-2026-report
+  - 2025/ai-safety-future-of-life-institute-risk-mitigation
+  - 2025/ai-safety-index-report-summer-2025
   - 2025/watch
-  - 2025/1441254323968196
+  - 2026/the-2026-ai-safety-index-nine-ai
+  - 2025/ai-safety
+  - 2024/fli-ai-safety-index-2024
+  - 2026/what-is-the-ai-safety-index
+  - 2026/1452068000291543
 - id: sq4
-  question: Have major AI model producers published transparency reports or public
-    commitments addressing existential risk mitigation?
-  rationale: Evaluating self-reported practices provides insight into whether low
-    scores correlate with a lack of proactive measures.
+  question: What evidence or methodology does the FLI AI Safety Index use to evaluate
+    existential safety for AI model producers?
+  rationale: Understanding the evaluation criteria ensures scores are valid and not
+    influenced by external factors.
+  kind: coverage
   queries:
-  - frontier AI companies transparency reports existential risk
+  - FLI existential safety evaluation methodology
   citations:
+  - 2025/ai-safety-index-summer-2025
+  - 2026/ai-safety-index-summer-2026
+  - 2026/ai-safety-index-summer-2026-report
   - 2025/ai-safety-index-report-summer-2025
-  - 2025/ai-safety-index-summer-2025-edition
-  - 2025/fli-index-2025-winter-anthropicpdf
+  - 2026/what-is-the-ai-safety-index
+  - 2026/ai-safety-index-summer-2026-digitalpdf
+  - 2025/ai-safety-index-winter-2025
+  snippet_only:
+  - 2025/ai-safety-future-of-life-institute-risk-mitigation
 - id: sq5
-  question: Are there independent research analyses or third-party critiques of the
-    FLI AI Safety Index for 2025, including assessments of scoring rigor?
-  rationale: Third-party validation strengthens or weakens the credibility of the
-    claim about the index's findings.
+  question: Are there any disputes, retractions, or criticisms regarding the FLI AI
+    Safety Index scores for major AI model producers?
+  rationale: Identifies potential counter-evidence to validate whether the index and
+    its findings are credible.
+  kind: counter-evidence
   queries:
-  - third-party review FLI 2025 AI Safety Index
+  - criticisms FLI AI Safety Index scores accuracy
+  - retraction FLI AI Safety Index findings
   citations:
-  - 2025/ai-safety-index-report-summer-2025
+  - 2026/ai-safety-index-summer-2026-report
+  - 2026/model-alignment-flaws-in-the-fli-ai-safety-index-2024
+  snippet_only:
+  - 2025/ai-safety-future-of-life-institute-risk-mitigation
 sources_consulted:
-- id: 2025/ai-safety-index-summer-2025
-  url: https://futureoflife.org/ai-safety-index-summer-2025/
-  title: 2025 AI Safety Index
+- id: 2026/ai-safety-index-explained
+  url: https://casrai.org/guides/ai-safety-index-explained
+  title: 'The AI Safety Index: What It Rates'
   ingested: true
+  written: true
+  quotes:
+  - text: AI experts rate leading AI companies on key safety and security domains.
+    found: null
+    checked_against: not-rechecked
+    passage: null
   acquisition:
     stage: research
     origin: tavily
-    query: FLI AI Safety Index 2025 methodology
+    query: FLI AI Safety Index latest publication date
+- id: 2025/ai-safety-index-summer-2025
+  url: https://futureoflife.org/ai-safety-index-summer-2025
+  title: 2025 AI Safety Index
+  ingested: true
+  written: true
+  quotes:
+  - text: The industry is fundamentally unprepared for its own stated goals
+    found: true
+    checked_against: page
+    passage: regularly disclosed instances of malicious misuse, and engaged comprehensively
+      with the AI Safety Index survey. The industry is fundamentally unprepared for
+      its own stated goals Companies claim they will achieve artificial general intelligence
+      (AGI) within the decade, yet none scored above D in
+  - text: none scored above D in Existential Safety planning
+    found: true
+    checked_against: page
+    passage: comprehensively with the AI Safety Index survey. The industry is fundamentally
+      unprepared for its own stated goals Companies claim they will achieve artificial
+      general intelligence (AGI) within the decade, yet none scored above D in Existential
+      Safety planning. One reviewer called this disconnect "deeply disturbing," noting
+      that despite racing toward human-level AI, "none of the
+  - text: self-regulation simply isn’t working, and that the only solution is legally
+      binding safety standards
+    found: true
+    checked_against: page
+    passage: Publish a first concrete plan, however imperfect, for how they hope to
+      control the AGI/ASI they plan to build. "These findings reveal that self-regulation
+      simply isn't working, and that the only solution is legally binding safety standards
+      like we have for medicine, food and airplanes. It's pretty crazy that companies
+      still oppose regulation while claiming they're just years away from
+  recheck:
+    refetched: true
+    checked_at: '2026-11-24'
+    archive: ok
+    reason: null
+  shared_with:
+  - 2026/ai-safety-index-summer-2026
+  - 2026/ai-safety-index-summer-2026-report
+  - 2025/ai-safety-index-report-summer-2025
+  - 2026/ai-safety-index-summer-2026-digitalpdf
+  - 2025/ai-safety-index-winter-2025
+  acquisition:
+    stage: research
+    origin: tavily
+    query: FLI AI Safety Index latest publication date
+- id: 2026/ai-safety-index-summer-2026
+  url: https://futureoflife.org/ai-safety-index-summer-2026
+  title: AI Safety Index — Summer 2026
+  ingested: true
+  written: true
+  quotes:
+  - text: While there is good work being done on AI safety in the industry, the capabilities
+      race has become more extreme.
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  - text: AI companies' lack of progress towards credible AI Safety plans is scandalous.
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  shared_with:
+  - 2025/ai-safety-index-summer-2025
+  - 2026/ai-safety-index-summer-2026-report
+  - 2025/ai-safety-index-report-summer-2025
+  - 2026/ai-safety-index-summer-2026-digitalpdf
+  - 2025/ai-safety-index-winter-2025
+  acquisition:
+    stage: research
+    origin: tavily
+    query: FLI AI Safety Index latest publication date
+- id: 2026/ai-safety-index-summer-2026-report
+  url: https://futureoflife.org/wp-content/uploads/2026/07/AI-Safety-Index-Summer-2026-Digital-14-Jul.pdf
+  title: 'AI Safety Index: Summer 2026'
+  ingested: true
+  written: true
+  quotes:
+  - text: Anthropic again earns the highest overall grade and leads five of six domains
+      via relatively strong transparency, a comparatively established safety framework,
+      technical research, and governance.
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  - text: Existential Safety is the weakest domain industry-wide. No company exceeds
+      C-; most score D or below.
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  - text: Reviewers flagged the industry's pivot to military AI use as an emerging
+      current harm risk.
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  - text: Even industry leaders in safety practices are retreating from prior commitments.
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  - text: Three companies receive failing grades, one each from the US (xAI), China
+      (DeepSeek), and Europe (Mistral).
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  shared_with:
+  - 2025/ai-safety-index-summer-2025
+  - 2026/ai-safety-index-summer-2026
+  - 2025/ai-safety-index-report-summer-2025
+  - 2026/ai-safety-index-summer-2026-digitalpdf
+  - 2025/ai-safety-index-winter-2025
+  acquisition:
+    stage: research
+    origin: tavily
+    query: FLI AI Safety Index major AI model producers listed
+- id: 2025/ai-safety-future-of-life-institute-risk-mitigation
+  url: https://quantumzeitgeist.com/ai-safety-future-of-life-institute-risk-mitigation
+  title: 'AI Safety Report: Top 3 Companies Outpace Rivals In Risk'
+  ingested: true
+  written: true
+  quotes:
+  - text: Existential safety remains a core structural failure across the industry,
+      with no company demonstrating a credible plan to prevent catastrophic misuse
+      or loss of control.
+    found: true
+    checked_against: page
+    passage: disclosure, safety framework completeness, and robust governance structures
+      like whistleblowing policies. Existential safety remains a core structural failure
+      across the industry, with no company demonstrating a credible plan to prevent
+      catastrophic misuse or loss of control. No company achieved a score above a
+      D in this domain for the second consecutive edition. The evaluation, based on
+  - text: No company achieved a score above a D in this domain for the second consecutive
+      edition.
+    found: true
+    checked_against: page
+    passage: across the industry, with no company demonstrating a credible plan to
+      prevent catastrophic misuse or loss of control. No company achieved a score
+      above a D in this domain for the second consecutive edition. The evaluation,
+      based on evidence collected up to November 8, 2025, doesn't reflect recent releases
+      like Gemini 3 Pro
+  recheck:
+    refetched: true
+    checked_at: '2026-11-24'
+    archive: ok
+    reason: null
+  acquisition:
+    stage: research
+    origin: tavily
+    query: FLI existential safety evaluation methodology
 - id: 2025/ai-safety-index-report-summer-2025
   url: https://futureoflife.org/wp-content/uploads/2025/07/FLI-AI-Safety-Index-Report-Summer-2025.pdf
   title: AI Safety Index Report Summer 2025
   ingested: true
+  written: true
+  quotes: []
+  recheck:
+    refetched: true
+    checked_at: '2026-11-24'
+    archive: ok
+    reason: null
+  shared_with:
+  - 2025/ai-safety-index-summer-2025
+  - 2026/ai-safety-index-summer-2026
+  - 2026/ai-safety-index-summer-2026-report
+  - 2026/ai-safety-index-summer-2026-digitalpdf
+  - 2025/ai-safety-index-winter-2025
   acquisition:
     stage: research
     origin: tavily
-    query: FLI AI Safety Index 2025 methodology
-- id: 2025/ai-safety-future-of-life-institute-risk-mitigation
-  url: https://quantumzeitgeist.com/ai-safety-future-of-life-institute-risk-mitigation/
-  title: 'AI Safety Report: Top 3 Companies Outpace Rivals In Risk'
-  ingested: true
-  acquisition:
-    stage: research
-    origin: tavily
-    query: FLI 2025 existential threat index scoring criteria
-- id: 2025/ai-safety-index-summer-2025-edition
-  url: https://www.aigl.blog/ai-safety-index-summer-2025-edition/
-  title: AI Safety Index – Summer 2025 Edition
-  ingested: true
-  acquisition:
-    stage: ingest
-    origin: tavily
-    query: FLI AI Safety Index 2025 methodology
-    recovered_via: archive_org
-    outcome: recovered
-- id: 2026/1059673956309889
-  url: https://www.facebook.com/futureoflifeinstitute/posts/-our-summer-2025-ai-safety-index-is-out-now-%EF%B8%8F-following-up-on-our-december-2024-i/1059673956309889/
-  title: Future of Life Institute Releases Summer 2025 AI Safety Index
-  ingested: true
-  acquisition:
-    stage: ingest
-    recovered_via: archive_org
-    outcome: recovered
-- id: 2025/fli-index-2025-winter-anthropicpdf
-  url: https://futureoflife.org/wp-content/uploads/2025/11/FLI-Index-2025-Winter-Anthropic.pdf
-  title: FLI Index 2025 Winter - Anthropic
-  ingested: true
-  acquisition:
-    stage: research
-    origin: tavily
-    query: Anthropic FLI AI Safety Index score 2025
+    query: FLI existential safety evaluation methodology
 - id: 2025/watch
   url: https://www.youtube.com/watch?v=6AGOy8mA0ms
   title: 'AI Safety Index: Winter 2025 Edition'
   ingested: true
-  acquisition:
-    stage: ingest
-    origin: tavily
-    query: AI model producers evaluated FLI 2025
-    recovered_via: archive_org
-    outcome: recovered
-- id: 2025/1441254323968196
-  url: https://www.facebook.com/futureoflifeinstitute/videos/max-tegmark-on-flis-ai-safety-index-summer-2025-edition/1441254323968196/
-  title: Summer 2025 AI Safety Index and Company Evaluations
-  ingested: true
+  written: true
+  quotes:
+  - text: 'Evaluate future of life''s AI Safety Index here: futureoflife.org/index'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  recheck:
+    refetched: true
+    checked_at: '2026-11-24'
+    archive: ok
+    reason: null
   acquisition:
     stage: research
     origin: tavily
-    query: FLI AI Safety Index 2025 methodology
+    query: FLI AI Safety Index latest publication date
+- id: 2026/the-2026-ai-safety-index-nine-ai
+  url: https://dcthemedian.substack.com/p/the-2026-ai-safety-index-nine-ai
+  title: 'The 2026 AI Safety Index: Nine AI Labs Ranked by Safety and Security'
+  ingested: true
+  written: true
+  quotes:
+  - text: The numbers suggest that AI companies are accelerating model capabilities
+      in a race to the bottom.
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  acquisition:
+    stage: research
+    origin: tavily
+    query: FLI AI Safety Index major AI model producers listed
+- id: 2026/model-alignment-flaws-in-the-fli-ai-safety-index-2024
+  url: https://sedona.biz/model-alignment-flaws-in-the-fli-ai-safety-index-2024
+  title: 'Model Alignment: Flaws in the FLI AI Safety Index 2024'
+  ingested: true
+  written: true
+  archive:
+    status: found
+  quotes:
+  - text: If any AI company is exposed enough to be included in a report for safety
+      assessment of their AI model, that company’s model is an aspect safe.
+    found: true
+    checked_against: page
+    passage: '"WhatsApp") By David Stephen If any AI company is exposed enough to
+      be included in a report for safety assessment of their AI model, that company''s
+      model is an aspect safe. This does not mean that the report''s index is inaccurate,
+      but risks for AI exceed some of those benchmarks. Simply,'
+  - text: There are social media platforms where people share fake videos, audios,
+      and images of others that can be problematic.
+    found: true
+    checked_against: page
+    passage: volumes of misuses and errors from several other AI models in the news,
+      in recent months, have exceeded just that one. There are social media platforms
+      where people share fake videos, audios, and images of others that can be problematic.
+      There are several texts that are wrong information that gets shared, and several
+      other capabilities of AI-with
+  - text: There are too many misuses of AI that did not originate directly from those
+      models or that cannot be traced back to them.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: 'AI risks are more akin to air: diffusive and difficult to trace compared
+      to tangible products.'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: The focus on the index on major players is excellent, if the problem were
+      limited to major players.
+    found: true
+    checked_against: page
+    passage: possible by AI, from any source, then to find ways that it can be generally
+      mitigated. FLI AI Safety Index 2024 The focus on the index on major players
+      is excellent, if the problem were limited to major players. How are the major
+      players solving overall risks of AI from any source? How can the misuses of
+      AI be traced? How is it
+  acquisition:
+    stage: research
+    origin: tavily
+    query: FLI AI Safety Index major AI model producers listed
+- id: 2026/fli-ai-safety-index-2026-enterprise-buyer-readout
+  url: https://www.digitalapplied.com/blog/fli-ai-safety-index-2026-enterprise-buyer-readout
+  title: 'AI Safety Index 2026: A Buyer’s Guide to the *C+* Grades'
+  ingested: true
+  written: true
+  archive:
+    status: found
+  quotes:
+  - text: A lab-level C+ is not a safety certificate for the particular model version,
+      API configuration, fine-tune, or contract terms.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: The controls determining deployment safety—input/output filtering, permission
+      scoping—cannot be verified by lab scores alone.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: '"A handful of companies deciding what’s safe for everyone else is a risk"
+      worth weighing.'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: Companies have backed away from commitments aligned with safety measures
+      for new systems.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: The audit burden for deployment safety lies with buyers, given a C+ industry
+      standard.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  acquisition:
+    stage: research
+    origin: tavily
+    query: existential safety scores FLI AI Safety Index frontier AI
+- id: 2025/ai-safety
+  url: https://spectrum.ieee.org/ai-safety
+  title: AI Safety Index Grades Leading AI Companies Poorly
+  ingested: true
+  written: true
+  archive:
+    status: found
+  quotes:
+  - text: '"The purpose of this is not to shame anybody. It’s to provide incentives
+      for companies to improve."'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: '"None of the current activity provides any kind of quantitative guarantee
+      of safety; nor does it seem possible to provide such guarantees given the current
+      approach to AI."'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: '"All of the companies have declared their intention to build artificial
+      general intelligence (AGI), but only three have articulated any strategy for
+      ensuring that the AGI remains aligned with human values."'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  acquisition:
+    stage: research
+    origin: tavily
+    query: criticisms FLI AI Safety Index scores accuracy
+- id: 2024/fli-ai-safety-index-2024
+  url: https://www.aigl.blog/fli-ai-safety-index-2024
+  title: FLI AI Safety Index 2024
+  ingested: true
+  written: true
+  archive:
+    status: failed
+    error: 'Wayback save failed (ReadTimeout): '
+  quotes:
+  - text: The Index aims to foster transparency, promote robust safety practices,
+      identify areas for improvement, and help the public distinguish genuine safety
+      measures from empty claims.
+    found: true
+    checked_against: page
+    passage: safety frameworks, existential safety strategy, governance and accountability,
+      and transparency and communication. The Index aims to foster transparency, promote
+      robust safety practices, identify areas for improvement, and help the public
+      distinguish genuine safety measures from empty claims. Reviewers assessed companies
+      against 42 indicators of responsible conduct, assigning letter grades, brief
+  - text: The report finds substantial disparities in risk-management practices, vulnerabilities
+      to adversarial jailbreaks across all flagship models, and inadequate strategies
+      for keeping prospective AGI safe.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: Reviewers identified profit-driven incentives to cut corners on safety where
+      independent oversight is absent.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  acquisition:
+    stage: research
+    origin: tavily
+    query: FLI AI Safety Index major AI model producers listed
+- id: 2026/what-is-the-ai-safety-index
+  url: https://ai-news.ge/en/article/what-is-the-ai-safety-index
+  title: What Is the AI Safety Index — and How Are AI Companies Graded?
+  ingested: true
+  written: true
+  archive:
+    status: failed
+    error: 'Save Page Now capture rejected: capture is of a different URL (https://soarline.studio/en/)'
+  quotes:
+  - text: The index does not just ask whether a company talks about safety — it scores
+      actual practices across six domains.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: Each domain is broken into specific indicators — dozens in total — so a
+      company’s final grade reflects many individual judgment calls rather than one
+      vague impression.
+    found: true
+    checked_against: page
+    passage: 'sharing** - how transparent a company is with regulators, researchers,
+      and the public about what it knows. Each domain is broken into specific indicators
+      - dozens in total - so a company''s final grade reflects many individual judgment
+      calls rather than one vague impression. ## How the Grading Works FLI recruits
+      a small panel of independent academics - specialists in machine learning, AI'
+  - text: no major AI lab has ever scored above a C+ on the index
+    found: true
+    checked_against: page
+    passage: 'methodologically consistent scorecard gives regulators, investors, journalists,
+      and the public a common yardstick. It also creates a form of reputational pressure:
+      no major AI lab has ever scored above a C+ on the index, and the existential-safety
+      domain in particular has consistently drawn the lowest marks industry-wide,
+      which the panel has pointed to as evidence that safety planning is not keeping
+      pace with how fast model capabilities are advancing. ## In the News The Summer
+      2026 edition of the index, published in July, graded nine companies - Anthropic,
+      OpenAI,'
+  - text: The panel has said no company has published safety frameworks with the measurable
+      thresholds and independent audits it considers necessary for a top grade.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  acquisition:
+    stage: research
+    origin: tavily
+    query: criticisms FLI AI Safety Index scores accuracy
+- id: 2026/ai-safety-index-summer-2026-digitalpdf
+  url: https://futureoflife.org/wp-content/uploads/2026/07/AI-Safety-Index-Summer-2026-Digital.pdf
+  title: AI Safety Index - Summer 2026
+  ingested: true
+  written: true
+  archive:
+    status: found
+  quotes:
+  - text: Inadequate safety is a global problem, not a regional one. Three companies
+      receive failing grades, one each from the US (xAI), China (DeepSeek), and Europe
+      (Mistral).
+    found: true
+    checked_against: page
+    passage: the European Union is a leader in AI safety regulation, the top European
+      AI company Mistral scored dead last on safety. • Inadequate safety is a global
+      problem, not a regional one. Three companies receive failing grades, one each
+      from the US (xAI), China (DeepSeek), and Europe (Mistral). • Reviewers flagged
+      the industry's pivot to military AI use as an emerging current harm risk. From
+      2024 to 2026,
+  - text: Existential Safety is the weakest domain industry-wide. No company exceeds
+      C-; most score D or below.
+    found: true
+    checked_against: page
+    passage: Reviewers call this "moving goalpost" and argue that it has "undermined
+      safety frameworks across the board" . • Existential Safety is the weakest domain
+      industry-wide. No company exceeds C-; most score D or below. Constructive attempts
+      exist, such as Anthropic's constitutional classifiers, OpenAI's call for governance
+      institutions,
+  - text: Reviewers flagged the industry's pivot to military AI use as an emerging
+      current harm risk.
+    found: true
+    checked_against: page
+    passage: one. Three companies receive failing grades, one each from the US (xAI),
+      China (DeepSeek), and Europe (Mistral). • Reviewers flagged the industry's pivot
+      to military AI use as an emerging current harm risk. From 2024 to 2026, companies
+      including Anthropic, OpenAI, Google DeepMind, and Meta that previously banned
+      military
+  shared_with:
+  - 2025/ai-safety-index-summer-2025
+  - 2026/ai-safety-index-summer-2026
+  - 2026/ai-safety-index-summer-2026-report
+  - 2025/ai-safety-index-report-summer-2025
+  - 2025/ai-safety-index-winter-2025
+  acquisition:
+    stage: research
+    origin: tavily
+    query: existential safety scores FLI AI Safety Index frontier AI
+- id: 2026/1452068000291543
+  url: https://www.facebook.com/ArabNews/posts/think-tank-future-of-life-institute-releases-report-on-ai-safety-standards-ranki/1452068000291543
+  title: Global AI industry falls short on safety, think tank warns
+  ingested: true
+  written: true
+  archive:
+    status: failed
+    error: 'Save Page Now capture rejected: capture is of a different URL (https://www.facebook.com/plugins/post.php?href=https%3A%2F%2Fwww.facebook.com%2FArabNews%2Fposts%2Fthink-tank-future-of-life-institute-releases-report-on-ai-safety-standards-ranki%2F1452068000291543)'
+  quotes:
+  - text: No company received an 'A' in any single category
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: ' ''Questionable military engagements'' by Anthropic: used in Venezuela
+      and Iran'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: ' ''Constructive attempts exist,'' but efforts to combat existential threats
+      are ''entirely inadequate'''
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: Mistral did not respond to the organization’s survey
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: All nine companies are failing when it comes to combating existential threats
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  acquisition:
+    stage: research
+    origin: tavily
+    query: FLI AI Safety Index major AI model producers listed
+- id: 2025/ai-safety-index-winter-2025
+  url: https://futureoflife.org/ai-safety-index-winter-2025
+  title: AI Safety Index - Winter 2025 Edition
+  ingested: true
+  written: true
+  archive:
+    status: found
+  quotes:
+  - text: AI CEOs claim they know how to build superhuman AI, yet none can show how
+      they'll prevent us from losing control – after which humanity's survival is
+      no longer in our hands.
+    found: true
+    checked_against: page
+    passage: as the releases of Google DeepMind's Gemini 3 Pro, xAI's Grok 4.1, OpenAI's
+      GPT-5.1, or Anthropic's Claude Opus 4.5. "AI CEOs claim they know how to build
+      superhuman AI, yet none can show how they'll prevent us from losing control
+      - after which humanity's survival is no longer in our hands. I'm looking for
+      proof that they can reduce the annual risk of control loss to one in a hundred
+      million, in line with
+  - text: If we'd been told in 2016 that the largest tech companies in the world would
+      run chatbots that enact pervasive digital surveillance, encourage kids to kill
+      themselves, and produce documented psychosis in long-term users, it would have
+      sounded like a paranoid fever dream. Yet we are being told not to worry.
+    found: true
+    checked_against: page
+    passage: 'a credible plan for controlling and aligning AGI/ASI or by clarifying
+      that they do not intend to pursue such systems. "If we''d been told in 2016
+      that the largest tech companies in the world would run chatbots that enact pervasive
+      digital surveillance, encourage kids to kill themselves, and produce documented
+      psychosis in long-term users, it would have sounded like a paranoid fever dream.
+      Yet we are being told not to worry." Prof. Tegan Maharaj, HEC Montréal ## Methodology
+      The process by which these scores were determined: Index Structure'
+  shared_with:
+  - 2025/ai-safety-index-summer-2025
+  - 2026/ai-safety-index-summer-2026
+  - 2026/ai-safety-index-summer-2026-report
+  - 2025/ai-safety-index-report-summer-2025
+  - 2026/ai-safety-index-summer-2026-digitalpdf
+  acquisition:
+    stage: ingest
+    origin: tavily
+    query: FLI AI Safety Index latest publication date
+    recovered_via: archive_org
+    outcome: recovered
 audit:
   analyst_verdict: 'true'
   auditor_verdict: 'true'
-  analyst_confidence: high
-  auditor_confidence: low
+  analyst_confidence: medium
+  auditor_confidence: high
   verdict_agrees: true
   confidence_agrees: false
   needs_review: false
+  auditor_reasoning: The Future of Life Institute’s Summer 2026 AI Safety Index evaluates
+    nine leading AI companies (the typical set of major AI model producers). The domain‑specific
+    grades show the highest existential safety rating is D+ for Anthropic, with all
+    other companies receiving D or lower (Source 4, Source 14). No source lists any
+    company with an existential safety grade above D+, so the claim that none of the
+    major AI model producers score above D+ is supported.
+  evidence_gaps:
+  - The claim mentions "major AI Model Producers" but the sources do not explicitly
+    define which companies this term includes; the analysis assumes the nine labs
+    evaluated by the index constitute the major producers.
+  needs_review_reasons: []
+  pipeline_verdict: 'true'
+  pipeline_confidence: medium
+  rule_applied: agreed
 human_review:
-  reviewed_at: '2026-05-10'
+  reviewed_at: '2026-11-24'
   reviewer: brandon@dangerousrobot.org
   notes: null
   pr_url: null
+  verdict_override: null
 analyst_record:
-  title: Most major AI Model Producers score D or worse on FLI's 2025 AI Safety Index
-    for Existential Threat
-  seo_title: AI Models score D on existential threats
+  title: None of the major AI Model Producers score above D+ on existential safety
+    in the latest FLI AI Safety Index
+  seo_title: No major AI labs above D+ safety
   verdict: 'true'
   takeaway: ''
   cap_rationale: null
+  uncited_by_title: []

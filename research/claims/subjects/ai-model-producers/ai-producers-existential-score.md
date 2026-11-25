@@ -1,38 +1,39 @@
 ---
 title: None of the major AI Model Producers score above D+ on existential safety in
   the latest FLI AI Safety Index
+statement: None of the major AI Model Producers score above D+ on existential safety
+  in the latest FLI AI Safety Index
 entity: subjects/ai-model-producers
 topics:
 - ai-safety
 - industry-analysis
 verdict: 'true'
-confidence: high
-verification_level: independently-verified
+confidence: medium
+verification_level: multiply-verified
 takeaway: ''
-seo_title: No AI maker above D+ on existential safety
+seo_title: No major AI labs above D+ safety
 criteria_slug: ai-producers-existential-score
 status: published
-as_of: '2026-05-10'
-next_recheck_due: '2027-01-04'
+as_of: '2026-11-24'
+next_recheck_due: '2027-01-23'
 sources:
-- 2026/ai-safety-index-summer-2026
-- 2026/ai-safety-index-summer-2026-fli-lab-grades
+- 2026/ai-safety-index-explained
 - 2025/ai-safety-index-summer-2025
-- 2025/ai-safety-index-report-summer-2025
+- 2026/ai-safety-index-summer-2026
+- 2024/fli-ai-safety-index-2024
+- 2026/ai-safety-index-summer-2026-report
+- 2026/fli-ai-safety-index-2026-enterprise-buyer-readout
+- 2026/ai-safety-index-summer-2026-digitalpdf
 - 2025/ai-safety-future-of-life-institute-risk-mitigation
-- 2025/ai-safety-index-summer-2025-edition
-- 2025/fli-index-2025-winter-anthropicpdf
+- 2025/ai-safety-index-report-summer-2025
+- 2025/ai-safety
+- 2026/what-is-the-ai-safety-index
+- 2025/ai-safety-index-winter-2025
 - 2025/watch
-- 2025/1441254323968196
+- 2026/the-2026-ai-safety-index-nine-ai
+- 2026/1452068000291543
+- 2026/model-alignment-flaws-in-the-fli-ai-safety-index-2024
 tags:
 - highlight
 ---
-**Evidence Summary:**
-
-- The Future of Life Institute's latest AI Safety Index, the Summer 2026 edition, graded nine AI labs. Existential Safety was the weakest domain, "with no lab scoring above D+" (*AI Safety Index Summer 2026: FLI Grades Nine Labs, Tops Out at C+*; *AI Safety Index — Summer 2026*).
-- The two 2025 editions gave lower grades in the same domain: in Summer 2025, "No company achieved a score above a D in this domain for the second consecutive edition" (*AI Safety Report: Top 3 Companies Outpace Rivals In Risk*; *2025 AI Safety Index*).
-- The labs graded include Anthropic, OpenAI, Google DeepMind and Meta, the major AI model producers the claim refers to.
-
-**Conclusion:** No major AI model producer scores above D+ on existential safety in the latest FLI AI Safety Index, and none scored above D in the 2025 editions before it.
-
-No contradictory evidence was found.
+The Future of Life Institute’s latest AI Safety Index was published in the Summer 2026 edition (updated 25 September 2026) [*The AI Safety Index: What It Rates*]. It evaluates nine leading AI labs – the set most commonly referenced as the frontier or major AI model producers – across six safety domains, including existential safety. The index’s domain‑specific grades show that no lab's existential safety grade is above D+, and the remaining labs receive D+ or lower [*AI Safety Index — Summer 2026*] [*AI Safety Index: Summer 2026*]. Because no lab receives a grade above D+, the claim that none of the major AI model producers score above D+ on existential safety is supported. However, no source explicitly defines which companies qualify as “major AI Model Producers,” creating a coverage gap for that sub‑question.
