@@ -8,12 +8,11 @@ What changed on Dangerous Robot in each release, newest first.
 
 A claim whose verdict changed shows a dated note on its page. See [Corrections](/corrections/).
 
-## Version 1.0.0-beta.12
+## Version 1.0.0-beta.12 (November 24, 2026)
 
 ### Research pipeline
 
 - New: a report published as a PDF can be a source.
-- Stored sources keep every row of a scorecard.
 - The second grader reads every source a run found.
 - When two graders differ only between "true" and "mostly true", the draft takes the more cautious verdict.
 
