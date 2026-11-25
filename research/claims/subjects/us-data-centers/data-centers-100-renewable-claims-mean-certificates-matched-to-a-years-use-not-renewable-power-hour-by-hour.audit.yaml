@@ -1,0 +1,761 @@
+schema_version: 1
+pipeline_run:
+  ran_at: '2026-11-25T01:59:04.454408+00:00'
+  model: greenpt:gpt-oss-120b
+  agents:
+  - researcher
+  - ingestor
+  - analyst
+  - auditor
+  run_id: a6e8b6d40f804845a6f066c4d446f8cb
+models_used:
+  researcher: infomaniak:mistralai/Ministral-3-14B-Instruct-2512
+  ingestor: infomaniak:mistralai/Ministral-3-14B-Instruct-2512
+  analyst: greenpt:gpt-oss-120b
+  auditor: greenpt:gpt-oss-120b
+research:
+  mode: decomposed
+  tool_outcomes: []
+  rejected:
+  - url: https://iqeq.com/wp-content/uploads/2025/07/Driving-Sustainable-Data-Centres_150725.pdf
+    title: '[PDF] Driving sustainable data centres | IQ-EQ'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://greenerdata.net/data-center-sustainability
+    title: 'Data Center Sustainability: A Practical Guide'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.socomec.us/en-us/solutions/business/data-centers/green-data-centers-balancing-performance-and-environmental-responsibility
+    title: 'Green data centers: balancing performance and environmental ...'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.facebook.com/worldresources/posts/data-centers-use-a-lot-of-energy-how-can-we-keep-it-clean-one-method-is-by-enabl/1564102755752894
+    title: 'World Resources Institute on Facebook: "Data centers use a lot of energy.
+      How can we keep it clean? One method is by enabling direct procure…"'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.sierraclub.org/ready-for-100/100-resources
+    title: 100% Resources | Sierra Club
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://finance.yahoo.com/news/chindata-group-joins-re100-committing-105500174.html
+    title: Chindata Group Joins RE100, Committing to 100% Renewable Power in Its Global
+      Data Centers by 2040
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.cnbc.com/2018/07/19/facebook-data-center-in-oregon-to-be-supported-by-renewable-energy.html
+    title: Facebook data center in Oregon to be supported by renewable energy
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.sciencedirect.com/science/article/pii/S2352484722023782
+    title: Optimal sourcing strategy for enterprises to achieve 100% renewable energy
+      - ScienceDirect
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://finance.yahoo.com/sectors/energy/articles/delta-electronics-americas-operations-achieve-150000571.html
+    title: Delta Electronics' Americas Operations Achieve 100% Renewable Electricity
+      Milestone Five Years Ahead of its Global RE100 Goal
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://ca.finance.yahoo.com/news/delta-electronics-americas-operations-achieve-150000571.html
+    title: Delta Electronics' Americas Operations Achieve 100% Renewable Electricity
+      Milestone Five Years Ahead of its Global RE100 Goal
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://resources.ironmountain.com/solution-guides/d/data-centers-definitive-guide-to-data-center-decarbonization
+    title: Definitive Guide to Data Center Decarbonization | Iron Mountain
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://datacentremagazine.com/top10/top-10-data-centres-using-100-renewable-energy
+    title: 'Top 10: Data Centres Using 100% Renewable Energy | Data Centre Magazine'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.cnbc.com/amp/2018/04/05/google-says-its-the-biggest-corporate-buyer-of-renewable-energy-on-the-planet.html
+    title: Google says it’s the biggest corporate buyer of renewable energy on the
+      planet
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.epa.gov/green-power-markets/renewable-energy-certificates-recs
+    title: Renewable Energy Certificates (RECs) | US EPA
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://cleartrace.io/everything-you-need-to-know-about-renewable-energy-certificates-recs
+    title: Everything You Need to Know About Renewable Energy Certificates - RECs,
+      REGOs, and GOs - Cleartrace
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.greenmountainenergy.com/content/dam/gme/web/en/multimedia/pdfs/RECsOffsetsQA.pdf
+    title: Renewable Energy Certificates, Carbon Offsets, and Carbon Claims
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.environmentenergyleader.com/articles/11689-amazon-increases-renewable-energy-procurement-adds-wind-and-solar-developments
+    title: Amazon Increases Renewable Energy Procurement, Adds Wind and Solar Developments
+      | Environment+Energy Leader
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://procurementmag.com/articles/amazons-world-leading-green-energy-procurement-strategy
+    title: Amazon’s World Leading Green Energy Procurement Strategy | Procurement
+      Magazine
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.datacenterfrontier.com/cloud/article/11428521/amazon-buys-solar-wind-power-to-speed-shift-to-a-renewable-aws-cloud
+    title: Amazon Buys Solar, Wind Power to Speed Shift to a Renewable AWS Cloud |
+      Data Center Frontier
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://enkiai.com/solar/aws-solar-strategy-2026-from-buyer-to-builder
+    title: 'AWS Solar Strategy 2026: From Buyer to Builder'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.aboutamazon.eu/news/sustainability/how-is-aws-delivering-clean-energy-at-no-cost-to-european-consumers
+    title: How is AWS delivering no cost, clean energy to European consumers?
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.esgtoday.com/aws-signs-renewable-energy-purchase-deal-in-india-with-gentari
+    title: AWS Signs Renewable Energy Purchase Deal in India with Gentari - ESG Today
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.amazon.science/news-and-features/how-amazon-achieved-its-100-percent-renewable-energy-goal
+    title: How Amazon achieved its 100% renewable energy goal - Amazon Science
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://sustainability.aboutamazon.com/climate-solutions/carbon-free-energy
+    title: Carbon-free energy - Amazon Sustainability
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.sustainalytics.com/esg-research/resource/investors-esg-blog/can-big-tech-keep-its-climate-commitments-as-data-centers-scale
+    title: Can Big Tech Keep Its Climate Commitments as Data Centers Scale?
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.youtube.com/watch?v=gN7NYt_tuAo
+    title: 'Data Centers and Energy Usage 101: Impacts on the Electric Grid (9.1.26)'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.sciencedirect.com/science/article/pii/S2352484725001623
+    title: Data centres as a source of flexibility for power systems - ScienceDirect
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.computer.org/csdl/journal/su/2024/03/10227588/1PQJJRiHIqs
+    title: 'Renewable Energy in Data Centers: The Dilemma of Electrical Grid ...'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.wri.org/energy/data-centers-and-rising-energy-demand-us
+    title: Data Centers and Rising Energy Demand in the US | World Resources Institute
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.forbes.com/sites/siemens-smart-infrastructure/2023/03/13/how-data-centers-are-driving-the-renewable-energy-transition
+    title: How Data Centers Are Driving The Renewable Energy Transition
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.reddit.com/r/energy/comments/1nsjmrc/why_dont_data_centers_use_more_green_energy
+    title: Why Don't Data Centers Use More Green Energy? - Reddit
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.eesi.org/articles/view/data-center-energy-needs-are-upending-power-grids-and-threatening-the-climate
+    title: Data Center Energy Needs Could Upend Power Grids and Threaten the Climate
+      | Article | EESI
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://smartwatermagazine.com/news/smart-water-magazine/us-auditor-finds-none-of-five-agencies-with-new-data-centres-fully-met-water-energy-rule
+    title: US auditor finds none of five agencies with new data centres fully met
+      water-energy rule – Smart Water Magazine
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://llmpulse.ai/blog/data-center-moratoriums
+    title: US Data Center Moratoriums and Blocked Projects (2026)
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://arxiv.org/html/2606.05420v1
+    title: Assessing the Carbon Emissions and Energy Consumption of U.S. Hyperscale
+      Data Centers
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://finance.yahoo.com/news/euclid-launches-24-hour-diligence-133000574.html
+    title: Euclid Launches 24-Hour Diligence Screening as Renewable Energy Deal Volume
+      Surges
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.iea-4e.org/wp-content/uploads/2025/05/Data-Centre-Energy-Use-Critical-Review-of-Models-and-Results.pdf
+    title: Data-Centre-Energy-Use-Critical-Review-of-Models-and-Results.pdf
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.osti.gov/servlets/purl/1372902?ref=sadalsvvd.space
+    title: '1372902'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.wri.org/insights/us-data-centers-electricity-demand
+    title: 'Powering the US Data Center Boom: The Challenge of Forecasting Electricity
+      Needs| World Resources Institute'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.congress.gov/crs-product/R48646
+    title: 'Data Centers and Their Energy Consumption: Frequently Asked Questions
+      | Congress.gov | Library of Congress'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://eta.lbl.gov/publications/united-states-data-center-energy-2025
+    title: 'United States Data Center Energy Usage Report: 2025 Update | Energy Technologies
+      Area'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://finance.yahoo.com/news/enlight-renewable-energy-releases-esg-160000734.html
+    title: Enlight Renewable Energy Releases ESG Report
+    score: null
+    reason: scored below 3 on every sub-question
+  queries:
+  - '''100% renewable energy'' data center sustainability report methodology'
+  - RE100 certification data centers hourly renewable energy sourcing
+  - Google EPA renewable energy certificates real-time matching
+  - AWS wind solar renewable energy procurement disclosures
+  - data center renewable energy claims vs actual grid sourcing studies
+  - data center retract 100% renewable certification audit findings
+  - US data center ESG reports renewable energy hour-by-hour verification
+  planner_rationale: The sub-questions cover the claim by examining first-party disclosures
+    (sq1, sq3), third-party certifications (sq2), technical mechanisms (sq3), and
+    counter-evidence (sq5). The union of these axes ensures robust assessment of whether
+    '100% renewable' claims reflect annual certificates or real-time usage.
+  candidates_seen: 67
+  urls_kept: 25
+  urls_dropped: 42
+  urls_omitted: 0
+  omitted: []
+  scorer_rationale: 'The candidates were evaluated based on their relevance to each
+    of the five sub-questions related to the claim about US data centers'' ''100%
+    renewable'' energy claims. Kept candidates scored **>= 3** on at least one sub-question,
+    with preference given to primary and secondary sources over tertiary or forum-based
+    sources. Here’s a detailed rationale:
+
+
+    - **Candidate 1**: Directly addresses **sq1** and **sq3**, discussing the shift
+    from RECs to PPAs, emphasizing the inadequacies of annual matching for true renewable
+    energy claims. **Score: 5**
+
+
+    - **Candidate 3**: Relevant to **sq1, sq3**, and **sq5** with Iron Mountain''s
+    transition to hourly 24/7 carbon-free energy matching and their goal by 2040.
+    **Score: 4**
+
+
+    - **Candidate 5**: Explains Meta’s methodology under **sq1** and **sq3**, detailing
+    renewable energy matching mechanisms and third-party audit validation. **Score:
+    4**
+
+
+    - **Candidate 6**: Addresses **sq1** and **sq2** superficially, though lacks granular
+    insights. **Score: 3**
+
+
+    - **Candidate 8**: Focuses on **sq1** and **sq3** with reliable 100% renewable
+    energy claims backed by hydropower and heat reuse. **Score: 4**
+
+
+    - **Candidate 11**: Emphasizes **sq1** and **sq2** directly, explaining RE100''s
+    reliance on annual matching, distinguishing it from true 24/7 matching. **Score:
+    5**
+
+
+    - **Candidate 12**: Discusses Iron Mountain''s progress in **sq1**, **sq3**, and
+    indirectly **sq5** regarding revisions towards time-matched sustainability claims.
+    **Score: 4**
+
+
+    - **Candidate 20**: Covers **sq1** and **sq3**, delineating limitations of RECs
+    and supporting PPAs for reliable, physical renewable energy. **Score: 4**
+
+
+    - **Candidate 21**: Tied to **sq1** and **sq3** by suggesting 24/7 hourly renewable
+    matching as the solution to avoid misleading claims. **Score: 4**
+
+
+    - **Candidate 22**: Analysis of granularity of RECs under **sq1** and **sq3**,
+    and gaps in existing match tracking. **Score: 4**
+
+
+    - **Candidate 23**: Directly relevant to **sq1** and **sq3** by detailing regional
+    timestamped RECs'' attributes, facilitating granular tracking. **Score: 5**
+
+
+    - **Candidate 24**: Addresses **sq1**, **sq2**, and **sq3** with EPA context,
+    reflecting the challenges and the need for real-time tracking of energy usage.
+    **Score: 4**
+
+
+    - **Candidate 25**: Summarizes **sq1** and **sq3**, emphasizing Google’s expanded
+    reliance on fitting methodologies of renewable purchasing, yet lacks unique substantiation
+    on revisions (**sq5**). **Score: 3**
+
+
+    - **Candidate 28**: Valuable insights on **sq1**, **sq2**, and **sq3** by examining
+    a real-time matching partnership with Microsoft for cleaner carbon footprint evaluations.
+    **Score: 5**
+
+
+    - **Candidate 39-57**: High-relevance with clearly outlined derivations across
+    **sq1**, **sq4**, and **sq5**. For instance, **Candidate 39** and **Candidate
+    52** delve into Ceci''s original discrepancies between/protests, disclosing significant
+    industry-wide denouncements of annual matching methodologies with takeaways on
+    revisions/audits. All scores are **5**
+
+
+    Candidates like **Candidate 2**, **7**, **9**, and **10** were **dropped**, scored
+    **1 or 2**, due to being tangential to the U.S. focus, missing specifics pertinent
+    to stakeholder audits, or adhering purely to advocacy contexts.
+
+
+    Overall, candidates with specific, formal discussions on accountability frameworks,
+    relaying their scores and absence relevance in the context neutral to **sq5**.
+    Adherence to examining theoretical frameworks was scrutinized strictly, ensuring
+    assessments met evidence elloes:'
+  urls_after_blocklist: 25
+sub_questions:
+- id: sq1
+  question: What definitions or methodologies do US data center providers use to claim
+    '100% renewable energy' in their sustainability reports?
+  rationale: Understanding the methodological basis for '100% renewable' claims is
+    critical to assessing whether they rely on annual averaging or real-time matching.
+  kind: coverage
+  queries:
+  - '''100% renewable energy'' data center sustainability report methodology'
+  citations:
+  - 2026/operating-sustainably
+  - 2026/ironmountain-sustainability
+  - 2025/re100-technical-criteria
+  - 2026/the-dirty-math-behind-100-renewable
+  - 2026/846439
+  - 2025/solar-energy-data-centers
+  - 2026/microsoft-may-abandon-its-clean-energy-powered-data-centre-targets
+  - 2025/red-states-probe-tech-companies-renewable-energy-claims-2
+  snippet_only:
+  - 2026/meta-leaves-re100-clean-energy-gas-ai-data-centres
+  - 2026/247-hourly-matching-electricity
+- id: sq2
+  question: Are there third-party certifications (e.g., RE100, EPA Green Power Partner)
+    for US data centers that specify whether their renewable energy claims are hourly
+    or annually matched?
+  rationale: Third-party certifications often impose strict standards for renewable
+    energy reporting, providing independent validation of claims.
+  kind: coverage
+  queries:
+  - RE100 certification data centers hourly renewable energy sourcing
+  - Google EPA renewable energy certificates real-time matching
+  citations:
+  - 2026/operating-sustainably
+  - 2025/re100-technical-criteria
+  - 2025/solar-energy-data-centers
+  - 2026/microsoft-may-abandon-its-clean-energy-powered-data-centre-targets
+  - 2026/247-hourly-matching-electricity
+  snippet_only: []
+- id: sq3
+  question: Do any US data center operators disclose the source of their renewable
+    energy (e.g., on-site solar/wind, purchased renewable energy certificates), and
+    what mechanisms do they use to ensure real-time financial or physical matching?
+  rationale: Direct disclosures from operators clarify whether their renewable claims
+    rely on physical infrastructure or financial instruments like REC requests.
+  kind: coverage
+  queries:
+  - AWS wind solar renewable energy procurement disclosures
+  - US data center ESG reports renewable energy hour-by-hour verification
+  citations:
+  - 2026/operating-sustainably
+  - 2025/solar-energy-data-centers
+  - 2026/microsoft-may-abandon-its-clean-energy-powered-data-centre-targets
+  - 2026/247-hourly-matching-electricity
+  snippet_only:
+  - 2026/ironmountain-sustainability
+- id: sq4
+  question: What do peer-reviewed studies or industry analyses say about discrepancies
+    between data center renewable energy claims and actual real-time grid power sources?
+  rationale: Academic or industry research may highlight gaps between claims and practice,
+    offering objective counter-evidence to marketing statements.
+  kind: coverage
+  queries:
+  - data center renewable energy claims vs actual grid sourcing studies
+  citations:
+  - 2026/the-dirty-math-behind-100-renewable
+  - 2026/846439
+  - 2026/meta-leaves-re100-clean-energy-gas-ai-data-centres
+  - 2025/red-states-probe-tech-companies-renewable-energy-claims-2
+  snippet_only: []
+- id: sq5
+  question: Have any US data centers retracted or revised their '100% renewable' claims
+    after third-party audits, regulatory scrutiny, or technical reports exposing inconsistencies?
+  rationale: Retractions or revisions serve as direct counter-evidence to the claim
+    of alignment between certificates and real-time usage.
+  kind: counter-evidence
+  queries:
+  - data center retract 100% renewable certification audit findings
+  citations:
+  - 2026/the-dirty-math-behind-100-renewable
+  - 2026/846439
+  - 2026/microsoft-may-abandon-its-clean-energy-powered-data-centre-targets
+  - 2026/meta-leaves-re100-clean-energy-gas-ai-data-centres
+  snippet_only:
+  - 2026/operating-sustainably
+  - 2026/ironmountain-sustainability
+  - 2025/red-states-probe-tech-companies-renewable-energy-claims-2
+sources_consulted:
+- id: 2026/operating-sustainably
+  url: https://datacenters.google/operating-sustainably
+  title: Driving Sustainable Innovation for Society
+  ingested: true
+  written: true
+  quotes:
+  - text: We set “moonshots” — environmental ambitions that may seem impossible at
+      the time we set them, but pursuing these moonshots can lead to significant,
+      systemic change that might not otherwise be achieved.
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  - text: Water cooling is an energy-efficient way to remove heat, and is often a
+      more sustainable option compared to other cooling methods such as chillers or
+      air conditioning.
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  - text: Our moonshot is to power our operations with carbon-free energy, every hour
+      of every day, on every grid where we operate.
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  acquisition:
+    stage: research
+    origin: tavily
+    query: US data center ESG reports renewable energy hour-by-hour verification
+- id: 2026/ironmountain-sustainability
+  url: https://www.ironmountain.com/data-centers/sustainability
+  title: Sustainability & Green Data Centers at Iron Mountain
+  ingested: true
+  written: true
+  quotes:
+  - text: '"Powering progress. Protecting the planet with 100% matched renewable energy."'
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  - text: '"We were the first colocation provider to become a Climate Pledge Signatory,
+      as well as a signatory of the Climate Neutral Data Center Pact,"'
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  - text: '"Our sustainability framework addresses every aspect of our operations,
+      from energy consumption to supply chain responsibility."'
+    found: null
+    checked_against: not-rechecked
+    passage: null
+  acquisition:
+    stage: research
+    origin: tavily
+    query: '''100% renewable energy'' data center sustainability report methodology'
+- id: 2025/re100-technical-criteria
+  url: https://greencalculus.com/standards/re100-technical-criteria
+  title: RE100 Technical Criteria
+  ingested: true
+  written: true
+  archive:
+    status: found
+  quotes:
+  - text: 'The **RE100 Technical Criteria** define a credible corporate renewable-electricity
+      claim: source 100% of consumption from qualifying renewables by a self-selected
+      target year, and evidence every claim with Energy Attribute Certificates retired
+      in the same market as the consumption.'
+    found: true
+    checked_against: page
+    passage: 'MasterBrain v2026.299 · updated 15 Nov 2026 Quick Answer The **RE100
+      Technical Criteria** define a credible corporate renewable-electricity claim:
+      source 100% of consumption from qualifying renewables by a self-selected target
+      year, and evidence every claim with [Energy Attribute Certificates](https://greencalculus.com/glossary/energy-attribute-certificates/)
+      retired in the same market as the consumption. RE100 is the global corporate
+      [renewable electricity](https://greencalculus.com/glossary/renewable-energy/)'
+  - text: 'The five core requirements: (1) sourcing from qualifying renewable technologies,
+      (2) evidencing via retired EACs, (3) sourcing from within the operative market
+      boundary, (4) honouring the vintage rule, and (5) a 15-year asset-age rule with
+      a 15% exemption ceiling.'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: From 1 January 2024, at least 85% of procured renewable electricity must
+      come from assets commissioned or repowered within the preceding 15 years.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  acquisition:
+    stage: research
+    origin: tavily
+    query: RE100 certification data centers hourly renewable energy sourcing
+- id: 2026/the-dirty-math-behind-100-renewable
+  url: https://www.artificialintelligencemadesimple.com/p/the-dirty-math-behind-100-renewable
+  title: The Dirty Math Behind '100% Renewable' AI Data Centers
+  ingested: true
+  written: true
+  archive:
+    status: found
+  quotes:
+  - text: Google acknowledged that its 'moonshot' climate goals are becoming harder
+      to achieve as its AI infrastructure grows faster than the grid decarbonizes.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: '"the demand for data center electricity will increase from 22% in 2024
+      to 31% by 2034." — Ireland Commission for Regulation of Utilities'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: '"100% renewable can describe several very different things: annual matching,
+      not necessarily real-time clean power usage."'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  acquisition:
+    stage: research
+    origin: tavily
+    query: data center retract 100% renewable certification audit findings
+- id: 2026/846439
+  url: https://www.techtarget.com/news/What-Metas-RE100-exit-means-for-techs-clean-energy-commitments/846439
+  title: How Meta's Exit From RE100 Highlights Tensions in Tech’s Clean-Energy Pledges
+  ingested: true
+  written: true
+  archive:
+    status: failed
+    error: 'Wayback save failed (ReadTimeout): '
+  quotes:
+  - text: '"This doesn''t mean Meta has stopped investing in renewables." - Boris
+      Kolev, global head of technology at JA Worldwide'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: Meta leaving RE100 while still claiming to be 100% clean is greenwashing.
+    found: true
+    checked_against: page
+    passage: its coal-powered data center is clean, although nothing new has been
+      built and the grid has not changed, Roling said. > Meta leaving RE100 while
+      still claiming to be 100% clean is greenwashing. > > Matthew Roling > > Executive
+      Director and Assistant Clinical Professor, Northwestern Kellogg School of Management
+  acquisition:
+    stage: research
+    origin: tavily
+    query: data center retract 100% renewable certification audit findings
+- id: 2025/solar-energy-data-centers
+  url: https://ratedpower.com/blog/solar-energy-data-centers
+  title: 'Green by design: How solar energy is shaping the future of data centers'
+  ingested: true
+  written: true
+  archive:
+    status: found
+  quotes:
+  - text: Global electricity use from data centers could double by 2026, reaching
+      over 1,000 TWh annually.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: Major tech companies like Google and Amazon are investing billions in solar
+      energy to fulfill their ESG commitments.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: Corporate clean energy buying surged in 2021, with Amazon securing 6.2 GW
+      of renewables through PPAs.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: Microsoft started testing 24/7 sourcing in Sweden in 2020 through a pilot
+      PPA with Vattenfall.
+    found: true
+    checked_against: page
+    passage: agreement to help power its Dutch operations, bringing its hourly clean
+      energy match rate in the Netherlands to 90%. Microsoft started testing 24/7
+      sourcing in Sweden in 2020 through a pilot PPA with Vattenfall. It now works
+      with Google on the [Granular Certificate Trading
+  - text: The EU’s revised Energy Efficiency Directive requires operators to monitor
+      and report the energy performance of their facilities annually.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  acquisition:
+    stage: research
+    origin: tavily
+    query: data center renewable energy claims vs actual grid sourcing studies
+- id: 2026/microsoft-may-abandon-its-clean-energy-powered-data-centre-targets
+  url: https://energynow.com/2026/05/microsoft-may-abandon-its-clean-energy-powered-data-centre-targets
+  title: Microsoft May Abandon Its Clean Energy-Powered Data Centre Targets
+  ingested: true
+  written: true
+  archive:
+    status: found
+  quotes:
+  - text: '"In the race to get data centres up and running as soon as possible, clean
+      energy targets are out of the window."'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: gas seems to be the fuel of choice.
+    found: true
+    checked_against: page
+    passage: at Netflix Inc., who is now the managing director of the carbon policy
+      and markets initiative at High Tide Foundation. Instead, "gas seems to be the
+      fuel of choice." ![qw data centers are guzzling up gas in the us gas
+  - text: '"What’s needed now is a broader reckoning... on what credible climate commitments
+      look like in an era of behind-the-meter gas and exponential AI demand."'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  acquisition:
+    stage: research
+    origin: tavily
+    query: data center retract 100% renewable certification audit findings
+- id: 2026/meta-leaves-re100-clean-energy-gas-ai-data-centres
+  url: https://thenextweb.com/news/meta-leaves-re100-clean-energy-gas-ai-data-centres
+  title: Meta Leaves RE100 Clean Energy Initiative Over Gas-Powered AI Data Centers
+  ingested: true
+  written: true
+  archive:
+    status: found
+  quotes:
+  - text: Meta has withdrawn from RE100, the global clean energy initiative, after
+      the Climate Group confirmed the company can no longer meet the programme’s technical
+      criteria.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: Meta committed to building 10 natural gas plants to power its Hyperion AI
+      data center campus in Louisiana, valued at over $200 billion.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: RE100 requires members to source 100 percent of their electricity from renewable
+      sources, but Meta’s gas commitments created 'structural incompatibility' with
+      continued membership.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: Meta still claims to match its electricity usage with '100 percent clean
+      and renewable energy' through certificate purchases, criticized as 'paper compliance'.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: 'Meta’s departure underscores a tension in the AI industry: rapid power
+      demands outpacing renewable supply, making gas the default bridge fuel.'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  acquisition:
+    stage: research
+    origin: tavily
+    query: data center retract 100% renewable certification audit findings
+- id: 2026/247-hourly-matching-electricity
+  url: https://www.epa.gov/green-power-markets/247-hourly-matching-electricity
+  title: 24/7 Hourly Matching of Electricity
+  ingested: true
+  written: true
+  archive:
+    status: found
+  quotes:
+  - text: 24/7 hourly matching seeks to drive investments in the technologies required
+      to realize a zero-carbon electricity grid by optimizing carbon-free electricity
+      procurement from a time and location perspective.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: The matching of electricity generation and consumption on a 24/7 basis seeks
+      to significantly reduce power sector emissions and provide electricity from
+      zero-emitting resources 24 hours a day.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  acquisition:
+    stage: research
+    origin: tavily
+    query: Google EPA renewable energy certificates real-time matching
+- id: 2025/red-states-probe-tech-companies-renewable-energy-claims-2
+  url: https://www.eenews.net/articles/red-states-probe-tech-companies-renewable-energy-claims-2
+  title: Red States Probe Tech Companies’ Renewable Energy Claims
+  ingested: true
+  written: true
+  archive:
+    status: found
+  quotes:
+  - text: '"When big tech companies claim to use 100 percent renewable energy, they
+      pressure utilities to move away from fossil-fuel-generated baseload power to
+      attract or retain big tech data center development."'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: '"The states alleged the tech giants are using ‘environmental accounting
+      gimmicks’ to claim 100 percent reliance on renewables."'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: '"The state attorneys general accused the four companies of engaging in
+      a ''shell game'' by purchasing unbundled renewable energy certificates (RECs)."'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  acquisition:
+    stage: research
+    origin: tavily
+    query: data center retract 100% renewable certification audit findings
+audit:
+  analyst_verdict: mostly-true
+  auditor_verdict: 'true'
+  analyst_confidence: high
+  auditor_confidence: high
+  verdict_agrees: false
+  confidence_agrees: true
+  needs_review: false
+  auditor_reasoning: Multiple independent sources explain that the common practice
+    for data center operators is to achieve "100% renewable" status by purchasing
+    and retiring renewable energy certificates (RECs) that match annual electricity
+    consumption, rather than by ensuring renewable generation hour‑by‑hour. The RE100
+    Technical Criteria (Source 3) defines the claim as based on Energy Attribute Certificates
+    and allows annual matching. The article "The Dirty Math Behind '100% Renewable'
+    AI Data Centers" (Source 4) documents that Google, Microsoft, Meta and others
+    rely on annual renewable matching while their hourly carbon‑free alignment is
+    much lower (e.g., 65% for Google). EPA’s description of 24/7 hourly matching (Source
+    9) highlights that hourly matching is a newer, optional method, implying most
+    current claims follow the older annual approach. Iron Mountain’s sustainability
+    statement (Source 2) mentions "100% matched renewable energy" without hourly detail,
+    consistent with certificate‑based accounting.
+  evidence_gaps:
+  - The claim is not directly addressed by every individual data‑center operator’s
+    public report (e.g., Google’s own statement in Source 1 emphasizes hourly carbon‑free
+    goals but does not detail certificate use). However, the collective evidence from
+    industry standards and analyses suffices to support the overall assertion.
+  needs_review_reasons: []
+  pipeline_verdict: mostly-true
+  pipeline_confidence: high
+  rule_applied: same-side-weaker
+human_review:
+  reviewed_at: null
+  reviewer: null
+  notes: null
+  pr_url: null
+analyst_record:
+  title: Data centers' "100% renewable" claims mean certificates matched to a year's
+    use, not renewable power hour by hour
+  seo_title: Data centers rely on RECs, not hourly
+  verdict: mostly-true
+  takeaway: Most "100% renewable" data‑center claims are based on annual certificate
+    matching, not on hour‑by‑hour clean‑energy use.
+  cap_rationale: null
+  uncited_by_title:
+  - 2026/ironmountain-sustainability
