@@ -411,7 +411,7 @@ const resources = defineCollection({
     title: z.string(),
     description: z.string().max(200),
     pubDate: z.coerce.date(),
-    layout: z.enum(['article', 'matrix', 'guide', 'tool']).default('article'),
+    layout: z.enum(['article', 'matrix', 'list', 'tool']).default('article'),
     wallpaper: z.enum(['default', 'ai-safety', 'responsible-ai', 'none']).default('default'),
     topics: z.array(z.enum([
       'ai-literacy', 'ai-safety', 'consumer-guide', 'responsible-ai',
@@ -529,4 +529,56 @@ const watchPlaylists = defineCollection({
   schema: watchPlaylistSchema,
 });
 
-export const collections = { sources, claims, entities, criteria, resources, writing, actions, watchPlaylists };
+/**
+ * One item of an operator-curated list: src/content/lists/<list>/items/<slug>.md.
+ * The list's own file (<list>/list.md, global criteria and research notes) sits
+ * outside this glob; the curated-list skill reads it. Only the operator sets
+ * `published`, so the build refuses one without an approval date.
+ */
+const listItems = defineCollection({
+  loader: glob({ pattern: '*/items/*.md', base: 'src/content/lists' }),
+  schema: ({ image }) => z.object({
+    title: z.string().min(1),
+    subtitle: z.string().optional(),
+    state: z.enum(['not-researched', 'researched', 'published']),
+    order: z.number().int(),
+    criteria: z.array(z.string().min(1)).default([]),
+    images: z.array(z.object({
+      src: image(),
+      alt: z.string().min(1),
+      credit: z.string().min(1),
+      caption: z.string().optional(),
+    })).default([]),
+    sources: z.array(z.object({
+      url: httpUrl,
+      title: z.string().min(1),
+      quote: z.string().min(1),
+      accessed: z.coerce.date(),
+      /** The page's own published or updated date, when it shows one. */
+      date: z.coerce.date().optional(),
+    })).default([]),
+    evaluation: z.array(z.object({
+      criterion: z.string().min(1),
+      result: z.enum(['pass', 'fail', 'unsure']),
+      note: z.string().min(1),
+    })).default([]),
+    checked: z.coerce.date().optional(),
+    approved: z.coerce.date().optional(),
+  }).superRefine((d, ctx) => {
+    const need = (ok: boolean, path: string, message: string) => {
+      if (!ok) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [path], message });
+    };
+    if (d.state !== 'not-researched') {
+      need(!!d.checked, 'checked', `${d.state} needs a checked date`);
+      need(d.evaluation.length > 0, 'evaluation', `${d.state} needs an evaluation`);
+    }
+    if (d.state === 'published') {
+      need(!!d.approved, 'approved', 'published needs the operator\'s approval date');
+      need(d.sources.length > 0, 'sources', 'published needs at least one source');
+    } else {
+      need(!d.approved, 'approved', 'only a published item carries an approval date');
+    }
+  }),
+});
+
+export const collections = { sources, claims, entities, criteria, resources, writing, actions, watchPlaylists, listItems };

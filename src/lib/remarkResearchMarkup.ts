@@ -5,16 +5,17 @@ import { fileURLToPath } from 'node:url';
  * Remark plugin: research Markdown reaches the page as text and ordinary
  * links only.
  *
- * Files under `research/` are written by the pipeline's LLM agents from
- * third-party pages, so their text is data, never markup. Astro renders raw
- * HTML in Markdown by default, which would let a `<script>`, an `<img
- * onerror>` or a `[link](javascript:...)` in that text run on the live site.
- * This plugin drops raw HTML nodes and unwraps or drops links, images and
- * link definitions whose target is not http(s), mailto or relative.
+ * Files under `research/` and curated list items under `src/content/lists/`
+ * are written by LLM agents from third-party pages, so their text is data,
+ * never markup. Astro renders raw HTML in Markdown by default, which would
+ * let a `<script>`, an `<img onerror>` or a `[link](javascript:...)` in that
+ * text run on the live site. This plugin drops raw HTML nodes and unwraps or
+ * drops links, images and link definitions whose target is not http(s),
+ * mailto or relative.
  *
- * Other Markdown (`src/content/`) is written by people and keeps raw HTML.
- * A file whose path is unknown is treated as research, because the claims
- * loader renders through the loader API and "unknown" must fail safe.
+ * Other Markdown in `src/content/` is written by people and keeps raw HTML.
+ * A file whose path is unknown is treated as agent-written, because the
+ * claims loader renders through the loader API and "unknown" must fail safe.
  */
 
 interface MdNode {
@@ -29,13 +30,21 @@ interface MdFile {
 
 const SAFE_SCHEMES = new Set(['http', 'https', 'mailto']);
 // Anchored on this file, not the working directory, so a build started from
-// another directory still recognizes research files.
-const RESEARCH_DIR = fileURLToPath(new URL('../../research/', import.meta.url));
+// another directory still recognizes agent-written files.
+const AGENT_DIRS = [
+  fileURLToPath(new URL('../../research/', import.meta.url)),
+  fileURLToPath(new URL('../content/lists/', import.meta.url)),
+];
 
-export function isResearchFile(file: MdFile): boolean {
-  if (!file.path) return true;
-  const rel = relative(RESEARCH_DIR, file.path);
+function isUnder(dir: string, path: string): boolean {
+  const rel = relative(dir, path);
   return rel !== '' && !rel.startsWith('..') && !rel.startsWith(sep);
+}
+
+export function isAgentWrittenFile(file: MdFile): boolean {
+  if (!file.path) return true;
+  const path = file.path;
+  return AGENT_DIRS.some((dir) => isUnder(dir, path));
 }
 
 /** True for relative targets, fragments, and http(s)/mailto. */
@@ -66,6 +75,6 @@ function clean(parent: MdNode): void {
 
 export default function remarkResearchMarkup() {
   return (tree: MdNode, file: MdFile): void => {
-    if (isResearchFile(file)) clean(tree);
+    if (isAgentWrittenFile(file)) clean(tree);
   };
 }

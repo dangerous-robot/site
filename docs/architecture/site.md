@@ -37,7 +37,7 @@ The `claims` collection uses a custom loader (`claims-with-audit`) that reads ea
 
 The `criteria` collection uses a `file()` loader, loading all entries from a single YAML file rather than individual Markdown files.
 
-The `resources` collection holds editorial articles for the `/resources/` section (decision tools, comparison articles, reference guides). Its schema is independent of the research collections: it carries a layout discriminator (`article | matrix | guide | tool`), a wallpaper variant, a small resources-scoped `topics` enum (`ai-literacy`, `ai-safety`, `consumer-guide`, `responsible-ai`), and an optional `data` payload that is validated per layout at render time. See AGENTS.md "Editorial content" section for the boundary between `research/` and `src/content/resources/`.
+The `resources` collection holds editorial articles for the `/resources/` section (decision tools, comparison articles, reference guides). Its schema is independent of the research collections: it carries a layout discriminator (`article | matrix | list | tool`), a wallpaper variant, a small resources-scoped `topics` enum (`ai-literacy`, `ai-safety`, `consumer-guide`, `responsible-ai`), and an optional `data` payload that is validated per layout at render time. See AGENTS.md "Editorial content" section for the boundary between `research/` and `src/content/resources/`.
 
 The `watchPlaylists` collection feeds `/watch`; see [Watch page data](#watch-page-data).
 
@@ -67,6 +67,12 @@ src/content/resources/
   responsible-ai.md
   should-i.md
   turn-off-ai.md
+
+src/content/lists/            # operator-curated lists (curated-list skill)
+  turn-off-ai/
+    list.md                    # global criteria and research notes; not rendered
+    items/<slug>.md            # one item each; state not-researched | researched | published
+    items/images/
 
 src/content/writing/
   why-dangerous-robot-exists.md
@@ -165,7 +171,7 @@ The detail route at `/resources/[...slug]` reads the entry's `layout` discrimina
 |-----------|----------------------------------------------------------------------------------|---------------------|
 | `article` | Plain Markdown body (with optional embedded components like `Lightbox`)          | `ai-safety.md`      |
 | `matrix`  | `<ResponsibleAIMatrix>` reading `data` (products, dimensions, cells, footnotes)  | `responsible-ai.md` |
-| `guide`   | `<TurnOffGuide>` reading `data.platforms` + sticky pill nav, FAQ JSON-LD         | `turn-off-ai.md`    |
+| `list`    | `<CuratedList>` reading the `listItems` named by `data.list`: published items in `order` (dev server also shows researched ones), sticky pill nav, ItemList JSON-LD | `turn-off-ai.md`    |
 | `tool`    | `<ShouldIDecisionTree>` (vanilla JS, module-scoped script)                       | `should-i.md`       |
 
 Each layout still accepts a Markdown body slot for prose intro/outro. The layout-specific `data` payload lives in frontmatter as a typed-but-unvalidated `unknown`; per-layout components do their own runtime shape checks.
@@ -204,7 +210,7 @@ The thesis text on the page is in the `dangers` array and the markup; it is exce
 
 `/writing` lists posts newest first; `/writing/[...slug]` renders one post with a byline ("Written by {author}", or "Written by {author}, with AI assistance" when the post's `ai_assisted` flag is on; publish date; optional updated date). Both read posts through `getPosts()` in `src/lib/writing.ts`, which keeps drafts in dev (shown with a "Draft" tag) and drops them from production builds. `/writing/rss.xml` uses `@astrojs/rss` and never includes drafts, even in dev. `Base.astro` advertises the feed with a `<link rel="alternate" type="application/rss+xml">` in `<head>` on every page.
 
-**Sveltia CMS admin.** `/admin` is not an Astro route: it is two static files in `public/admin/`. `index.html` loads Sveltia CMS from unpkg (marked `noindex`), and `config.yml` defines three collections mirroring the Zod schemas: `writing` (media in `public/images/writing`), `actions` (labelled Petitions; same media folder) and `resources`, which lists only `layout: article` entries (media in `public/images/resources`); the matrix, guide and tool entries are edited by hand. `robots.txt` disallows `/admin/`.
+**Sveltia CMS admin.** `/admin` is not an Astro route: it is two static files in `public/admin/`. `index.html` loads Sveltia CMS from unpkg (marked `noindex`), and `config.yml` defines three collections mirroring the Zod schemas: `writing` (media in `public/images/writing`), `actions` (labelled Petitions; same media folder) and `resources`, which lists only `layout: article` entries (media in `public/images/resources`); the matrix, list and tool entries are edited by hand. `robots.txt` disallows `/admin/`.
 
 - **Local-repository workflow (works now).** With the dev server running, open `http://localhost:4321/admin/index.html` in Chrome (the bare `/admin/` path 404s under Astro dev), choose "Work with Local Repository", and pick the repo root. Edits are written to `src/content/writing/` or `src/content/resources/` (images under `public/images/`) on disk; nothing is committed.
 - **Production login (not set up).** The `github` backend needs the sveltia-cms-auth OAuth worker deployed on Cloudflare Workers and `backend.base_url` set in `config.yml`.
@@ -337,7 +343,7 @@ All in `public/`, 512x512 PNG:
 npm run build     # runs `astro build`
 ```
 
-Produces a `dist/` directory containing static HTML, CSS, JS, and assets. There are no framework islands (no `client:` directives). Client-side behavior comes from vanilla `<script>` blocks in a dozen or so components and pages (`FilterBar`, `FacetBar`, `ShouldIDecisionTree`, `TurnOffGuide`, `A11yControl`, the homepage hamburger menu, and others), which Astro bundles as module-scoped scripts.
+Produces a `dist/` directory containing static HTML, CSS, JS, and assets. There are no framework islands (no `client:` directives). Client-side behavior comes from vanilla `<script>` blocks in a dozen or so components and pages (`FilterBar`, `FacetBar`, `ShouldIDecisionTree`, `CuratedList`, `A11yControl`, the homepage hamburger menu, and others), which Astro bundles as module-scoped scripts.
 
 The `public/CNAME` file is copied as-is to `dist/CNAME` during the build, which GitHub Pages needs for custom domain routing.
 

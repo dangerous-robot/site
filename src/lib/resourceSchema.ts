@@ -38,54 +38,10 @@ export function collectFreshestDate(value: unknown): string | undefined {
   return new Date(Math.max(...dates)).toISOString();
 }
 
-interface PlatformSubSection {
-  title?: string;
-  steps?: string[];
-}
-
-interface Platform {
-  name?: string;
-  context?: string;
-  where_it_shows?: string;
-  steps?: string[];
-  sub_sections?: PlatformSubSection[];
-}
-
 interface MatrixProduct {
   key?: string;
   name?: string;
   url?: string;
-}
-
-function buildHowToSections(platforms: Platform[]): Record<string, unknown>[] {
-  return platforms.map((platform) => {
-    const stepEntries: Record<string, unknown>[] = [];
-
-    if (Array.isArray(platform.sub_sections) && platform.sub_sections.length > 0) {
-      for (const sub of platform.sub_sections) {
-        const steps = Array.isArray(sub.steps) ? sub.steps : [];
-        for (const text of steps) {
-          stepEntries.push({
-            '@type': 'HowToStep',
-            name: sub.title || platform.name || 'Step',
-            text,
-          });
-        }
-      }
-    } else if (Array.isArray(platform.steps)) {
-      for (const text of platform.steps) {
-        stepEntries.push({ '@type': 'HowToStep', text });
-      }
-    }
-
-    const section: Record<string, unknown> = {
-      '@type': 'HowToSection',
-      name: platform.name,
-      itemListElement: stepEntries,
-    };
-    if (platform.context) section.description = platform.context;
-    return section;
-  });
 }
 
 function buildMatrixItemList(products: MatrixProduct[]): Record<string, unknown> {
@@ -103,13 +59,14 @@ function buildMatrixItemList(products: MatrixProduct[]): Record<string, unknown>
   };
 }
 
-export function buildResourceSchema(entry: ResourceEntry): Record<string, unknown> {
+/** `freshest`: a modified date the entry's own data cannot show, such as a list layout's newest item check. */
+export function buildResourceSchema(entry: ResourceEntry, freshest?: Date): Record<string, unknown> {
   const { title, description, layout, pubDate } = entry.data;
   const data = entry.data.data as Record<string, unknown> | undefined;
 
   const url = `${SITE_ORIGIN}/resources/${entry.id}/`;
   const datePublished = pubDate.toISOString();
-  const dateModified = collectFreshestDate(data) ?? datePublished;
+  const dateModified = freshest?.toISOString() ?? collectFreshestDate(data) ?? datePublished;
 
   const base: Record<string, unknown> = {
     '@context': 'https://schema.org',
@@ -132,17 +89,6 @@ export function buildResourceSchema(entry: ResourceEntry): Record<string, unknow
         browserRequirements: 'Requires JavaScript',
         operatingSystem: 'Any',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-      };
-    }
-
-    case 'guide': {
-      const platforms = Array.isArray(data?.platforms) ? (data!.platforms as Platform[]) : [];
-      return {
-        ...base,
-        '@type': 'HowTo',
-        name: title,
-        mainEntityOfPage: url,
-        step: buildHowToSections(platforms),
       };
     }
 

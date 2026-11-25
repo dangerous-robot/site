@@ -67,10 +67,12 @@ The repo carries two distinct content surfaces. Keep them separate.
 |---------|----------|------------|------------------|------------|
 | Research | `research/` | Pipeline-managed (claims, entities, sources, criteria written by the agent pipeline + operator review) | `src/content.config.ts` (`claims`, `sources`, `entities`, `criteria`) | `/research/*` |
 | Editorial | `src/content/resources/` | Hand-authored Markdown articles, comparison matrices, decision tools, how-to guides | `src/content.config.ts` (`resources`) | `/resources/*` |
+| Editorial (curated lists) | `src/content/lists/` | Items researched by an agent through the `curated-list` skill; the operator approves each item before it publishes | `src/content.config.ts` (`listItems`) | The resource page that names the list (`layout: list`) |
 
 **Boundary rules:**
 
 - Pipeline agents (`dr` commands, the `pipeline/` Python packages) only write under `research/`. They do not touch `src/content/resources/`.
+- Curated lists are editorial content (decided 2026-11-25), though an agent writes them: they follow the site's license and release rules and stay with the site if research moves out. Their Markdown goes through the same safety filter as research (`src/lib/remarkResearchMarkup.ts`).
 - Editorial articles do not cite research claims by file path; if an article needs to reference a claim or source, it links to the rendered URL (`/research/claims/<slug>` etc.).
 - Editorial article frontmatter does not use the research `topics` taxonomy. It uses a separate, smaller resources-scoped enum (see below).
 - The boundary is also architectural: the research repo may eventually move to a separate Git repo. Editorial content stays with the site.

@@ -133,7 +133,7 @@ collections:
       - { name: body, label: Body, widget: markdown }
 
   # Mirrors the `resources` collection schema in src/content.config.ts, for
-  # `layout: article` entries only. Matrix, guide and tool entries carry a
+  # `layout: article` entries only. Matrix, list and tool entries carry a
   # structured `data` payload the admin cannot edit, so the filter hides them.
   - name: resources
     label: Resources

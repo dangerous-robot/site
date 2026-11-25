@@ -3,7 +3,8 @@ import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import { execSync } from 'node:child_process';
 import ResourcePage from '../../layouts/ResourcePage.astro';
-import TurnOffGuide from '../../components/TurnOffGuide.astro';
+import CuratedList from '../../components/CuratedList.astro';
+import { listDataSchema } from '../../lib/listSchema';
 import ResponsibleAIMatrix from '../../components/ResponsibleAIMatrix.astro';
 import ResponsibleAISummary from '../../components/ResponsibleAISummary.astro';
 import ResponsibleAIExcluded from '../../components/ResponsibleAIExcluded.astro';
@@ -33,7 +34,16 @@ const { entry } = Astro.props;
 const { Content } = await render(entry);
 const { title, description, layout, wallpaper, data, noindex } = entry.data;
 
-const resourceSchema = buildResourceSchema(entry);
+const listData = layout === 'list' ? listDataSchema.parse(data) : undefined;
+
+// A list page changes when an item is re-checked, so its newest published check is the modified date.
+const listChecked = listData
+  ? (await getCollection('listItems', (e) => e.id.startsWith(`${listData.list}/items/`) && e.data.state === 'published'))
+      .map((e) => e.data.checked)
+      .filter((d): d is Date => !!d)
+      .sort((a, b) => b.getTime() - a.getTime())[0]
+  : undefined;
+const resourceSchema = buildResourceSchema(entry, listChecked);
 
 // Layout-specific data is typed as z.unknown() at the collection level so each
 // layout can validate its own shape here. Fail loudly: a schema error in a
@@ -70,10 +80,10 @@ if (layout === 'matrix') {
 >
   <script type="application/ld+json" set:html={jsonForScript(resourceSchema)} />
 
-  {layout === 'guide' && (
-    <TurnOffGuide data={data}>
+  {layout === 'list' && listData && (
+    <CuratedList list={listData.list} furtherReading={listData.further_reading}>
       <Content />
-    </TurnOffGuide>
+    </CuratedList>
   )}
 
   {layout === 'article' && (
