@@ -98,6 +98,21 @@ const { title, author, ai_assisted, pubDate, updatedDate, draft, crumbs, back, i
     margin-top: var(--space-2xl);
   }
 
+  /* A sentence of the post repeated large. The markup hides the copy from
+     screen readers (aria-hidden), which already read it in the paragraph. */
+  .post-body :global(.pullquote) {
+    margin: var(--space-2xl) 0;
+    padding: var(--space-lg) 0;
+    border-top: 2px solid var(--color-accent);
+    border-bottom: 2px solid var(--color-accent);
+    font-family: var(--font-heading);
+    font-style: italic;
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    line-height: 1.2;
+    color: var(--color-text-heading);
+    text-wrap: balance;
+  }
+
   .post-footer {
     margin-top: var(--space-2xl);
     padding-top: var(--space-md);

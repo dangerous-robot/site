@@ -22,13 +22,13 @@ off-voice lines on purpose.
 ## Documents
 | Glob | Doc and sections | Use |
 |---|---|---|
-| src/**, public/** | docs/mission-and-voice.md § "Voice" (rules 1 to 9), § "Mechanics" | rules |
+| src/**, public/** | docs/mission-and-voice.md § "Voice" (rules 1 to 10), § "Mechanics" | rules |
 | src/pages/**, src/content/** | docs/decisions.md:49 (the "Decided copy" bullet and its table), src/pages/values.astro | facts |
 
 ## Extra tells
 | ID | Tell | Severity | Source |
 |---|---|---|---|
-| DR1 | A forecast the site cannot evidence, or a generalization written as a finding ("The ones sharing the least usually have the most to hide"); a number with no source or as-of date | SEV-1 | mission-and-voice.md § Voice rule 2 |
+| DR1 | A forecast the site cannot evidence; a claim about what a company does or what the record shows, with no source ("The ones sharing the least usually have the most to hide"); a number with no source or as-of date. Not a finding: a position stated flat on a stance page (the homepage, Act, petitions, writing, Values), or a line quoted from the decided copy or the thesis post | SEV-1 | mission-and-voice.md § Voice rule 2 |
 | DR2 | A line that ranks one danger (individual or societal) above the other, or waves one off to make the other land | SEV-1 | mission-and-voice.md § Voice rule 5 |
 | DR3 | Ultimatum or countdown form: "act now", "before it's too late", "while you still can" | SEV-2 | mission-and-voice.md § Voice rule 3 |
 | DR4 | The reader written as a dupe or already beaten ("You've already handed over your life") | SEV-2 | mission-and-voice.md § Voice rule 4 |
@@ -45,4 +45,4 @@ off-voice lines on purpose.
 | ** | M1 (em dash) | never |
 | src/pages/index.astro | AT19 (staccato fragments) | off: one sentence per line in the hero, by decision (mission-and-voice.md § Mechanics) |
 | src/pages/privacy.astro | AT3 (list of what isn't) | off: legal lists are information |
-| src/pages/values.astro | DR1 (forecast or generalization with no source) | off: the page states the site's positions by design (mission-and-voice.md § Voice rule 2, editorial pages may take a side) |
+| src/pages/values.astro | DR1 (forecast or unsourced claim) | off: the page states the site's positions by design (mission-and-voice.md § Voice rule 2) |

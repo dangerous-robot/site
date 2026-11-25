@@ -57,6 +57,15 @@ collections:
       - { name: ai_assisted, label: AI assisted, widget: boolean, default: false, hint: On when AI drafted the text }
       - { name: draft, label: Draft, widget: boolean, default: false }
       - { name: tags, label: Tags, widget: list, required: false }
+      - name: petition_closed
+        label: Closed on
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+        required: false
+        # UTC keeps a date picked in Pacific time from saving as the previous day.
+        input_timezone: utc
+        hint: "The day signing stopped. The page then shows no sign form. Also close the petition row in the Worker (runbook, Petitions)."
       - { name: featured, label: Feature on homepage, widget: boolean, default: false, hint: "Shows this below the homepage hero. If several are on, the newest by publish date wins." }
       - name: image
         label: Image

@@ -364,6 +364,7 @@ Things a reader can do. Every action is a petition today, served at `/petitions/
 | `title`, `description`, `pubDate`, `updatedDate`, `author`, `ai_assisted`, `draft` | | | As for writing posts |
 | `petition` | string | yes | Slug of the petition row in the dr-api Worker |
 | `petition_statement` | string | no | The sentence signers put their name to; set large in the sign block |
+| `petition_closed` | date | no | The day signing stopped. The page, the petitions index and the flyer route then treat the petition as closed whatever the Worker answers (see [`petitions.md`](petitions.md)) |
 | `featured` | boolean | no | As for writing posts. A featured petition quotes `petition_statement` (its description when empty) and adds the count and sign button |
 
 **Draft behaviour.** `getActions()` in `src/lib/actions.ts` applies the same rule as writing: drafts render in dev and are dropped from production builds, including the homepage spotlight.

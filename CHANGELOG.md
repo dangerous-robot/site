@@ -8,6 +8,16 @@ What changed on Dangerous Robot in each release, newest first.
 
 A claim whose verdict changed shows a dated note on its page. See [Corrections](/corrections/).
 
+## Version 1.0.0-beta.12.1
+
+### Site
+
+- New: an [Act page](/act/) with four things you can do about AI safety.
+- New: a [petitions list](/petitions/) of AI safety petitions from other organizations, each with the date we last saw it open.
+- The Prohibit AI Self-Improvement Pledge is closed to new signatures. Its page stays up.
+- Act replaces Pledge in the menu.
+- [Why Dangerous Robot exists](/writing/why-dangerous-robot-exists/) repeats one sentence as a large quote.
+
 ## Version 1.0.0-beta.12 (November 24, 2026)
 
 ### Research pipeline

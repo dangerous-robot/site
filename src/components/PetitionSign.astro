@@ -6,10 +6,13 @@
 // names from it.
 import {
   CHECK_EMAIL_TEXT,
+  CLOSED_NOTE_TEXT,
   PETITION_API,
+  closeState,
   closedText,
   fetchPetitionState,
   formatCount,
+  signHeading,
   signatureWord,
   statusLabel,
 } from '../lib/petition';
@@ -23,8 +26,11 @@ interface Props {
   pageUrl: string;
   /** The printable flyer PDF, when one exists. */
   flyerHref?: string;
+  /** The action's `petition_closed` date: the block reads as closed whatever the Worker says. */
+  closedOn?: Date;
 }
 const { slug, statement, pageUrl, flyerHref } = Astro.props;
+const closedOn = Astro.props.closedOn?.toISOString();
 
 // The Worker refuses a sign-up without a bot check token, and the check needs scripts.
 const NO_SCRIPT_TEXT =
@@ -32,13 +38,16 @@ const NO_SCRIPT_TEXT =
 
 // Build-time snapshot for readers without JS. The Worker may be down or the
 // petition row not created yet; the build must not fail on that.
-const state = await fetchPetitionState(slug);
-const closed = state?.status === 'closed';
-const closedLine = state ? closedText(state) : '';
+const fetched = await fetchPetitionState(slug);
+const state = fetched && closeState(fetched, closedOn);
+// With no snapshot, the page's own closing date still closes the block.
+const status = state ?? (closedOn ? { status: 'closed' as const, closed_at: closedOn } : null);
+const closed = status?.status === 'closed';
+const closedLine = status ? closedText(status) : '';
 const names = state?.names ?? [];
 ---
-<section class="petition" data-slug={slug}>
-  <h2>Add your signature</h2>
+<section class="petition" data-slug={slug} data-closed-on={closedOn}>
+  <h2 data-sign-heading>{signHeading(closed)}</h2>
   {statement && <p class="petition-statement">{statement}</p>}
 
   <div class="petition-board">
@@ -52,9 +61,9 @@ const names = state?.names ?? [];
         {!state && <span class="sr-only" data-unavailable>Signature count unavailable</span>}
         <span class="petition-tally__unit" data-unit aria-hidden={state ? undefined : 'true'}>{signatureWord(state?.count ?? 0)}</span>
       </p>
-      <p class="petition-tally__status" hidden={!state}>
-        <span class="chip petition-tally__chip" data-status={state?.status} data-status-label>{state && statusLabel(state)}</span>
-        <time class="petition-tally__closed" data-closed-at datetime={state?.closed_at ?? undefined} hidden={!closedLine}>
+      <p class="petition-tally__status" hidden={!status}>
+        <span class="chip petition-tally__chip" data-status={status?.status} data-status-label>{status && statusLabel(status)}</span>
+        <time class="petition-tally__closed" data-closed-at datetime={status?.closed_at ?? undefined} hidden={!closedLine}>
           {closedLine}
         </time>
       </p>
@@ -62,6 +71,7 @@ const names = state?.names ?? [];
     </div>
 
     <div class="petition-sign">
+      <p class="petition-closed-note" data-closed-note hidden={!closed}>{CLOSED_NOTE_TEXT}</p>
       <form class="petition-form" method="post" action={`${PETITION_API}/petitions/${slug}/sign`} hidden={closed}>
         <label>
           <span>Name</span>
@@ -100,7 +110,7 @@ const names = state?.names ?? [];
         <button type="button" data-dialog-close>OK</button>
       </dialog>
 
-      <p class="petition-privacy">
+      <p class="petition-privacy" data-privacy hidden={closed}>
         We use your email to confirm your signature, and to send updates only if you ask for them. We never show it or share it. <a href="/privacy/#petitions">How we handle signatures</a>
       </p>
     </div>
@@ -122,9 +132,11 @@ const names = state?.names ?? [];
 <script>
   import {
     CHECK_EMAIL_TEXT,
+    closeState,
     closedText,
     fetchPetitionState,
     formatCount,
+    signHeading,
     signatureWord,
     statusLabel,
     TURNSTILE_SITE_KEY,
@@ -141,7 +153,7 @@ const names = state?.names ?? [];
 
   const section = document.querySelector<HTMLElement>('section.petition');
   if (section) {
-    const { slug } = section.dataset;
+    const { slug, closedOn } = section.dataset;
     const form = section.querySelector<HTMLFormElement>('.petition-form')!;
     const status = section.querySelector<HTMLElement>('.petition-status')!;
     const countEl = section.querySelector<HTMLElement>('[data-count]')!;
@@ -210,7 +222,13 @@ const names = state?.names ?? [];
       closedAt.dateTime = s.closed_at ?? '';
       closedAt.hidden = !closedAt.textContent;
       statusRow.hidden = false;
-      form.hidden = s.status === 'closed';
+      const isClosed = s.status === 'closed';
+      form.hidden = isClosed;
+      section!.querySelector<HTMLElement>('[data-sign-heading]')!.textContent = signHeading(isClosed);
+      section!.querySelector<HTMLElement>('[data-closed-note]')!.hidden = !isClosed;
+      section!.querySelector<HTMLElement>('[data-privacy]')!.hidden = isClosed;
+      // A petition that closed after the build still has its QR code and flyer link in the page.
+      if (isClosed) section!.querySelector('.petition-qr')?.remove();
 
       namesList.replaceChildren(
         ...s.names.map((name) => {
@@ -224,7 +242,7 @@ const names = state?.names ?? [];
       capRoll();
     }
 
-    fetchPetitionState(slug!).then((s) => s && render(s));
+    fetchPetitionState(slug!).then((s) => s && render(closeState(s, closedOn)));
 
     // Bot check. Turnstile loads only once the reader starts the form, so readers
     // who never sign never contact Cloudflare's challenge servers. api.js must come
@@ -445,7 +463,7 @@ const names = state?.names ?? [];
     font-weight: 700;
   }
   .petition-tally__chip[data-status='open'] { --chip-color: var(--color-accent); }
-  .petition-tally__chip[data-status='closed'] { --chip-color: var(--color-text-faint); }
+  .petition-tally__chip[data-status='closed'] { --chip-color: var(--color-text); }
 
   .petition-sign {
     min-width: 0;
@@ -571,6 +589,11 @@ const names = state?.names ?? [];
     font-family: var(--font-body);
     font-size: var(--font-size-sm);
     cursor: pointer;
+  }
+
+  .petition-closed-note {
+    margin: 0;
+    color: var(--color-text-muted);
   }
 
   .petition-privacy {

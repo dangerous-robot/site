@@ -16,20 +16,20 @@ export async function getStaticPaths() {
 
 interface Props { action: Action }
 const { action } = Astro.props;
-const { title, description, petition, petition_statement, image } = action.data;
+const { title, description, petition, petition_statement, petition_closed, image } = action.data;
 const share = await postShareImage(image);
 const { Content } = await render(action);
 // petitionUrl throws on a bad id, so the lookup below cannot leave public/flyers/.
 const pageUrl = petitionUrl(action.id);
-const flyerHref = existsSync(join(FLYERS_DIR, `${action.id}.pdf`)) ? flyerPdfPath(action.id) : undefined;
+const flyerHref = !petition_closed && existsSync(join(FLYERS_DIR, `${action.id}.pdf`)) ? flyerPdfPath(action.id) : undefined;
 ---
 <Base title={title} description={description} layout="reading" {...share}>
   <PostArticle
     {...action.data}
-    crumbs={[{ label: 'Home', href: '/' }, { label: 'Petitions' }]}
-    back={{ href: '/', label: 'Home' }}
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Act', href: '/act/' }, { label: 'Petitions', href: '/petitions/' }]}
+    back={{ href: '/petitions/', label: 'Petitions' }}
   >
-    <PetitionSign slot="before" slug={petition} statement={petition_statement} pageUrl={pageUrl} flyerHref={flyerHref} />
+    <PetitionSign slot="before" slug={petition} statement={petition_statement} pageUrl={pageUrl} flyerHref={flyerHref} closedOn={petition_closed} />
     <Content />
   </PostArticle>
 </Base>

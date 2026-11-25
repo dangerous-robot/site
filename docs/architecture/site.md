@@ -81,10 +81,12 @@ Subdirectory structure within each `glob`-loaded collection is flexible -- the l
 
 All routes are statically generated at build time via `getStaticPaths()`.
 
-The site has four top-level URL spaces, plus a few single static pages (`/about`, `/corrections`, `/privacy`, `/values`, `/credits`) and one profile page per reviewer (`/people/{handle}`):
+The site has four top-level URL spaces, plus a few single static pages (`/about`, `/act`, `/corrections`, `/privacy`, `/values`, `/credits`) and one profile page per reviewer (`/people/{handle}`):
 
-- `/` -- the homepage: the site's thesis in excerpts, a spotlight on one featured entry, a "Where to start" menu, and two research claims (see [Homepage](#homepage)).
-- `/petitions/{slug}` -- one page per `actions` entry, with the sign block (see [`petitions.md`](petitions.md)). There is no `/petitions` index.
+- `/` -- the homepage: the site's thesis in excerpts, a spotlight on one featured entry (the Act page when nothing is featured), a "Where to start" menu, and two research claims (see [Homepage](#homepage)).
+- `/petitions/{slug}` -- one page per `actions` entry, with the sign block (see [`petitions.md`](petitions.md)).
+- `/petitions` -- open AI safety petitions run by other organizations (`src/data/petitions.ts`), the rule for listing one, and the site's own petitions with their status.
+- `/act` -- four things a reader can do, smallest first, laid out as a staircase: each step sits one tread further in than the last on wide screens, and the treads flatten into a numbered list on phones. No image and no script.
 - `/writing/*` -- blog posts, plus an RSS feed.
 - `/research/*` -- the research tool: claims, entities, sources, criteria, taxonomy indexes, plus a `/research/` hub that explains how the tool works (FAQ + explainer).
 - `/resources/*` -- the editorial section: hand-authored articles, comparison matrices, decision tools, and how-to guides.
@@ -95,6 +97,8 @@ The site has four top-level URL spaces, plus a few single static pages (`/about`
 | `/writing`                     | `src/pages/writing/index.astro`                   | `writing` collection (newest first)         |
 | `/writing/[...slug]`           | `src/pages/writing/[...slug].astro`               | `writing` collection                        |
 | `/writing/rss.xml`             | `src/pages/writing/rss.xml.ts`                    | `writing` collection (drafts excluded)      |
+| `/act`                         | `src/pages/act.astro`                             | Static copy; the petition count from `src/data/petitions.ts` |
+| `/petitions`                   | `src/pages/petitions/index.astro`                 | `src/data/petitions.ts`, `actions` collection, petition Worker |
 | `/petitions/[slug]`            | `src/pages/petitions/[slug].astro`                | `actions` collection                        |
 | `/research`                    | `src/pages/research/index.astro`                  | Static explainer + FAQ content              |
 | `/research/claims`             | `src/pages/research/claims/index.astro`           | `claims` collection                         |
@@ -185,12 +189,12 @@ Wallpaper assets and provenance live in `public/resources/wallpapers/` (see `CRE
 `src/pages/index.astro` renders with `<Base chrome="minimal" layout="bare">`, so the site-wide nav from `Base.astro` is not drawn and the page supplies its own hamburger. Top to bottom:
 
 1. **Hero** -- the "Dangerous Robot" wordmark as a masthead, the tagline ("A guide to AI's dangers, and what you can do about it."), and the two-sentence headline "The algorithm got your attention. The robot wants the wheel.", one sentence per line
-2. **Spotlight** -- the newest entry with `featured: true` ("Feature on homepage" in the admin) across writing, petitions and resources, picked by `getSpotlight` in `src/lib/spotlight.ts`: a label (Writing, Petition or Resource), the title, and the entry's `description`. A petition quotes its `petition_statement` instead, when it has one, and adds a signature count chip and an "Add your signature" link to its `#sign`. Nothing featured, no band.
-3. **Where to start** -- a visible `<nav>` list of four deep links, each with a label and a one-line note. The skip link ("Skip to where to start") targets it.
+2. **Spotlight** -- the newest entry with `featured: true` ("Feature on homepage" in the admin) across writing, petitions and resources, picked by `getSpotlight` in `src/lib/spotlight.ts`: a label (Writing, Petition or Resource), the title, and the entry's `description`. A petition quotes its `petition_statement` instead, when it has one, and adds a signature count chip and an "Add your signature" link to its `#sign`. Nothing featured: the band shows `ACT_SPOTLIGHT` from the same file, which links `/act/` and has a button to `/petitions/`.
+3. **Where to start** -- a visible `<nav>` list of deep links, each with a label and a one-line note. An entry the spotlight already links is left out, so the list has four links while Act holds the spotlight and six when a featured entry takes it. The skip link ("Skip to where to start") targets it.
 4. **The two dangers** -- a heading line from the thesis, then two columns ("The familiar kind", "The second kind"), each with a quote and a short line. One published claim card sits at the base of each column.
 5. **Trust** -- closing lines from the thesis, the north star as the closing quote, and a link to the full statement at `/writing/why-dangerous-robot-exists`.
 
-**The `menu` array.** One array in the frontmatter drives both the visible "Where to start" list (`label` + `note`) and the hamburger dropdown (`short`). Destinations are fixed: `/writing`, `/resources/ai-safety`, `/resources/responsible-ai`, `/values`. Research, Turn off AI and Should I use AI are left out until they are reworked (`docs/decisions.md`, 2026-10-05). Labels and notes are editorial. Each `short` label comes from `navLabel(href)` in `src/lib/nav.ts`; an entry sets its own `short` only when `nav.ts` does not list its `href`. The build fails if an entry sets `short` for an `href` that `nav.ts` lists, or if neither supplies one.
+**The `menu` array.** One array in the frontmatter drives both the visible "Where to start" list (`label` + `note`) and the hamburger dropdown (`short`). Destinations are fixed: `/act`, `/petitions`, `/resources/ai-safety`, `/resources/responsible-ai`, `/values`, `/resources`. Research, Turn off AI and Should I use AI are left out until they are reworked (`docs/decisions.md`, 2026-10-05). Labels and notes are editorial. Each `short` label comes from `navLabel(href)` in `src/lib/nav.ts`; an entry sets its own `short` only when `nav.ts` does not list its `href`. The build fails if an entry sets `short` for an `href` that `nav.ts` lists, or if neither supplies one.
 
 **The two placed claim cards.** Each column picks a published claim in this order: claims tagged `home-familiar` or `home-second` (by id), then the default in `PREFERRED_EXHIBITS` (`subjects/generative-ai/using-generative-ai-harms-cognitive-ability` and `subjects/ai-model-producers/ai-producers-existential-score`), then the next unused claim tagged `highlight` (subject claims first, then by id). Tagging a FALSE or MIXED claim for one column lets the homepage show that checking can come out either way. With no candidate the column renders without a card. Claim titles are bolded with entity names and criteria vocabulary, which is why the page loads the `entities` and `criteria` collections alongside published `claims`.
 
@@ -270,7 +274,8 @@ The page component receives the entry via `Astro.props`, calls `render()` to get
 
 ### Cross-linking
 
-- The homepage links its two placed claim cards to `/research/claims/{id}` and its "Where to start" menu to `/writing`, two `/resources/*` entries, and `/values`. The spotlight links to the featured entry (for a petition, `/petitions/{id}` and that page's `#sign`).
+- The homepage links its two placed claim cards to `/research/claims/{id}` and its "Where to start" menu to `/act`, `/petitions`, two `/resources/*` entries, `/values` and `/resources`. The spotlight links to the featured entry (for a petition, `/petitions/{id}` and that page's `#sign`), or to `/act` and `/petitions` when nothing is featured.
+- `/act` links `/petitions`, `/resources/responsible-ai`, `/resources/ai-safety`, the first post and `/values`. `/petitions` links each of the site's own petition pages, and those pages link back to it.
 - The homepage's closing section links the first post, `/writing/why-dangerous-robot-exists`.
 - Claim detail pages link back to their entity (`/research/entities/{entity}`) and to each source (`/research/sources/{sourceRef}`). The verdict badge links to `/research#methodology`. The reviewer line and the audit trail's "Reviewed {date} by" line show the reviewer's handle, linked to their profile at `/people/{handle}`; an unreviewed claim shows "Unreviewed" and no link.
 - Reviewer identity lives in `src/lib/reviewers.ts`. `PEOPLE` lists each person's handle and full name; `REVIEWER_HANDLES` (not exported) maps the raw reviewer value in the audit sidecar, an email, matched trimmed and lowercase, to a handle; `operator()` returns the person who runs the site; `profileHref()` builds the profile link. `resolveReviewer()` gives pages the handle and link, and throws on an unmapped value, so the build fails rather than a reviewed claim showing no one. The raw value never reaches rendered HTML.
@@ -307,7 +312,7 @@ A single layout -- `src/layouts/Base.astro` -- wraps every page.
     <footer>   -- maker line (TreadLightlyAI linked) and one row of footer links
 ```
 
-**Navigation source.** `src/lib/nav.ts` is the one source for the site nav. `SECTIONS` lists the top-row pages (Research, Resources, Pledge, About; the pledge holds Writing's place during the beta, see `decisions.md`) with each section's sub-links; Research's sub-links are Topics, Claims, Companies and Products (Values is not among them). A section marked `primary: false` (Research, for now) keeps its sub-nav on its own pages but is left out of `PRIMARY_SECTIONS`, which `TOP_LINKS` renders; the collapsed (hamburger) menu shows the primary sections plus the current one, so Research pages keep their links on phones. Resources lists AI Safety Index and Responsible AI. `FOOTER_LINKS` holds the footer's one row of links: About, Values, Privacy and CC-BY-4.0 (marked `external`). Credits, GitHub and the version are on the About page ("The project"); `src/lib/version.ts` reads the version from `VERSION.md` for the About page and the beta banner (shown on `/research` pages only). `navLabel(href)` gives the homepage menu its short labels.
+**Navigation source.** `src/lib/nav.ts` is the one source for the site nav. `SECTIONS` lists the top-row pages (Research, Resources, Act, About; Act holds Writing's place during the beta, see `decisions.md`) with each section's sub-links; Act's sub-link is Petitions; Research's sub-links are Topics, Claims, Companies and Products (Values is not among them). A section marked `primary: false` (Research, for now) keeps its sub-nav on its own pages but is left out of `PRIMARY_SECTIONS`, which `TOP_LINKS` renders; the collapsed (hamburger) menu shows the primary sections plus the current one, so Research pages keep their links on phones. Resources lists AI Safety Index and Responsible AI. `FOOTER_LINKS` holds the footer's one row of links: About, Values, Privacy and CC-BY-4.0 (marked `external`). Credits, GitHub and the version are on the About page ("The project"); `src/lib/version.ts` reads the version from `VERSION.md` for the About page and the beta banner (shown on `/research` pages only). `navLabel(href)` gives the homepage menu its short labels.
 
 ### Logo files
 

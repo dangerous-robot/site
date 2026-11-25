@@ -12,7 +12,7 @@
     "check:citations": "tsx scripts/check-citations.ts",
     "check:reviewers": "tsx scripts/check-reviewer-display.ts",
     "check:types": "astro check",
-    "test:site": "tsx --test 'src/lib/**/*.test.ts'",
+    "test:site": "tsx --test 'src/lib/**/*.test.ts' 'src/data/**/*.test.ts'",
     "test:e2e": "playwright test",
     "check:watch": "tsx scripts/check-watch-page.ts",
     "flyers": "tsx scripts/render-flyers.ts",

@@ -473,6 +473,13 @@ const actions = defineCollection({
     petition: z.string(),
     /** The text signers put their name to; the sign block sets it large above the count. */
     petition_statement: z.string().optional(),
+    /**
+     * The day signing stopped. The page then reads as closed whatever the
+     * Worker answers, so it never offers a form the Worker would refuse (or,
+     * before the petition row is closed, would still accept).
+     */
+    // A blank key reads as null, which z.coerce.date() would turn into 1970.
+    petition_closed: z.preprocess((v) => (v === null || v === '' ? undefined : v), z.coerce.date().optional()),
     /** Feature on the homepage; the newest featured entry across writing, petitions and resources is shown. */
     featured: z.boolean().default(false),
     image: postImage(image),

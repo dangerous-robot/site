@@ -32,7 +32,7 @@ Dangerous Robot is a guide to AI's dangers, with evidence you can check. It is n
 - Guides are the primary content. A guide cites claims where claims exist and sources otherwise, and it says what you can do.
 - Every claim shows its sources, a verdict and a confidence level. The verdict vocabulary is True, Mostly true, Mixed, Mostly false, False, Unverified and N/A. Confidence is High, Medium or Low. No new labels. A verdict is our reading of the public record as of the date shown. Every source links to an archived copy where one exists.
 - AI assisted, human accountable. Agents search, fetch and draft. A person reviews and approves every claim before it is published. Each published claim carries the reviewer's handle, linked to a profile page with their full name and the claims they reviewed. Copy about who reviews says a person reviews, without naming one. Posts carry a byline that says whether AI drafted the text. The signal of human involvement is accountability and authorship, never a claim that AI was not used.
-- The site takes a side and says so. The Values page states five positions, uncited and signed. Research pages (guides, claims, sources) are sourced; writing and petitions argue from the Values positions and say so. On existential risk the site holds that AI carries some such risk, because the people building these systems say so on the record; how large, how likely and when, it does not state as settled, and research pages carry no opinion on it.
+- The site takes a side. The Values page states five positions, uncited and signed. Research pages (guides, claims, sources) are sourced. They are factual, and they are not neutral: the site chose what to check. Stance pages (the homepage, Act, petitions, writing, Values) argue from the five positions and state them plainly, with no label and no disclaimer. They stay factual too. On existential risk the site holds that AI carries some such risk, because the people building these systems say so on the record; how large, how likely and when, it does not state as settled, and research pages carry no opinion on it.
 - Conflicts are disclosed in one sentence wherever TreadLightlyAI appears in a list or comparison, and the site publishes no verdict on claims about it.
 - Corrections are public. A correction note stays on the claim, and the prior verdict stays visible.
 - Action is content. Petitions are a content type, and the first is the pledge to support laws that stop AI systems from improving their own capabilities without human control.
@@ -40,7 +40,7 @@ Dangerous Robot is a guide to AI's dangers, with evidence you can check. It is n
 
 ## Voice
 
-The voice is one person talking plainly about something that worries him, to someone who has not made up their mind. Nine rules, each with lines from the site that hit it and lines that miss it.
+The voice is one person talking plainly about something that worries him, to someone who has not made up their mind. Ten rules, each with lines from the site that hit it and lines that miss it.
 
 ### 1. Plain words
 
@@ -50,13 +50,15 @@ On voice: "You cannot train your way out of that." (thesis)
 
 Off voice: "Open, accountable research on AI and the industries building it: built by people, powered by AI." (`src/pages/research/index.astro`, the hub heading). "Powered by AI" is vendor diction. The decided phrase is "built with the help of AI".
 
-### 2. Evidence you can check, and judgment stated as judgment
+### 2. Evidence you can check, and a position held without a label
 
-Sourced pages state what the record shows. Editorial pages may take a side, and say that they are doing so. Never write a forecast the site cannot evidence, and never write a generalization as if it were a finding. Every number gets a source and an as-of date, on the page or one link away.
+Research pages state what the record shows. Stance pages take a side and state it flat. A position needs no announcement: do not write "Our view:" or "This page takes a side" in front of it. The Values page is where the site says where it stands, once.
 
-On voice: "Dangerous Robot treats every vendor safety claim as a claim, not a fact." (Values) "A company's safety page is marketing until someone else verifies it." (`ai-safety.md`): a stance, stated as one.
+A position is not a license. Never write a forecast the site cannot evidence. Never write a claim about what a company does, or what the record shows, without the source. Every number gets a source and an as-of date, on the page or one link away. The test: a position says what the site holds or what should happen; a finding says what is. A finding needs a source on any page.
 
-Off voice: "The ones sharing the least usually have the most to hide." (`src/content/resources/ai-safety.md`). No source says that, and it reads as a finding. "A quick text query uses roughly 0.03g CO2." (`should-i.md`): a number with no source and no date.
+On voice: "Dangerous Robot treats every vendor safety claim as a claim, not a fact." (Values) "A company's safety page is marketing until someone else verifies it." (`ai-safety.md`): a position, held flat. "Choices add up to market pressure. Voices add up to policy." (thesis)
+
+Off voice: "The ones sharing the least usually have the most to hide." (`src/content/resources/ai-safety.md`). It says what companies do, and no source says that. "Our view: choices add up to market pressure." (Act page draft, 2026-11-25): the label turns a position into a hedge. "A quick text query uses roughly 0.03g CO2." (`should-i.md`): a number with no source and no date.
 
 From the copy sessions: "Seat belt laws came sixty years after the car" survives a pedant (Model T, 1908; the federal rule, 1968). "We don't have sixty years" is a prophecy the site cannot back.
 
@@ -112,6 +114,18 @@ Off voice: "No one checks his work before it is published." (announces a travest
 
 "We" and "us" are fine anywhere and mean Dangerous Robot. They do not imply a staff. Signed pages (Values) may use "I". The one-reviewer statement stays as written beside either.
 
+### 10. A person, not a manual
+
+Site copy is one person talking. It is not written to a technical-writing standard: no rule here asks for short sentences, command form or one sentence shape. Let sentence length follow the thought. A word with character is welcome when a reader already owns it.
+
+- Do not describe what the reader can see. The page does not announce how many items follow, their order, or what a link leads to when the layout or the link text shows it.
+- Do not end sentence after sentence on a tacked-on tag (", smallest first", ", and why").
+- Use decided copy as written. Do not reword a settled line to fit a style rule; its word order was chosen.
+
+On voice: "Invite yourself in." (Act) "Pick one person you know and send them one page." (Act)
+
+Off voice: "Use it in four ways, smallest first." (Act page draft, 2026-11-25): the numerals and the layout already say so. "This page takes a side. The Values page says which one, and why." (same draft): the page talking about itself. "A few people are making the biggest decisions about AI, without you." (same draft): the north star reworded into the active voice, which buried "without you".
+
 ### Mechanics
 
 - No em dashes. Commas, colons, parentheses.
@@ -135,7 +149,6 @@ Off voice: "No one checks his work before it is published." (announces a travest
 | `src/content/resources/ai-safety.md` | "The ones sharing the least usually have the most to hide." | Rule 2. |
 | `src/content/resources/ai-safety.md` | "Awareness is the first step toward accountability." | Mechanics: a closer with no fact in it. |
 | `src/content/resources/should-i.md` | "A quick text query uses roughly 0.03g CO2." | Rule 2: no source, no date. |
-| `src/content/actions/prohibit-ai-self-improvement.md` | description: "Show your support for AI Safety." | Rule 7, and stray capitals. |
 
 ## Settled copy
 

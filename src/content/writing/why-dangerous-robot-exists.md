@@ -16,6 +16,8 @@ Some of that danger is the familiar kind. A chainsaw is dangerous too, but much 
 
 There is a second kind of danger that no amount of practice can solve. The people building these systems say, on the record, that AI will become more capable than we are, and that they do not yet know how to control it. You cannot train your way out of that. It sounds like science fiction, or horror, so we naturally want to dismiss it. It moves faster than anyone can keep up with, so we fall increasingly behind. We can measure what these systems do while we are watching. We cannot measure what they do when we are not. And we certainly cannot measure what they are capable of unless we can observe it.
 
+<aside class="pullquote" aria-hidden="true">The people building these systems say, on the record, that AI will become more capable than we are, and that they do not yet know how to control it.</aside>
+
 Both kinds of danger come down to trust. Every time you use AI, and every time it is used on you, with or without your knowledge, someone is deciding how much to trust it with your data, your money, your security and your freedom to decide for yourself. The biggest of those decisions are being made by a small number of people, without you. Trust should be earned. Right now it is being decided for you.
 
 Dangerous Robot exists to bring the danger into plain sight, with evidence you can check: what it does to you, what it does to society, what its makers promise, and what they have already failed to control. With that in hand you can choose better where you have a choice, and push harder where you do not. Choices add up to market pressure. Voices add up to policy. Both still work, but only while the choices are still ours to make.

@@ -1,0 +1,155 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { OPEN_PETITIONS } from '../data/petitions';
+
+const DESCRIPTION = 'Four things you can do about AI safety: sign a petition, choose better tools or turn AI off, pass it on, and write to the people who represent you.';
+
+const openCount = OPEN_PETITIONS.length;
+
+// Ordered by effort, smallest first; the numerals and the stair layout both say so.
+const steps: { title: string; body: string; links: { href: string; label: string; external?: true }[] }[] = [
+  {
+    title: 'Sign a petition',
+    body: 'A signature is small, and someone counts it. We keep a list of petitions from organizations that put their name on the ask.',
+    links: [{ href: '/petitions/', label: openCount > 0 ? `See the ${openCount} petitions` : 'See the petitions' }],
+  },
+  {
+    title: 'Make it your call',
+    body: 'Where you have a choice, use it. We put the chatbots that call themselves responsible side by side on privacy, environment and transparency. Where AI showed up uninvited, you can often turn it off or turn it down. Choices add up to market pressure.',
+    links: [
+      { href: '/resources/responsible-ai/', label: 'See the comparison' },
+      { href: '/resources/turn-off-ai/', label: 'Turn off AI you did not ask for' },
+    ],
+  },
+  {
+    title: 'Pass it on',
+    body: 'Pick one person you know and send them one page.',
+    links: [
+      { href: '/writing/why-dangerous-robot-exists/', label: 'Why Dangerous Robot exists' },
+      { href: '/resources/ai-safety/', label: 'How AI companies score on safety' },
+    ],
+  },
+  {
+    title: 'Write to the people who represent you',
+    body: 'A letter or a call carries your name and your district. Say what worries you in your own words, and ask what they are doing about it. Voices add up to policy. In the United States, start here.',
+    links: [
+      { href: 'https://www.house.gov/representatives/find-your-representative', label: 'Find your representative', external: true },
+      { href: 'https://www.senate.gov/senators/senators-contact.htm', label: 'Find your senators', external: true },
+    ],
+  },
+];
+---
+<Base title="Act" description={DESCRIPTION} layout="wide">
+  <div class="act">
+    <Breadcrumb crumbs={[{ label: 'Home', href: '/' }, { label: 'Act' }]} />
+    <header class="act__head">
+      <h1>Act</h1>
+      <p class="act__lede">
+        The biggest decisions about AI are being made by a few people, without you. Invite yourself in. The first step takes a minute.
+      </p>
+    </header>
+
+    <ol class="stairs" role="list">
+      {steps.map((step, i) => (
+        <li class="stair" style={`--step: ${i}`}>
+          <span class="stair__num" aria-hidden="true">{i + 1}</span>
+          <div class="stair__body">
+            <h2 class="stair__title"><span class="sr-only">Step {i + 1}: </span>{step.title}</h2>
+            <p>{step.body}</p>
+            <ul class="stair__links" role="list">
+              {step.links.map((l) => (
+                <li>
+                  {l.external
+                    ? <a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}<span class="sr-only"> (opens in a new tab)</span></a>
+                    : <a href={l.href}>{l.label}</a>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Base>
+
+<style>
+  .act {
+    max-width: 62rem;
+    margin: 0 auto;
+  }
+
+  .act__head h1 {
+    margin: var(--space-md) 0 var(--space-sm);
+    font-size: clamp(3rem, 12vw, 6rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .act__lede {
+    max-width: 34rem;
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(1.15rem, 2.2vw, 1.4rem);
+    line-height: 1.45;
+    color: var(--color-text);
+  }
+
+  /* The staircase. Each step sits one tread further in than the last, so the
+     page's outline is the climb from the smallest action to the largest. On a
+     phone the treads flatten into a plain numbered list. */
+  .stairs {
+    --tread: 0rem;
+    list-style: none;
+    margin: var(--space-2xl) 0;
+    padding: 0;
+  }
+
+  .stair {
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 32rem);
+    column-gap: var(--space-md);
+    margin: 0 0 0 calc(var(--step) * var(--tread));
+    padding: var(--space-lg) 0 var(--space-xl);
+    border-top: 2px solid var(--color-accent);
+  }
+
+  .stair__num {
+    font-family: var(--font-heading);
+    font-size: 3.5rem;
+    line-height: 0.9;
+    color: var(--color-accent);
+  }
+
+  .stair__title {
+    margin: 0 0 var(--space-sm);
+    font-size: 1.5rem;
+    line-height: var(--line-height-heading);
+  }
+
+  .stair__body p {
+    margin: 0 0 var(--space-md);
+  }
+
+  .stair__links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm) var(--space-lg);
+  }
+
+  /* Padding brings each link to a 44px touch target without moving the text. */
+  .stair__links a {
+    display: inline-block;
+    padding: 0.55rem 0;
+    font-weight: 600;
+  }
+
+  @media (min-width: 761px) {
+    .stairs { --tread: clamp(2.5rem, 7vw, 6rem); }
+    .stair { grid-template-columns: 4.5rem minmax(0, 32rem); }
+    .stair__num { font-size: 5rem; }
+  }
+</style>

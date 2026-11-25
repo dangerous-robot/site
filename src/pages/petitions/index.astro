@@ -1,0 +1,159 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { getActions, petitionHref } from '../../lib/actions';
+import { closeState, fetchPetitionState, formatCount, signatureWord, statusLabel } from '../../lib/petition';
+import { formatPostDate, isoDate } from '../../lib/writing';
+import { OPEN_PETITIONS, signSite } from '../../data/petitions';
+
+const DESCRIPTION = "AI safety petitions from named organizations, each with the date we last saw it open, and Dangerous Robot's own pledge.";
+
+// The site's own petitions. An action's closing date or the Worker says which
+// are closed; a failed fetch leaves the entry without a count.
+const own = await Promise.all(
+  (await getActions()).map(async (action) => {
+    const closedOn = action.data.petition_closed?.toISOString();
+    const fetched = await fetchPetitionState(action.data.petition);
+    const state = fetched && closeState(fetched, closedOn);
+    const status = state ?? (closedOn ? { status: 'closed' as const, closed_at: closedOn } : null);
+    return { action, status, count: state?.count };
+  }),
+);
+---
+<Base title="Petitions" description={DESCRIPTION} layout="reading">
+  <article class="reading petitions">
+    <Breadcrumb crumbs={[{ label: 'Home', href: '/' }, { label: 'Act', href: '/act/' }, { label: 'Petitions' }]} />
+    <h1>Petitions</h1>
+    <p class="petitions__lede">
+      Most of these petitions belong to other organizations. You sign each of those on its own site, under its privacy terms.
+    </p>
+
+    <section aria-labelledby="open-title">
+      <h2 id="open-title">Open when we last checked</h2>
+      <ol class="petition-list" role="list">
+        {OPEN_PETITIONS.map((p) => (
+          <li class="petition-entry">
+            <h3 class="petition-entry__name">{p.name}</h3>
+            <p class="petition-entry__by">Organized by {p.organizer}</p>
+            <p class="petition-entry__ask">{p.ask}</p>
+            {p.note && <p class="petition-entry__note">{p.note}</p>}
+            <p class="petition-entry__foot">
+              <a class="petition-entry__sign" href={p.url} target="_blank" rel="noopener noreferrer">
+                Sign at {signSite(p.url)}<span class="sr-only"> (opens in a new tab)</span>
+              </a>
+              <span class="petition-entry__checked">
+                Checked open <time datetime={p.checked}>{formatPostDate(new Date(p.checked))}</time>
+              </span>
+            </p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section aria-labelledby="rule-title">
+      <h2 id="rule-title">How we choose</h2>
+      <p>
+        A named organization, or a named group of public signers, stands behind the petition. It asks for a limit, a pause or a law on advanced AI. We loaded its sign page and saw it open on the date shown.
+      </p>
+      <p>
+        A listing does not mean we agree with every word. If a petition here has closed, or one is missing, <a href="mailto:contact@dangerousrobot.org">tell us</a>.
+      </p>
+    </section>
+
+    {own.length > 0 && (
+      <section aria-labelledby="own-title">
+        <h2 id="own-title">From Dangerous Robot</h2>
+        <ul class="petition-list" role="list">
+          {own.map(({ action, status, count }) => (
+            <li class="petition-entry">
+              <h3 class="petition-entry__name"><a href={petitionHref(action)}>{action.data.title}</a></h3>
+              <p class="petition-entry__by">By {action.data.author}</p>
+              {action.data.petition_statement && <p class="petition-entry__ask">{action.data.petition_statement}</p>}
+              {status && (
+                <p class="petition-entry__foot">
+                  <span class="chip petition-entry__chip">{statusLabel(status)}</span>
+                  <span class="petition-entry__checked">
+                    {status.status === 'closed' && status.closed_at && <><time datetime={isoDate(new Date(status.closed_at))}>{formatPostDate(new Date(status.closed_at))}</time>. </>}
+                    {count !== undefined && <>{formatCount(count)} {signatureWord(count)}.</>}
+                  </span>
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </article>
+</Base>
+
+<style>
+  .petitions__lede {
+    font-family: var(--font-heading);
+    font-size: 1.2rem;
+    line-height: 1.45;
+  }
+
+  .petitions section + section { margin-top: var(--space-2xl); }
+
+  .petition-list {
+    list-style: none;
+    margin: var(--space-lg) 0 0;
+    padding: 0;
+  }
+
+  .petition-entry {
+    padding: var(--space-lg) 0;
+    border-top: 1px solid var(--color-border);
+  }
+  .petition-entry:first-child { border-top: 2px solid var(--color-accent); }
+
+  .petition-entry__name {
+    margin: 0;
+    font-size: 1.3rem;
+    line-height: var(--line-height-heading);
+  }
+
+  .petition-entry__by {
+    margin: var(--space-xs) 0 var(--space-sm);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .petition-entry__ask { margin: 0 0 var(--space-sm); }
+
+  .petition-entry__note {
+    margin: 0 0 var(--space-sm);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .petition-entry__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-xs) var(--space-lg);
+    margin: 0;
+  }
+
+  /* Padding brings the link to a 44px touch target without moving the text. */
+  .petition-entry__sign {
+    display: inline-block;
+    padding: 0.55rem 0;
+    font-weight: 600;
+  }
+
+  .petition-entry__checked {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  /* Inline links sit in body text, so color alone does not mark them. */
+  .petitions p a { text-decoration: underline; }
+
+  .petition-entry__chip {
+    --chip-color: var(--color-text);
+    padding: 0.1em 0.45em;
+    font-size: var(--font-size-2xs);
+    font-weight: 600;
+  }
+</style>

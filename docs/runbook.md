@@ -184,11 +184,13 @@ npx wrangler d1 execute dr-api --remote --command "INSERT INTO petitions (slug, 
 npx wrangler d1 execute dr-api --remote --command "UPDATE petitions SET post_url = 'https://dangerousrobot.org/petitions/<slug>' WHERE slug = '<slug>'"
 ```
 
-**Close a petition.** Export first if you need the emails: the daily cleanup deletes the email column for closed petitions (names, consent and dates stay), except for confirmed signers who asked for updates, whose emails stay until they opt out.
+**Close a petition.** Two steps. First set `petition_closed: <YYYY-MM-DD>` in the action file ("Closed on" in the admin) and deploy: the page then shows no sign form. Then close the row with the command below, so the Worker refuses signatures; until then a signature sent straight to the Worker still counts. Export first if you need the emails: the daily cleanup deletes the email column for closed petitions (names, consent and dates stay), except for confirmed signers who asked for updates, whose emails stay until they opt out.
 
 ```bash
 npx wrangler d1 execute dr-api --remote --command "UPDATE petitions SET status = 'closed', closed_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE slug = '<slug>'"
 ```
+
+**Re-check the outside petitions.** `/petitions/` lists petitions run by other organizations, from `src/data/petitions.ts`. Each month, and before a release that touches the page, load each entry's sign page in a browser. A working sign form: set `checked` to today. Closed, or no form: remove the entry. A new petition is added only when it meets the rule on the page ("How we choose").
 
 **Export confirmed signatures to CSV.** The file holds emails: write it outside the repo (never into the checkout), keep it on your machine, and delete it when done.
 

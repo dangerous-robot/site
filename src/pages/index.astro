@@ -80,15 +80,19 @@ const fmtVerdict = (v: string) =>
  * dropdown here and the site nav elsewhere cannot name the same page two
  * ways; only a page nav.ts does not list sets its own `short`. Setting
  * `short` on a listed page, or neither, fails the build. `inList: false`
- * keeps an entry in the dropdown only.
+ * keeps an entry in the dropdown only, and an entry the spotlight links is
+ * left out of the visible list.
  */
 const menuEntries: { href: string; label: string; note: string; short?: string; inList?: false }[] = [
   {
-    // Dropdown only: the spotlight already shows it above the list.
-    href: '/petitions/prohibit-ai-self-improvement/',
-    label: 'Sign the self-improvement pledge',
-    note: 'Support a law that stops AI from improving itself without human control.',
-    inList: false,
+    href: '/act/',
+    label: 'What you can do',
+    note: 'Four ways to act on AI safety. The first takes a minute.',
+  },
+  {
+    href: '/petitions/',
+    label: 'Petitions to sign',
+    note: 'AI safety petitions run by named organizations, each with the date we last saw it open.',
   },
   {
     href: '/resources/ai-safety/',
@@ -123,17 +127,19 @@ const menu = menuEntries.map((m) => {
   }
   return { ...m, short };
 });
-const startList = menu.filter((m) => m.inList !== false);
 
 /*
  * The spotlight: the newest entry marked `featured` (see getSpotlight), with
  * its description under the title. A petition quotes its statement instead,
  * when it has one, and adds its signature tally and a sign link. This file
- * never names an entry; nothing featured means no band, and the fetch never
- * fails the build (see fetchPetitionState).
+ * never names an entry; nothing featured means the Act band, and the fetch
+ * never fails the build (see fetchPetitionState).
  */
 const spotlight = await getSpotlight();
-const petitionState = spotlight?.petition ? await fetchPetitionState(spotlight.petition.slug) : null;
+const petitionState = spotlight.petition ? await fetchPetitionState(spotlight.petition.slug) : null;
+// A page the spotlight links sits right above the list, so the list leaves it out.
+const spotlit = new Set([spotlight.href, spotlight.cta?.href]);
+const startList = menu.filter((m) => m.inList !== false && !spotlit.has(m.href));
 
 /*
  * One exhibit per danger: a published claim whose verdict backs the column's
@@ -288,7 +294,6 @@ const websiteSchema = {
     </section>
 
     <!-- Spotlight: one featured entry, between the hero and the menu. -->
-    {spotlight && (
       <section class="spotlight" aria-labelledby="spotlight-title">
         <div class="spotlight__inner">
           <div class="spotlight__body">
@@ -303,13 +308,13 @@ const websiteSchema = {
             {spotlight.petition && petitionState?.status !== 'closed' && (
               <a class="spotlight__sign" href={spotlight.href}>Add your signature</a>
             )}
+            {spotlight.cta && <a class="spotlight__sign" href={spotlight.cta.href}>{spotlight.cta.label}</a>}
           </div>
           {spotlight.image && (
             <Image src={spotlight.image.src} alt="" widths={[320, 640]} sizes="16rem" class:list={['spotlight__art', { 'art-on-white': spotlight.image.invert_in_dark }]} />
           )}
         </div>
       </section>
-    )}
 
     <!-- The visible menu, above the fold at 1440x900. -->
     <nav class="start" id="start" aria-labelledby="start-title" tabindex="-1">

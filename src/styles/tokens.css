@@ -54,7 +54,8 @@
   --color-text-muted: #9a9aa8;
   --color-text-faint: #8a8a9a;
 
-  --color-accent: #42958b;
+  /* 4.58:1 on --color-surface and 5.06:1 on --color-bg; #42958b was 4.47:1 on surface. */
+  --color-accent: #44978d;
 
   --color-border: #2c2c36;
 

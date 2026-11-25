@@ -24,8 +24,12 @@ export const SECTIONS: Section[] = [
       { href: '/resources/responsible-ai/', label: 'Responsible AI' },
     ],
   },
-  // The pledge holds Writing's place while the site is in beta (docs/decisions.md "Menus: temporary guide links during the beta").
-  { href: '/petitions/prohibit-ai-self-improvement/', label: 'Pledge', links: [] },
+  // Act holds Writing's place while the site is in beta (docs/decisions.md "Menus: temporary guide links during the beta").
+  {
+    href: '/act/',
+    label: 'Act',
+    links: [{ href: '/petitions/', label: 'Petitions' }],
+  },
   { href: '/about/',   label: 'About',   links: [] },
 ];
 

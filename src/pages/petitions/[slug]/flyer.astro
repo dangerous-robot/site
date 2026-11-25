@@ -1,8 +1,8 @@
 ---
 // One US Letter sheet per petition, rendered to PDF by `inv flyers`. Print
 // only: noindex, out of the sitemap, and no form, count or network calls in
-// the page. A petition the build-time snapshot says is closed gets no flyer
-// page; no snapshot (Worker down) builds it as open.
+// the page. A petition with a `petition_closed` date, or one the build-time
+// snapshot says is closed, gets no flyer page; with neither it builds as open.
 import '@fontsource/space-grotesk/400.css';
 import { render } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
@@ -16,7 +16,7 @@ export async function getStaticPaths() {
   const actions = await getActions();
   const states = await Promise.all(actions.map((action) => fetchPetitionState(action.data.petition)));
   return actions
-    .filter((_, i) => states[i]?.status !== 'closed')
+    .filter((action, i) => !action.data.petition_closed && states[i]?.status !== 'closed')
     .map((action) => ({ params: { slug: action.id }, props: { action } }));
 }
 
