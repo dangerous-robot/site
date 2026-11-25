@@ -17,6 +17,10 @@ A claim whose verdict changed shows a dated note on its page. See [Corrections](
 - The second grader reads every source a run found.
 - When two graders differ only between "true" and "mostly true", the draft takes the more cautious verdict.
 
+### Research content
+
+- Rechecked: the claim about existential safety grades in the FLI AI Safety Index now cites the Summer 2026 edition. Its verdict is unchanged.
+
 ## Version 1.0.0-beta.11 (November 22, 2026)
 
 ### Site

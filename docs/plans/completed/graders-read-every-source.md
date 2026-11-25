@@ -1,15 +1,17 @@
 # Graders read every ingested source
 
-**Status**: Built; code, tests and docs (2026-11-24, commit b48db38). Left: one paid full run of the year-matching claim (Brandon's yes first)
+**Status**: Done (code, tests and docs 2026-11-24, commit b48db38; paid full run 2026-11-24: draft verdict `mostly-true`, all 10 ingested sources sent to the graders)
 **Last updated**: 2026-11-24
 **Roadmap**: `docs/v1.0.0-roadmap.md` RE-BY (Graders read every ingested source), beta.12, patch
 **Decision**: Brandon, 2026-11-23: the Evaluator, the tie-breaker and the rewriter receive every ingested source; the cited filter decides only the list on the claim. An uncited source gets no file under `research/sources/`, and the sidecar marks each consulted id that has no file. The claim page lists cited sources only, as today.
 
 ## Review history
 
-| Date | Reviewer | What changed |
-|---|---|---|
-| 2026-11-23 | self-review against 9773452 | First draft. Rule F1 below is the agent's reading of the decision, not Brandon's words |
+| Date | Reviewer | Scope | Changes |
+|------|----------|-------|---------|
+| 2026-11-23 | agent (claude-opus-5-5, plan writer) | basic | First draft. Rule F1 below is the agent's reading of the decision, not Brandon's words |
+| 2026-11-24 | agent (claude-opus-5-5, read-only reviewer) | implementation | Fixes on the rerun paths: the analyst rerun lists sources by the full run's cited rule, the Evaluator rerun applies the entity match to sources it adds, `unlisted_consulted_sources` checks every entry's URL (see Review fixes in Outcome) |
+| 2026-11-24 | human (Brandon) | basic | Yes to the two rules the build added: a source the rewritten narrative names joins the claim's list; a rerun sends the graders every consulted source that has a file |
 
 ## Problem
 
