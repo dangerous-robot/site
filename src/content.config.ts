@@ -1,6 +1,6 @@
 import { defineCollection, type SchemaContext } from 'astro:content';
 import { z } from 'astro/zod';
-import { glob, file } from 'astro/loaders';
+import { glob, file, type Loader } from 'astro/loaders';
 import yaml from 'js-yaml';
 import { parseMarkdownFrontmatter } from './lib/frontmatter';
 import fs from 'node:fs/promises';
@@ -535,8 +535,47 @@ const watchPlaylists = defineCollection({
  * outside this glob; the curated-list skill reads it. Only the operator sets
  * `published`, so the build refuses one without an approval date.
  */
+const listItemsGlob = glob({ pattern: '*/items/*.md', base: 'src/content/lists' });
+
+/**
+ * A production build loads published items only. An entry in the store has
+ * its `image()` files emitted into `dist/` whether or not a page renders it,
+ * so a held item's screenshot would otherwise go public with the next deploy.
+ * Dev keeps every state for the preview. The build and the dev server share
+ * the content cache, so after a build a running dev server shows unpublished
+ * items again only once it restarts. `npm run check:list-images` guards this.
+ */
+const listItemsLoader: Loader = {
+  name: 'list-items',
+  load: async (ctx) => {
+    if (import.meta.env.DEV) return listItemsGlob.load(ctx);
+    const published = (entry?: { data?: { state?: unknown } }) => entry?.data?.state === 'published';
+    const store = new Proxy(ctx.store, {
+      get(target, prop, receiver) {
+        if (prop === 'set') {
+          return (entry: Parameters<typeof target.set>[0]) => (published(entry) ? target.set(entry) : false);
+        }
+        // Hiding a cached unpublished entry stops the loader re-adding its images unparsed.
+        if (prop === 'get') {
+          return (key: string) => {
+            const entry = target.get(key);
+            return published(entry) ? entry : undefined;
+          };
+        }
+        const value = Reflect.get(target, prop, receiver);
+        return typeof value === 'function' ? value.bind(target) : value;
+      },
+    });
+    await listItemsGlob.load({ ...ctx, store });
+    // Entries cached by a dev server survive the load; drop the unpublished ones.
+    for (const [id, entry] of ctx.store.entries()) {
+      if (!published(entry)) ctx.store.delete(id);
+    }
+  },
+};
+
 const listItems = defineCollection({
-  loader: glob({ pattern: '*/items/*.md', base: 'src/content/lists' }),
+  loader: listItemsLoader,
   schema: ({ image }) => z.object({
     title: z.string().min(1),
     subtitle: z.string().optional(),

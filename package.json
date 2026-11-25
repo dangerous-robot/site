@@ -17,7 +17,8 @@
     "check:watch": "tsx scripts/check-watch-page.ts",
     "flyers": "tsx scripts/render-flyers.ts",
     "check:flyers": "tsx scripts/check-flyers.ts",
-    "check": "npm run check:types && npm run test:site && npm run build && npm run lint:md && npm run check:citations && npm run check:reviewers && npm run check:watch && npm run check:flyers"
+    "check:list-images": "tsx scripts/check-list-images.ts",
+    "check": "npm run check:types && npm run test:site && npm run build && npm run lint:md && npm run check:citations && npm run check:reviewers && npm run check:watch && npm run check:flyers && npm run check:list-images"
   },
   "engines": {
     "node": ">=22.12.0"
