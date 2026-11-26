@@ -3,7 +3,7 @@ import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import { execSync } from 'node:child_process';
 import ResourcePage from '../../layouts/ResourcePage.astro';
-import CuratedList from '../../components/CuratedList.astro';
+import CuratedListIndex from '../../components/CuratedListIndex.astro';
 import { listDataSchema } from '../../lib/listSchema';
 import ResponsibleAIMatrix from '../../components/ResponsibleAIMatrix.astro';
 import ResponsibleAISummary from '../../components/ResponsibleAISummary.astro';
@@ -75,15 +75,17 @@ if (layout === 'matrix') {
   description={description}
   wallpaper={wallpaper}
   noindex={noindex}
+  ogImage={listData ? `/og/resources/${entry.id}/index.png` : undefined}
+  ogImageAlt={listData ? title : undefined}
   hideTitle={layout === 'tool'}
   layout={layout === 'matrix' ? 'wide' : undefined}
 >
   <script type="application/ld+json" set:html={jsonForScript(resourceSchema)} />
 
   {layout === 'list' && listData && (
-    <CuratedList list={listData.list} furtherReading={listData.further_reading}>
+    <CuratedListIndex page={entry.id} listData={listData}>
       <Content />
-    </CuratedList>
+    </CuratedListIndex>
   )}
 
   {layout === 'article' && (

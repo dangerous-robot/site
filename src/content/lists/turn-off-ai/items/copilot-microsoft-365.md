@@ -1,8 +1,26 @@
 ---
 title: Copilot in Microsoft 365 apps
 subtitle: "Word, Excel, PowerPoint, Outlook"
+company: Microsoft
 state: published
 order: 4
+summary: "On a Windows PC or a Mac, yes, one app at a time: Word, Excel and PowerPoint have a checkbox on both, and OneNote has one on Windows. Outlook has one switch for all your devices, except classic Outlook for Windows, which has none. The phone, tablet and web versions of Word, Excel and PowerPoint have no switch, and a work or school account shows none of these settings."
+step_groups:
+  - heading: "Word, Excel, PowerPoint and OneNote on Windows"
+    devices: [windows]
+    result: off
+  - heading: "Word, Excel and PowerPoint on Mac"
+    devices: [mac]
+    result: off
+  - heading: "Outlook"
+    devices: [ios, android, mac, windows, web]
+    result: off
+  - heading: "If your app has no Enable Copilot checkbox"
+    devices: [windows, mac]
+    result: off
+  - heading: "Drop Copilot from your subscription"
+    devices: [web]
+    result: off
 criteria:
   - Say whether the reader can drop Copilot from their Microsoft 365 subscription, and what that changes, with a source.
 checked: 2026-11-25

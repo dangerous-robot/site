@@ -18,7 +18,8 @@
     "flyers": "tsx scripts/render-flyers.ts",
     "check:flyers": "tsx scripts/check-flyers.ts",
     "check:list-images": "tsx scripts/check-list-images.ts",
-    "check": "npm run check:types && npm run test:site && npm run build && npm run lint:md && npm run check:citations && npm run check:reviewers && npm run check:watch && npm run check:flyers && npm run check:list-images"
+    "check:list-pages": "tsx scripts/check-list-pages.ts",
+    "check": "npm run check:types && npm run test:site && npm run build && npm run lint:md && npm run check:citations && npm run check:reviewers && npm run check:watch && npm run check:flyers && npm run check:list-images && npm run check:list-pages"
   },
   "engines": {
     "node": ">=22.12.0"
@@ -32,7 +33,9 @@
     "astro": "^7.4.13",
     "js-yaml": "^4.3.2",
     "lucide-astro": "^0.556.0",
-    "qrcode": "^1.5.4"
+    "qrcode": "^1.5.4",
+    "satori": "^0.63.2",
+    "sharp": "^0.35.5"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",

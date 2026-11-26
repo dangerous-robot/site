@@ -1,6 +1,7 @@
 ---
 title: Apple Intelligence
 subtitle: "iPhone, iPad and Mac"
+company: Apple
 state: not-researched
 order: 5
 criteria:

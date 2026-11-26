@@ -1,13 +1,30 @@
 ---
 title: Meta AI
 subtitle: "WhatsApp, Instagram, Facebook, Messenger"
-state: published
+company: Meta
+state: researched
 order: 1
+summary: "No. No setting in WhatsApp, Instagram, Facebook or Messenger turns Meta AI off. You can keep it out of chosen WhatsApp chats, mute it, delete its chats, and ask Meta not to train its AI on your posts."
+step_groups:
+  - heading: "WhatsApp"
+    devices: [ios, android]
+    result: hides
+  - heading: "Instagram"
+    devices: [ios, android]
+    result: hides
+  - heading: "Facebook"
+    devices: [web]
+    result: hides
+  - heading: "Messenger"
+    devices: [ios, android]
+    result: hides
+  - heading: "Ask Meta not to train AI on your posts (Facebook and Instagram)"
+    devices: [ios, android, web]
+    result: none
 criteria:
   - Any user count names its subject (Meta AI or Meta) and cites its source.
   - Confirm that each option the steps name, such as Block in WhatsApp, exists in the current app before the reader is told to tap it.
 checked: 2026-11-25
-approved: 2026-11-25
 images:
   - src: ./images/meta-ai-1.png
     alt: "WhatsApp Help Center steps for Android: tap and hold the chat with Meta AI in the Chats tab, tap the trash icon, then Delete chat; to delete Meta AI's copy, type /reset-ai in the chat and send it."

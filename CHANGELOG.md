@@ -8,6 +8,14 @@ What changed on Dangerous Robot in each release, newest first.
 
 A claim whose verdict changed shows a dated note on its page. See [Corrections](/corrections/).
 
+## Version 1.0.0-beta.12.2
+
+### Site
+
+- [Turn Off AI You Didn't Ask For](/resources/turn-off-ai/) is now an index you can search by product or filter by device. Each row opens to a short answer, and each guide has its own page.
+- New: [Can I turn off Copilot in Microsoft 365 apps?](/resources/turn-off-ai/copilot-microsoft-365/), with sourced steps for Word, Excel, PowerPoint, OneNote and Outlook, and for dropping Copilot from your plan.
+- The Meta AI and Windows Copilot guides are off the page.
+
 ## Version 1.0.0-beta.12.1 (November 25, 2026)
 
 ### Site

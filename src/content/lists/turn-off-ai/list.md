@@ -22,6 +22,8 @@ Readers are ordinary people who found AI switched on in a product they already u
 - End with a blockquote whose first line is `**What doesn't work**` alone, followed by what the reader cannot turn off, or what only looks like it works. It renders as the site's callout, with that line as its label.
 - Write "unconfirmed" in the step itself when no fetched source supports it.
 - No `##` headings (the page uses them for item titles). No links in headings.
+- Frontmatter `summary`: one or two sentences. The first answers "can I turn it off?" the way the body does ("No.", "Partly.", "On a Windows PC or a Mac, yes").
+- Frontmatter `step_groups`: one entry per `###` heading, in order, with the devices the steps cover and whether they turn the feature `off`, only `hides` it, or change nothing about it (`none`).
 
 ## Leads
 

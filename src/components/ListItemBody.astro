@@ -1,0 +1,155 @@
+---
+import { Image } from 'astro:assets';
+import type { ListItem } from '../lib/curatedListLoad';
+
+interface Props { item: ListItem }
+const { item } = Astro.props;
+const { entry, Content } = item;
+
+// Research records one source per quote, so a page can appear several times;
+// readers get each page once.
+const sources = entry.data.sources.filter((src, i, all) => all.findIndex((o) => o.url === src.url) === i);
+
+const fmtDate = (d: Date) =>
+  d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+---
+<div class="item-body">
+  <Content />
+</div>
+
+{entry.data.images.map((img) => (
+  <figure class="item-figure">
+    <Image src={img.src} alt={img.alt} widths={[720, 1200]} sizes="(max-width: 48rem) 100vw, 44rem" />
+    <figcaption>{img.caption && <span>{img.caption} </span>}<span class="credit">{img.credit}</span></figcaption>
+  </figure>
+))}
+
+{sources.length > 0 && (
+  <details class="resources-details item-sources">
+    <summary>Sources ({sources.length})</summary>
+    <ol>
+      {sources.map((src) => (
+        <li>
+          <a href={src.url} target="_blank" rel="noopener noreferrer">{src.title}</a>
+          <span class="source-accessed">, accessed {fmtDate(src.accessed)}</span>
+        </li>
+      ))}
+    </ol>
+  </details>
+)}
+
+<style>
+  .item-body {
+    color: var(--color-text);
+    line-height: var(--line-height-body);
+  }
+
+  .item-body :global(p) {
+    margin: 0 0 var(--space-md);
+  }
+
+  .item-body :global(h3) {
+    scroll-margin-top: 5rem;
+    font-family: var(--font-body);
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    color: var(--color-text-heading);
+    margin: var(--space-lg) 0 var(--space-sm);
+  }
+
+  .item-body :global(ol),
+  .item-body :global(ul) {
+    margin: 0 0 var(--space-md);
+    padding-left: 1.5rem;
+    font-size: var(--font-size-sm);
+  }
+
+  .item-body :global(li) {
+    margin-bottom: var(--space-sm);
+  }
+
+  .item-body :global(li::marker) {
+    color: var(--color-text-faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .item-body :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    background: var(--color-code-bg);
+    padding: 0.1em 0.35em;
+    border-radius: var(--radius-sm);
+    word-break: break-word;
+  }
+
+  /* A blockquote in an item body renders as the site's callout (resources.css). */
+  .item-body :global(blockquote) {
+    border-left: 3px solid var(--color-accent);
+    background: var(--color-code-bg);
+    padding: var(--space-sm) var(--space-md);
+    margin: var(--space-lg) 0;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    font-style: normal;
+  }
+
+  .item-body :global(blockquote p) {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+  }
+
+  /* Leading bold text is the callout label, as .resources-callout-label. */
+  .item-body :global(blockquote > p:first-child > strong:first-child) {
+    display: block;
+    margin: 0 0 var(--space-xs);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-2xs);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+
+  .item-body :global(blockquote p + p) {
+    margin-top: var(--space-sm);
+  }
+
+  .item-figure {
+    margin: var(--space-lg) 0;
+  }
+
+  .item-figure :global(img) {
+    width: 100%;
+    height: auto;
+    display: block;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+  }
+
+  .item-figure figcaption {
+    margin-top: var(--space-xs);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+  }
+
+  .item-figure .credit {
+    color: var(--color-text-faint);
+  }
+
+  .item-sources {
+    margin-top: var(--space-lg);
+  }
+
+  .item-sources ol {
+    margin: var(--space-sm) 0 0;
+    padding-left: 1.5rem;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+  }
+
+  .item-sources li {
+    margin-bottom: var(--space-xs);
+    overflow-wrap: anywhere;
+  }
+
+</style>

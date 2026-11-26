@@ -9,6 +9,7 @@ import { pathToFileURL } from 'node:url';
 import { loadEnv } from 'vite';
 import { VERDICT_ORDER } from './lib/verdict';
 import { httpUrl } from './lib/httpUrl';
+import { DEVICE_IDS, STEP_RESULTS } from './lib/curatedList';
 import { CURATED_PATHS, createWatchClient, resolveMode } from './lib/watch/env';
 import { createConsoleLog, loadWatchData } from './lib/watch/load';
 import { curatedFileSchema, watchPlaylistSchema } from './lib/watch/schema';
@@ -579,8 +580,18 @@ const listItems = defineCollection({
   schema: ({ image }) => z.object({
     title: z.string().min(1),
     subtitle: z.string().optional(),
+    /** The index groups items by company. */
+    company: z.string().min(1),
     state: z.enum(['not-researched', 'researched', 'published']),
     order: z.number().int(),
+    /** One or two sentences; the first answers "can I turn it off?". Index row, page description, share card. */
+    summary: z.string().min(1).optional(),
+    /** One entry per `###` heading in the body, in body order (checked at build time against the rendered headings). */
+    step_groups: z.array(z.object({
+      heading: z.string().min(1),
+      devices: z.array(z.enum(DEVICE_IDS)).min(1),
+      result: z.enum(STEP_RESULTS),
+    })).default([]),
     criteria: z.array(z.string().min(1)).default([]),
     images: z.array(z.object({
       src: image(),
@@ -610,6 +621,8 @@ const listItems = defineCollection({
     if (d.state !== 'not-researched') {
       need(!!d.checked, 'checked', `${d.state} needs a checked date`);
       need(d.evaluation.length > 0, 'evaluation', `${d.state} needs an evaluation`);
+      need(!!d.summary, 'summary', `${d.state} needs a summary`);
+      need(d.step_groups.length > 0, 'step_groups', `${d.state} needs step_groups`);
     }
     if (d.state === 'published') {
       need(!!d.approved, 'approved', 'published needs the operator\'s approval date');

@@ -1,8 +1,23 @@
 ---
 title: Google AI Overviews
 subtitle: "Google Search in a browser, on a computer or phone"
+company: Google
 state: researched
 order: 2
+summary: "No. Google has no setting that turns AI Overviews off. You can search with another search engine, or get Google results without them one search at a time or from Chrome's address bar."
+step_groups:
+  - heading: "Any browser: switch to a search engine with AI answers off"
+    devices: [ios, android, mac, windows, linux, web]
+    result: off
+  - heading: "Chrome on a computer: make Google's Web results your default"
+    devices: [mac, windows, linux]
+    result: hides
+  - heading: "Any device: use the Web filter"
+    devices: [ios, android, mac, windows, linux, web]
+    result: hides
+  - heading: "Chrome on a computer: hide AI Overviews with an extension"
+    devices: [mac, windows, linux]
+    result: hides
 criteria:
   - For each browser extension recommended, name the browsers it supports and link each store listing.
 images:

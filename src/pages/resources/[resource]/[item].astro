@@ -1,0 +1,195 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import ResourcePage from '../../../layouts/ResourcePage.astro';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+import ListItemBody from '../../../components/ListItemBody.astro';
+import { listDataSchema, type ListData } from '../../../lib/listSchema';
+import { loadList, type ListItem } from '../../../lib/curatedListLoad';
+import { itemPageTitle } from '../../../lib/curatedList';
+import { jsonForScript } from '../../../lib/jsonForScript';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('resources', (e) => e.data.layout === 'list');
+  const perPage = await Promise.all(pages.map(async (page) => {
+    const listData = listDataSchema.parse(page.data.data);
+    const items = await loadList(listData.list);
+    return items.map((item, i) => ({
+      params: { resource: page.id, item: item.slug },
+      props: { page, listData, item, next: items[i + 1] },
+    }));
+  }));
+  return perPage.flat();
+}
+
+interface Props {
+  page: CollectionEntry<'resources'>;
+  listData: ListData;
+  item: ListItem;
+  next?: ListItem;
+}
+
+const { page, listData, item, next } = Astro.props;
+const { data } = item.entry;
+const title = itemPageTitle(listData.item_title, data.title);
+const indexHref = `/resources/${page.id}/`;
+const deviceLabels = Object.fromEntries(listData.devices.map((d) => [d.id, d.label]));
+
+const fmtDate = (d: Date) =>
+  d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description: data.summary,
+  url: Astro.url.href,
+  ...(data.checked ? { dateModified: data.checked.toISOString().slice(0, 10) } : {}),
+  isPartOf: { '@type': 'WebPage', name: page.data.title, url: new URL(indexHref, Astro.url).href },
+};
+---
+<ResourcePage
+  title={title}
+  description={data.summary}
+  wallpaper={page.data.wallpaper}
+  ogImage={`/og/resources/${page.id}/${item.slug}.png`}
+  ogImageAlt={title}
+>
+  <Breadcrumb
+    slot="above-title"
+    crumbs={[
+      { label: 'Resources', href: '/resources/' },
+      { label: page.data.title, href: indexHref },
+      { label: data.title },
+    ]}
+  />
+  <script type="application/ld+json" set:html={jsonForScript(articleSchema)} />
+
+  <div class="list-item-page">
+    {data.state !== 'published' && (
+      <p class="resources-callout-label draft-label">Not published: dev preview only</p>
+    )}
+    {data.subtitle && <p class="item-subtitle">{data.subtitle}</p>}
+    {data.checked && <p class="last-checked">Last checked: {fmtDate(data.checked)}</p>}
+
+    {item.headings.length > 1 && (
+      <nav class="item-jump" aria-label="Jump to">
+        <p class="item-jump-label">Jump to</p>
+        <ul data-device-labels={JSON.stringify(deviceLabels)}>
+          {item.headings.map((h) => (
+            <li data-devices={h.devices.join(' ')}><a href={`#${h.slug}`}>{h.text}</a></li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
+    <ListItemBody item={item} />
+
+    <nav class="item-next" aria-label="More guides">
+      {next && (
+        <a href={`/resources/${page.id}/${next.slug}/`}>Next: {itemPageTitle(listData.item_title, next.entry.data.title)}</a>
+      )}
+      <a href={indexHref}>Back to the list</a>
+    </nav>
+  </div>
+</ResourcePage>
+
+<style>
+  :global(.resources-hero .breadcrumb) {
+    margin-bottom: var(--space-sm);
+  }
+
+  .list-item-page {
+    max-width: 44rem;
+  }
+
+  .item-subtitle {
+    margin: 0 0 var(--space-xs);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-2xs);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--color-text-faint);
+  }
+
+  .last-checked {
+    margin: 0 0 var(--space-lg);
+    color: var(--color-text-faint);
+    font-size: var(--font-size-xs);
+  }
+
+  .draft-label {
+    margin: 0 0 var(--space-sm);
+  }
+
+  .item-jump {
+    margin: 0 0 var(--space-xl);
+    padding: var(--space-sm) 0;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .item-jump-label {
+    margin: 0 0 var(--space-xs);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-2xs);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--color-text-faint);
+  }
+
+  .item-jump ul {
+    margin: 0;
+    padding-left: 1.25rem;
+    font-size: var(--font-size-sm);
+  }
+
+  .item-jump li {
+    margin-bottom: var(--space-2xs, 0.25rem);
+  }
+
+  .item-jump a {
+    color: var(--color-accent);
+  }
+
+  .item-jump :global(.device-mark) {
+    margin-left: 0.4em;
+    font-size: var(--font-size-2xs);
+    color: var(--color-text-muted);
+  }
+
+  .item-next {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-md);
+    margin-top: var(--space-2xl);
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--color-border);
+    font-size: var(--font-size-sm);
+  }
+
+  .item-next a {
+    color: var(--color-accent);
+  }
+</style>
+
+<script>
+  // Arriving from a filtered index (?device=ios): that device's sections go
+  // first in "Jump to", marked, so the reader starts with their own steps.
+  const device = new URLSearchParams(location.search).get('device');
+  const list = document.querySelector<HTMLUListElement>('.item-jump ul');
+  if (device && list) {
+    const label = (JSON.parse(list.dataset.deviceLabels ?? '{}') as Record<string, string>)[device];
+    const rows = Array.from(list.querySelectorAll<HTMLLIElement>('li'));
+    const mine = rows.filter((li) => (li.dataset.devices ?? '').split(' ').includes(device));
+    if (label && mine.length > 0 && mine.length < rows.length) {
+      for (const li of mine.reverse()) {
+        list.prepend(li);
+        const mark = document.createElement('span');
+        mark.className = 'device-mark';
+        mark.textContent = `(${label})`;
+        li.append(mark);
+      }
+    }
+  }
+</script>

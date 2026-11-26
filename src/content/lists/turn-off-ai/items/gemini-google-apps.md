@@ -1,6 +1,7 @@
 ---
 title: Gemini in Gmail and Android
 subtitle: "Gmail, Google Docs, Android"
+company: Google
 state: not-researched
 order: 6
 criteria:

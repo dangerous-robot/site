@@ -1,8 +1,32 @@
 ---
 title: Microsoft Copilot
 subtitle: "Windows 11: the app, the taskbar, the Copilot key, Edge"
-state: published
+company: Microsoft
+state: researched
 order: 3
+summary: "Partly. On Windows 11 you can uninstall the Copilot app, which is the closest thing to turning it off, but updates may bring it back. The taskbar, the Copilot key and the button in Edge each need their own step."
+step_groups:
+  - heading: "Windows 11: uninstall the Copilot app"
+    devices: [windows]
+    result: off
+  - heading: "Windows 11: remove the app with PowerShell (technical)"
+    devices: [windows]
+    result: off
+  - heading: "Windows 11: turn off Ask Copilot on the taskbar"
+    devices: [windows]
+    result: off
+  - heading: "Windows 11: change what the Copilot key does"
+    devices: [windows]
+    result: hides
+  - heading: "Windows 11: stop Copilot from starting when you sign in"
+    devices: [windows]
+    result: hides
+  - heading: "Windows 11: unpin Copilot from the taskbar"
+    devices: [windows]
+    result: hides
+  - heading: "Microsoft Edge: hide the Copilot button"
+    devices: [windows]
+    result: hides
 criteria:
   - Lead with the steps that work on current Windows 11 releases. Say plainly which steps only remove the older Copilot sidebar.
 sources:
@@ -141,7 +165,6 @@ evaluation:
     result: pass
     note: "Uninstalling the current Copilot app leads, and the callout says the Turn off Windows Copilot policy and its registry value only cover the older Copilot in Windows sidebar, citing Microsoft's own note."
 checked: 2026-11-25
-approved: 2026-11-25
 ---
 
 Copilot on Windows 11 is a Microsoft app that sits on the taskbar, answers to the Copilot key (or Windows key + C), and has its own button in the Edge browser. You can uninstall the app, which is the closest thing to turning it off. The other entry points each need their own step.

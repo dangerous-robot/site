@@ -1,0 +1,496 @@
+---
+import { ExternalLink } from 'lucide-astro';
+import { jsonForScript } from '../lib/jsonForScript';
+import { loadList } from '../lib/curatedListLoad';
+import { groupByCompany } from '../lib/curatedList';
+import type { ListData } from '../lib/listSchema';
+
+interface Props {
+  /** The resource page id; item pages live under /resources/<page>/. */
+  page: string;
+  listData: ListData;
+}
+
+const { page, listData } = Astro.props;
+const items = await loadList(listData.list);
+const groups = groupByCompany(items);
+const itemHref = (slug: string) => `/resources/${page}/${slug}/`;
+const furtherReading = listData.further_reading;
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  itemListElement: items
+    .filter((i) => i.entry.data.state === 'published')
+    .map((i, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: i.entry.data.title,
+      url: new URL(itemHref(i.slug), Astro.url).href,
+    })),
+};
+
+const fmtDate = (d: Date) =>
+  d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+---
+<script type="application/ld+json" set:html={jsonForScript(itemListSchema)} />
+
+<div class="curated-index" data-total={items.length}>
+  <div class="intro">
+    <slot />
+  </div>
+
+  <div class="list-controls" hidden>
+    <label class="list-search">
+      <span>Find a product</span>
+      <input type="search" name="q" autocomplete="off" placeholder="Product or company" />
+    </label>
+    {listData.devices.length > 0 && (
+      <div class="device-filter" role="group" aria-label="Show guides for">
+        <span class="device-filter-label">Show guides for</span>
+        {listData.devices.map((d) => (
+          <button type="button" class="device-button" data-device={d.id} aria-pressed="false">{d.label}</button>
+        ))}
+      </div>
+    )}
+    <div class="list-status">
+      <p class="list-count" aria-live="polite">{items.length} of {items.length} guides</p>
+      <button type="button" class="list-clear" hidden>Show all</button>
+      <button type="button" class="list-open-all">Open all summaries</button>
+    </div>
+    <p class="list-empty" hidden></p>
+  </div>
+
+  {groups.map((g) => (
+    <section class="company" data-company={g.company}>
+      <h2 class="company-name">{g.company}</h2>
+      {g.items.map((item) => {
+        const d = item.entry.data;
+        return (
+          <details
+            id={item.slug}
+            class="list-row"
+            data-devices={item.devices.join(' ')}
+            data-search={[d.title, d.subtitle, item.company].filter(Boolean).join(' ').toLowerCase()}
+          >
+            <summary>
+              <span class="row-title">{d.title}</span>
+              {d.subtitle && <span class="row-subtitle">{d.subtitle}</span>}
+              {d.state !== 'published' && <span class="resources-callout-label draft-label">Not published: dev preview only</span>}
+            </summary>
+            <div class="row-body">
+              <p class="row-summary">{d.summary}</p>
+              {item.headings.length > 0 && (
+                <ul class="row-sections">
+                  {item.headings.map((h) => (
+                    <li><a class="item-link" href={`${itemHref(item.slug)}#${h.slug}`}>{h.text}</a></li>
+                  ))}
+                </ul>
+              )}
+              <p class="row-foot">
+                <a class="item-link row-full" href={itemHref(item.slug)}>Full steps for {d.title}</a>
+                {d.checked && <span class="row-checked">Last checked: {fmtDate(d.checked)}</span>}
+              </p>
+            </div>
+          </details>
+        );
+      })}
+    </section>
+  ))}
+
+  {furtherReading.length > 0 && (
+    <section id="further-reading" class="further-reading">
+      <h2 class="company-name">Further reading</h2>
+      <ul class="further-list">
+        {furtherReading.map((item) => (
+          <li class="further-item">
+            <div class="further-head">
+              <a href={item.url} target="_blank" rel="noopener noreferrer">
+                {item.title}
+                <ExternalLink size={12} aria-hidden="true" />
+              </a>
+              <span class="further-source">{item.source}</span>
+            </div>
+            <p class="further-desc">{item.description}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</div>
+
+<style>
+  .intro {
+    margin-bottom: var(--space-xl);
+    color: var(--color-text-muted);
+    font-size: 1.05rem;
+    line-height: var(--line-height-body);
+  }
+
+  .list-controls {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    margin-bottom: var(--space-xl);
+  }
+
+  .list-controls[hidden] {
+    display: none;
+  }
+
+  .list-search {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .list-search input {
+    max-width: 24rem;
+    padding: 0.5rem 0.75rem;
+    font: inherit;
+    font-size: var(--font-size-base);
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+  }
+
+  .list-search input:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+
+  .device-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .device-filter-label {
+    width: 100%;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  /* The pill from .resources-pill-nav, as a toggle. */
+  .device-button {
+    padding: 0.35rem 0.9rem;
+    font: inherit;
+    font-size: var(--font-size-xs);
+    border-radius: var(--radius-full);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+    transition: border-color 0.12s ease, color 0.12s ease;
+  }
+
+  .device-button:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .device-button[aria-pressed='true'] {
+    color: var(--color-bg);
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .list-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-md);
+    font-size: var(--font-size-sm);
+  }
+
+  .list-count {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  .list-clear,
+  .list-open-all {
+    padding: 0;
+    font: inherit;
+    color: var(--color-accent);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  .list-open-all {
+    margin-left: auto;
+  }
+
+  .list-empty {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  .company {
+    margin-bottom: var(--space-xl);
+  }
+
+  .company[hidden] {
+    display: none;
+  }
+
+  .company-name {
+    font-family: var(--font-heading);
+    font-size: 1.4rem;
+    font-weight: 400;
+    margin: 0 0 var(--space-xs);
+  }
+
+  .list-row {
+    border-top: 1px solid var(--color-border);
+    scroll-margin-top: 5rem;
+  }
+
+  .list-row:last-child {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .list-row summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-md);
+    padding: var(--space-sm) 0 var(--space-sm) 1.25rem;
+    position: relative;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .list-row summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .list-row summary::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--color-text-faint);
+  }
+
+  .list-row[open] summary::before {
+    content: '▾';
+  }
+
+  .row-title {
+    font-weight: 600;
+    color: var(--color-text-heading);
+  }
+
+  .list-row summary:hover .row-title {
+    color: var(--color-accent);
+  }
+
+  .row-subtitle {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-2xs);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--color-text-faint);
+  }
+
+  .draft-label {
+    width: 100%;
+    margin: 0;
+  }
+
+  .row-body {
+    padding: 0 0 var(--space-md) 1.25rem;
+    line-height: var(--line-height-body);
+  }
+
+  .row-summary {
+    margin: 0 0 var(--space-sm);
+    color: var(--color-text);
+  }
+
+  .row-sections {
+    margin: 0 0 var(--space-sm);
+    padding-left: 1.25rem;
+    font-size: var(--font-size-sm);
+  }
+
+  .row-sections li {
+    margin-bottom: 0.2rem;
+  }
+
+  .row-body a {
+    color: var(--color-accent);
+  }
+
+  .row-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-xs) var(--space-md);
+    margin: 0;
+    font-size: var(--font-size-sm);
+  }
+
+  .row-full {
+    font-weight: 600;
+  }
+
+  .row-checked {
+    color: var(--color-text-faint);
+    font-size: var(--font-size-xs);
+  }
+
+  .further-reading {
+    margin-top: var(--space-2xl);
+    scroll-margin-top: 5rem;
+  }
+
+  .further-reading .company-name {
+    margin-bottom: var(--space-sm);
+  }
+
+  .further-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+
+  .further-item {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+    background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+  }
+
+  .further-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-sm);
+  }
+
+  .further-head a {
+    font-weight: 500;
+    color: var(--color-accent);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+  }
+
+  .further-head a:hover { text-decoration: underline; }
+
+  .further-source {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-faint);
+  }
+
+  .further-desc {
+    margin: var(--space-xs) 0 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+  }
+</style>
+
+<script>
+  // Search and device filter. Without this script the controls stay hidden
+  // and every row is listed, so the page reads the same with scripts off.
+  (function () {
+    const root = document.querySelector<HTMLElement>('.curated-index');
+    if (!root) return;
+    const controls = root.querySelector<HTMLElement>('.list-controls')!;
+    const input = controls.querySelector<HTMLInputElement>('input[name="q"]')!;
+    const buttons = Array.from(controls.querySelectorAll<HTMLButtonElement>('.device-button'));
+    const count = controls.querySelector<HTMLElement>('.list-count')!;
+    const clear = controls.querySelector<HTMLButtonElement>('.list-clear')!;
+    const openAll = controls.querySelector<HTMLButtonElement>('.list-open-all')!;
+    const empty = controls.querySelector<HTMLElement>('.list-empty')!;
+    const rows = Array.from(root.querySelectorAll<HTMLDetailsElement>('.list-row'));
+    const sections = Array.from(root.querySelectorAll<HTMLElement>('.company'));
+    const total = rows.length;
+    controls.hidden = false;
+
+    const params = new URLSearchParams(location.search);
+    let device = buttons.some((b) => b.dataset.device === params.get('device')) ? params.get('device')! : '';
+    input.value = params.get('q') ?? '';
+
+    function apply() {
+      const q = input.value.trim().toLowerCase();
+      let shown = 0;
+      for (const row of rows) {
+        const okDevice = !device || (row.dataset.devices ?? '').split(' ').includes(device);
+        const okSearch = !q || (row.dataset.search ?? '').includes(q);
+        row.hidden = !(okDevice && okSearch);
+        if (!row.hidden) shown++;
+        // Item pages list the chosen device's sections first.
+        row.querySelectorAll<HTMLAnchorElement>('a.item-link').forEach((a) => {
+          const url = new URL(a.href);
+          if (device) url.searchParams.set('device', device);
+          else url.searchParams.delete('device');
+          a.href = url.pathname + url.search + url.hash;
+        });
+      }
+      for (const s of sections) s.hidden = !s.querySelector('.list-row:not([hidden])');
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.device === device));
+      count.textContent = `${shown} of ${total} guides`;
+      clear.hidden = !device && !q;
+      const label = buttons.find((b) => b.dataset.device === device)?.textContent;
+      empty.hidden = shown > 0;
+      empty.textContent = shown > 0 ? '' : q ? `No guides match "${input.value.trim()}".` : `No guides for ${label} yet.`;
+
+      const next = new URLSearchParams(location.search);
+      if (device) next.set('device', device); else next.delete('device');
+      if (q) next.set('q', input.value.trim()); else next.delete('q');
+      const search = next.toString();
+      history.replaceState(null, '', location.pathname + (search ? `?${search}` : '') + location.hash);
+    }
+
+    buttons.forEach((b) => b.addEventListener('click', () => {
+      device = device === b.dataset.device ? '' : b.dataset.device!;
+      apply();
+    }));
+    input.addEventListener('input', apply);
+    clear.addEventListener('click', () => {
+      device = '';
+      input.value = '';
+      apply();
+    });
+    openAll.addEventListener('click', () => {
+      for (const row of rows) if (!row.hidden) row.open = true;
+    });
+
+    // An old link (#meta-ai) opens its row, even when a filter would hide it.
+    // The one-page list also gave each step heading an id (#outlook); those
+    // now live on the item pages, which the rows already link to.
+    function openFromHash() {
+      if (!location.hash) return;
+      const row = rows.find((r) => `#${r.id}` === location.hash);
+      if (!row) {
+        const section = Array.from(root!.querySelectorAll<HTMLAnchorElement>('.row-sections a'))
+          .find((a) => new URL(a.href).hash === location.hash);
+        if (section) location.replace(section.href);
+        return;
+      }
+      if (row.hidden) {
+        device = '';
+        input.value = '';
+      }
+      row.open = true;
+      apply();
+      row.scrollIntoView();
+    }
+
+    apply();
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
+  })();
+</script>

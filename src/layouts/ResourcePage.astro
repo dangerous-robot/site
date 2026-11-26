@@ -16,6 +16,8 @@ interface Props {
   noindex?: boolean;
   /** Hide the visual h1 (kept in <title>) and let `lede` carry the hero. */
   hideTitle?: boolean;
+  ogImage?: string;
+  ogImageAlt?: string;
 }
 
 const {
@@ -27,13 +29,16 @@ const {
   layout = 'reading',
   noindex = false,
   hideTitle = false,
+  ogImage,
+  ogImageAlt,
 } = Astro.props;
 ---
-<Base title={title} description={description} layout={layout} noindex={noindex}>
+<Base title={title} description={description} layout={layout} noindex={noindex} ogImage={ogImage} ogImageAlt={ogImageAlt}>
   <Wallpaper variant={wallpaper} />
   <PaperGrain />
   <div class="resources-page">
     <header class:list={['resources-hero', hideTitle && 'resources-hero--lede-hero']} id="top">
+      <slot name="above-title" />
       {eyebrow && <p class="eyebrow">{eyebrow}</p>}
       {!hideTitle && <h1>{title}</h1>}
       {lede && <p class="lede">{lede}</p>}
