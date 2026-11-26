@@ -8,7 +8,7 @@ What changed on Dangerous Robot in each release, newest first.
 
 A claim whose verdict changed shows a dated note on its page. See [Corrections](/corrections/).
 
-## Version 1.0.0-beta.12.2
+## Version 1.0.0-beta.12.2 (November 25, 2026)
 
 ### Site
 
