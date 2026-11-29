@@ -23,7 +23,7 @@ off-voice lines on purpose.
 | Glob | Doc and sections | Use |
 |---|---|---|
 | src/**, public/** | docs/mission-and-voice.md § "Voice" (rules 1 to 10), § "Mechanics" | rules |
-| src/pages/**, src/content/** | docs/decisions.md:49 (the "Decided copy" bullet and its table), src/pages/values.astro | facts |
+| src/pages/**, src/content/** | docs/decisions.md (the "Decided copy" bullet and its table), src/pages/values.astro | facts |
 
 ## Extra tells
 | ID | Tell | Severity | Source |
