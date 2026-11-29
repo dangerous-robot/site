@@ -1,0 +1,93 @@
+---
+import { ANSWER_LABELS, deviceNames, type AnswerLine, type DeviceId } from '../lib/curatedList';
+
+interface Props {
+  answers: readonly AnswerLine[];
+  /** The resource page's device buttons, in display order. */
+  devices: readonly { id: DeviceId; label: string }[];
+}
+
+const { answers, devices } = Astro.props;
+---
+{/* Rendered for no device chosen: every line names its devices. placeAnswers() (answerLines.ts) moves the chosen device's lines up and marks them. */}
+<div class="list-answers">
+  <p class="answers-head" data-head="mine" hidden></p>
+  <ul class="answer-lines" data-lines="mine" hidden></ul>
+  <p class="answers-head" data-head="other" hidden>On other devices</p>
+  <ul class="answer-lines" data-lines="other">
+    {answers.map((line, i) => (
+      <li class="answer-line" data-index={i} data-devices={line.devices.join(' ')}>
+        <span class="answer-part">
+          <span class="answer-where">{deviceNames(line.devices, devices)}{line.part ? ': ' : ''}</span>{line.part}
+        </span>
+        <span class="answer-label" data-answer={line.answer}>{ANSWER_LABELS[line.answer]}</span>
+        <span class="answer-note">{line.note}</span>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .list-answers {
+    margin: 0 0 var(--space-md);
+  }
+
+  .answers-head {
+    margin: var(--space-sm) 0 var(--space-xs);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-2xs);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--color-text-faint);
+  }
+
+  .answers-head[hidden],
+  .answer-lines[hidden] {
+    display: none;
+  }
+
+  .answer-lines {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Part, label, note; on a phone the note wraps under the label. */
+  .answer-line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0 var(--space-md);
+    padding: var(--space-xs) 0 var(--space-xs) calc(var(--space-sm) + 3px);
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-body);
+  }
+
+  @media (min-width: 40rem) {
+    .answer-line {
+      grid-template-columns: minmax(0, 12rem) 11rem minmax(0, 1fr);
+      align-items: baseline;
+    }
+  }
+
+  .answer-part {
+    color: var(--color-text);
+  }
+
+  .answer-note {
+    color: var(--color-text-muted);
+  }
+
+  /* The chosen device's lines: the accent bar of the site's callout. */
+  .answer-line.is-mine {
+    border-left: 3px solid var(--color-accent);
+    padding-left: var(--space-sm);
+  }
+
+  .answer-line.is-mine .answer-part {
+    font-weight: 600;
+  }
+
+  .answer-line.is-mine .answer-where {
+    display: none;
+  }
+</style>

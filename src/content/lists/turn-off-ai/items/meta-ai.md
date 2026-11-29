@@ -2,29 +2,19 @@
 title: Meta AI
 subtitle: "WhatsApp, Instagram, Facebook, Messenger"
 company: Meta
-state: researched
+state: published
+approved: 2026-11-29
 order: 1
-summary: "No. No setting in WhatsApp, Instagram, Facebook or Messenger turns Meta AI off. You can keep it out of chosen WhatsApp chats, mute it, delete its chats, and ask Meta not to train its AI on your posts."
-step_groups:
-  - heading: "WhatsApp"
-    devices: [ios, android]
-    result: hides
-  - heading: "Instagram"
-    devices: [ios, android]
-    result: hides
-  - heading: "Facebook"
-    devices: [web]
-    result: hides
-  - heading: "Messenger"
-    devices: [ios, android]
-    result: hides
-  - heading: "Ask Meta not to train AI on your posts (Facebook and Instagram)"
-    devices: [ios, android, web]
-    result: none
+summary: "You can also ask Meta not to train its AI on your posts."
+answers:
+  - part: "WhatsApp, Instagram, Facebook and Messenger"
+    devices: [ios, android, mac, windows, linux]
+    answer: hide
+    note: "Meta AI stays in every app. You can mute it on your phone, reset its WhatsApp chats on any device, and keep it out of chosen WhatsApp chats from your phone."
 criteria:
   - Any user count names its subject (Meta AI or Meta) and cites its source.
   - Confirm that each option the steps name, such as Block in WhatsApp, exists in the current app before the reader is told to tap it.
-checked: 2026-11-25
+checked: 2026-11-29
 images:
   - src: ./images/meta-ai-1.png
     alt: "WhatsApp Help Center steps for Android: tap and hold the chat with Meta AI in the Chats tab, tap the trash icon, then Delete chat; to delete Meta AI's copy, type /reset-ai in the chat and send it."
@@ -142,10 +132,18 @@ sources:
     quote: "It’s important to note that it’s not possible to disable Meta AI altogether, as it’s an integral part of the Facebook, Instagram, and WhatsApp experience."
     accessed: 2026-11-25
     date: 2025-12-01
+  - url: "https://faq.whatsapp.com/688464770796037/?locale=en_US&cms_platform=windows-desktop"
+    title: "How to delete your chats with Meta AI, WhatsApp Help Center"
+    quote: "Hover over the chat with Meta AI in the Chats tab"
+    accessed: 2026-11-29
+  - url: "https://faq.whatsapp.com/715385484388016/?locale=en_US&cms_platform=android"
+    title: "About restricted chat, WhatsApp Help Center"
+    quote: "Restricted chat can only be turned off or on on your primary device."
+    accessed: 2026-11-29
 evaluation:
   - criterion: "Each step names the exact on-screen labels, and a source fetched in this run places each label where the step says it is. A vendor's own help page counts as current. A third-party source needs a date in the last 12 months. A step no source supports is marked unconfirmed in the body."
     result: unsure
-    note: "WhatsApp delete, reset and Restricted chat steps come from WhatsApp's own help pages; the mute, archive, Facebook and Privacy Center steps rest on one third-party guide (Avast, December 2025) with no vendor page found, and the Instagram delete step is marked unconfirmed for the Meta AI chat."
+    note: "WhatsApp delete, reset and Restricted chat steps come from WhatsApp's own help pages; the mute, archive, Facebook and Privacy Center steps rest on one third-party guide (Avast, December 2025) with no vendor page found, and the Instagram delete step is marked unconfirmed for the Meta AI chat. The computer steps for WhatsApp (delete on Windows and Mac, the reset commands, Restricted chat only from the phone) come from WhatsApp's own help pages; Meta AI in Instagram on a computer is unconfirmed."
   - criterion: "Steps that work come first. A step that only hides the feature says so."
     result: pass
     note: "Each app section leads with the step that blocks or deletes, and every mute or archive step says it only quiets or hides the chat."
@@ -169,24 +167,27 @@ evaluation:
     note: "The lead's Block option for WhatsApp had no current source and was dropped; Mute, Archive and the Instagram and Messenger labels are confirmed only by a third-party guide, not a vendor page."
 ---
 
-Meta AI is the assistant Meta builds into WhatsApp, Instagram, Facebook and Messenger. It shows up as a chat in your inbox and as a circle or prompt near the search bar. No setting in any of these apps turns it off. You can keep it out of chosen WhatsApp chats, delete your chats with it, and mute it. Meta AI is not yet available in every country, so you may not see it at all.
+Meta AI is the assistant Meta builds into WhatsApp, Instagram, Facebook and Messenger. It shows up as a chat in your inbox and as a circle or prompt near the search bar. No setting in any of these apps turns it off. You can keep it out of chosen WhatsApp chats, delete your chats with it, and mute it. Meta AI is not available in every country, so you may not see it at all.
 
 ### WhatsApp
 
 1. To block Meta AI in one chat, turn on **Restricted chat**. Open the chat, tap the menu icon (which icon is unconfirmed), and tap **View contact** > **Restricted chat**, then turn it on. Nobody in that chat can then use Meta AI there. Either person in a one-to-one chat can turn it on.
 2. For a group, open the group chat, tap **Restricted chat**, and turn it on. Only group admins can change it. You need the latest version of WhatsApp, and you have to turn it on from your main phone, not a linked device. On older versions the setting is called **Advanced chat privacy**.
 3. To delete the Meta AI chat on Android, tap and hold the chat with Meta AI in the **Chats** tab, tap the trash icon, then **Delete chat**. On iPhone, tap and hold the chat, then tap **Delete chat** and **Delete chat** again. You can't restore it afterward.
-4. To delete Meta's copy of what you shared, open the chat with Meta AI, type **/reset-ai** in the message field and send it. To reset every chat you've had with Meta AI, send **/reset-all-ais** instead.
-5. To quiet it, open the Meta AI chat, tap its name at the top, tap **Notifications**, then **Mute**. To hide it from your chat list, **Archive** it. This only hides the chat.
+4. On a computer, in WhatsApp for Windows or Mac, hover over the chat with Meta AI in the **Chats** tab, open its menu, and select **Delete chat** > **Delete**. WhatsApp Web deletes single messages, not the whole chat. Restricted chat can't be turned on from a computer.
+5. To delete Meta's copy of what you shared, open the chat with Meta AI, type **/reset-ai** in the message field and send it. To reset every chat you've had with Meta AI, send **/reset-all-ais** instead. This works on a computer too.
+6. To quiet it, open the Meta AI chat, tap its name at the top, tap **Notifications**, then **Mute**. To hide it from your chat list, **Archive** it. This only hides the chat.
 
 ### Instagram
+
+Whether Meta AI appears in Instagram on a computer is unconfirmed. These steps are for the phone app.
 
 1. To delete a Meta AI chat in your messages, open the chat, tap the icon at the top right, then **Delete Chat** and **Delete** to confirm. Instagram's help page gives these steps for any chat; it does not mention Meta AI chats, so this is unconfirmed for them.
 2. To mute Meta AI, tap the search bar. If the blue Meta AI circle appears, tap it, then the **i** button next to it. Select **Mute**, turn the switch on, and choose how long. If you don't see the circle, try the search bar in your messages. This only quiets it.
 
 ### Facebook
 
-1. To stop AI summaries of the comments on your posts, go to the menu > **Settings & privacy** > **Settings** > **Audience and visibility** > **Posts**, then turn off **Allow comment summaries on your posts**. Not every account has this feature yet.
+1. To stop AI summaries of the comments on your posts, go to the menu > **Settings & privacy** > **Settings** > **Audience and visibility** > **Posts**, then turn off **Allow comment summaries on your posts**. Not every account has this feature.
 
 ### Messenger
 
@@ -203,4 +204,4 @@ This asks Meta to stop using your information for AI. It does not remove Meta AI
 
 > **What doesn't work**
 >
-> There is no off switch for Meta AI in WhatsApp, Instagram, Facebook or Messenger. Deleting or archiving a Meta AI chat does not stop it coming back: new activity can bring the chat back to your inbox. Deleting the WhatsApp chat on your phone leaves Meta's copy in place unless you also send **/reset-ai**. Restricted chat works one chat at a time, and you have to turn it on in each chat. Older guides tell you to tap **Block** on the Meta AI profile in WhatsApp; we found no current source that confirms that option. An objection request is not a guaranteed opt-out: outside the EU and UK, you may not have the same legal right to make Meta honor it.
+> There is no off switch for Meta AI in WhatsApp, Instagram or Facebook. Deleting or archiving a Meta AI chat does not stop it coming back: new activity can bring the chat back to your inbox. Deleting the WhatsApp chat on your phone leaves Meta's copy in place unless you also send **/reset-ai**. Restricted chat works one chat at a time. Older guides tell you to tap **Block** on the Meta AI profile in WhatsApp; we found no current source that confirms that option. An objection request is not a guaranteed opt-out: outside the EU and UK, you may not have the same legal right to make Meta honor it.

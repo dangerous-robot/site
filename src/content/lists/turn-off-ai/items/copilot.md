@@ -1,32 +1,28 @@
 ---
 title: Microsoft Copilot
-subtitle: "Windows 11: the app, the taskbar, the Copilot key, Edge"
+subtitle: "Windows 11, and the Edge browser on Windows and Mac"
 company: Microsoft
-state: researched
+state: published
+approved: 2026-11-29
 order: 3
-summary: "Partly. On Windows 11 you can uninstall the Copilot app, which is the closest thing to turning it off, but updates may bring it back. The taskbar, the Copilot key and the button in Edge each need their own step."
-step_groups:
-  - heading: "Windows 11: uninstall the Copilot app"
+summary: "A tech columnist reports that updates may bring the app back after you uninstall it."
+answers:
+  - part: "Ask Copilot on the taskbar"
     devices: [windows]
-    result: off
-  - heading: "Windows 11: remove the app with PowerShell (technical)"
+    answer: "off"
+    note: "A taskbar setting turns it off."
+  - part: "Copilot app"
     devices: [windows]
-    result: off
-  - heading: "Windows 11: turn off Ask Copilot on the taskbar"
+    answer: hide
+    note: "You can uninstall it."
+  - part: "Copilot key"
     devices: [windows]
-    result: off
-  - heading: "Windows 11: change what the Copilot key does"
-    devices: [windows]
-    result: hides
-  - heading: "Windows 11: stop Copilot from starting when you sign in"
-    devices: [windows]
-    result: hides
-  - heading: "Windows 11: unpin Copilot from the taskbar"
-    devices: [windows]
-    result: hides
-  - heading: "Microsoft Edge: hide the Copilot button"
-    devices: [windows]
-    result: hides
+    answer: hide
+    note: "You can make the key open Search or another app."
+  - part: "Copilot in Edge"
+    devices: [windows, mac]
+    answer: hide
+    note: "You can hide the Copilot button and turn off some Copilot features one at a time. No setting turns Copilot off in Edge."
 criteria:
   - Lead with the steps that work on current Windows 11 releases. Say plainly which steps only remove the older Copilot sidebar.
 sources:
@@ -142,10 +138,30 @@ sources:
     quote: "Copilot is woven into Windows at a deeper level than a typical application, so some traces will stay embedded even after uninstalling. Microsoft’s periodic Windows updates may also attempt to restore it, so it’s worth checking to see if it sneaks back in after every major update."
     accessed: 2026-11-25
     date: 2026-06-01
+  - url: "https://webtrickz.com/turn-off-copilot-in-edge-browser/"
+    title: "How to Turn Off Copilot in Microsoft Edge on Windows & Mac, WebTrickz"
+    quote: "Right-click the Copilot icon in the top-right corner. Click Hide Copilot. Turn off the toggle next to “Show Copilot button in toolbar”. Alternatively, go to Settings > Copilot and AI and turn off Show Copilot button in toolbar."
+    accessed: 2026-11-29
+    date: 2026-07-24
+  - url: "https://webtrickz.com/turn-off-copilot-in-edge-browser/"
+    title: "How to Turn Off Copilot in Microsoft Edge on Windows & Mac, WebTrickz"
+    quote: "Hiding the toolbar button doesn't disable Copilot Mode or any of its AI features."
+    accessed: 2026-11-29
+    date: 2026-07-24
+  - url: "https://pureinfotech.com/disable-ai-feature-microsoft-edge-windows-11/"
+    title: "How to disable every AI feature on Microsoft Edge for Windows 11, Pureinfotech"
+    quote: "Click on Copilot and AI from the left pane. Turn off the “Show Copilot button in toolbar” toggle switch. Turn off the Copilot new tab page toggle switch. Turn off the “Allow Cowork to take actions on your behalf” toggle switch."
+    accessed: 2026-11-29
+    date: 2026-08-11
+  - url: "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/microsoft365copilotchaticonenabled"
+    title: "Microsoft Edge Browser Policy Documentation Microsoft365CopilotChatIconEnabled, Microsoft Learn"
+    quote: "Otherwise, Copilot shows in the toolbar and users can enable or disable Copilot from showing by using the Show Copilot toggle in settings."
+    accessed: 2026-11-29
+    date: 2026-11-03
 evaluation:
   - criterion: "Each step names the exact on-screen labels, and a source fetched in this run places each label where the step says it is. A vendor's own help page counts as current. A third-party source needs a date in the last 12 months. A step no source supports is marked unconfirmed in the body."
     result: unsure
-    note: "Every label is placed by a Microsoft page or the June 2026 WTOP column, but Microsoft's two pages disagree on where the Copilot key setting lives, the Startup step is unconfirmed for Copilot, and Copilot inside the Settings app is unconfirmed."
+    note: "Every label is placed by a Microsoft page, the June 2026 WTOP column or the July and August 2026 Edge guides, but the Edge guides (Copilot and AI, 'in toolbar') and Microsoft's March 2026 page (Appearance, 'on the toolbar') disagree on the Edge setting, the Edge labels on Mac are unconfirmed, Microsoft's two pages disagree on where the Copilot key setting lives, the Startup step is unconfirmed for Copilot, and Copilot inside the Settings app is unconfirmed."
   - criterion: "Steps that work come first. A step that only hides the feature says so."
     result: pass
     note: "Uninstalling comes first; the taskbar unpin and the Edge button steps each say they only hide Copilot."
@@ -164,10 +180,10 @@ evaluation:
   - criterion: "Lead with the steps that work on current Windows 11 releases. Say plainly which steps only remove the older Copilot sidebar."
     result: pass
     note: "Uninstalling the current Copilot app leads, and the callout says the Turn off Windows Copilot policy and its registry value only cover the older Copilot in Windows sidebar, citing Microsoft's own note."
-checked: 2026-11-25
+checked: 2026-11-29
 ---
 
-Copilot on Windows 11 is a Microsoft app that sits on the taskbar, answers to the Copilot key (or Windows key + C), and has its own button in the Edge browser. You can uninstall the app, which is the closest thing to turning it off. The other entry points each need their own step.
+Copilot on Windows 11 is a Microsoft app that sits on the taskbar and answers to the Copilot key (or Windows key + C). The Edge browser on Windows and Mac has its own Copilot button. You can uninstall the app, which is the closest thing to turning it off. The other entry points each need their own step.
 
 ### Windows 11: uninstall the Copilot app
 
@@ -217,16 +233,17 @@ This only hides the button. Copilot stays installed.
 1. Right-click the Copilot icon on the taskbar.
 2. Select **Unpin from taskbar**.
 
-### Microsoft Edge: hide the Copilot button
+### Microsoft Edge (Windows and Mac): hide the Copilot button
 
-This only hides the button on the toolbar.
+This only hides the button on the toolbar. No setting turns Copilot off in Edge.
 
-1. In Edge, go to `edge://settings/appearance/copilotAndSidebar`.
-2. Under **App specific settings**, select **Copilot**.
-3. Turn off **Show Copilot button on the toolbar**.
+1. Right-click the Copilot icon at the top right of Edge and select **Hide Copilot**.
+2. Turn off **Show Copilot button in toolbar**.
+
+You can also go to **Settings and more** (**...**) > **Settings** > **Copilot and AI** and turn off **Show Copilot button in toolbar**. On the same page you can turn off **Copilot new tab page** and **Allow Cowork to take actions on your behalf**. Microsoft's own help page gives another path: go to `edge://settings/appearance/copilotAndSidebar`, select **Copilot** under **App specific settings**, and turn off **Show Copilot button on the toolbar**. On Mac these labels are unconfirmed.
 
 Copilot features inside the Windows Settings app are unconfirmed: we found no source on turning them off.
 
 > **What doesn't work**
 >
-> The **Turn off Windows Copilot** Group Policy setting, and its `TurnOffWindowsCopilot` registry value, only cover the older Copilot sidebar. Microsoft says the policy "isn't for the new Copilot experience" and has deprecated it. Microsoft's newer removal policy is for IT admins, applies only when the app hasn't been opened in 28 days, and users can reinstall the app afterward. A WTOP tech columnist writes that uninstalling leaves traces of Copilot in Windows and that updates may bring the app back, so check after each major update.
+> The **Turn off Windows Copilot** Group Policy setting, and its `TurnOffWindowsCopilot` registry value, only cover the older Copilot sidebar. Microsoft says the policy "isn't for the new Copilot experience" and has deprecated it. Microsoft's newer removal policy is for IT admins, applies only when Microsoft 365 Copilot is also installed, the user didn't install the Copilot app, and the app hasn't been opened in 28 days, and users can reinstall the app afterward. A WTOP tech columnist writes that uninstalling leaves traces of Copilot in Windows and that updates may bring the app back, so check after each major update.

@@ -2,22 +2,15 @@
 title: Google AI Overviews
 subtitle: "Google Search in a browser, on a computer or phone"
 company: Google
-state: researched
+state: published
+approved: 2026-11-29
 order: 2
-summary: "No. Google has no setting that turns AI Overviews off. You can search with another search engine, or get Google results without them one search at a time or from Chrome's address bar."
-step_groups:
-  - heading: "Any browser: switch to a search engine with AI answers off"
-    devices: [ios, android, mac, windows, linux, web]
-    result: off
-  - heading: "Chrome on a computer: make Google's Web results your default"
-    devices: [mac, windows, linux]
-    result: hides
-  - heading: "Any device: use the Web filter"
-    devices: [ios, android, mac, windows, linux, web]
-    result: hides
-  - heading: "Chrome on a computer: hide AI Overviews with an extension"
-    devices: [mac, windows, linux]
-    result: hides
+summary: "Chrome on a computer can make Google's Web results your default."
+answers:
+  - part: "Google Search"
+    devices: [ios, android, mac, windows, linux]
+    answer: hide
+    note: "Google has no setting that turns AI Overviews off. You can skip them with the Web filter or another search engine."
 criteria:
   - For each browser extension recommended, name the browsers it supports and link each store listing.
 images:
@@ -196,7 +189,7 @@ AI Overviews are the AI-written answers Google puts at the top of search results
 - **DuckDuckGo No-AI**: search at [noai.duckduckgo.com](https://noai.duckduckgo.com). DuckDuckGo turns all its AI features off there. To make it your default, install DuckDuckGo's No-AI Search extension for [Chrome](https://chromewebstore.google.com/detail/duckduckgo-no-ai-search/faoilnlkccdjdkpljainiiimmijofmpd) (select **Add to Chrome**) or [Firefox](https://addons.mozilla.org/en-US/firefox/addon/duckduckgo-no-ai-search/).
 - **DuckDuckGo**: AI answers (Search Assist) can be turned off. Open DuckDuckGo's **Search Settings** (where the link sits is unconfirmed), go to **AI Features**, select **Never** from the **Search Assist** dropdown, then select **Save and Exit**.
 - **Startpage**: shows no AI answers at the top of results, according to Tom's Guide.
-- **Mojeek**: AI answers are off by default. It offers one you can choose not to open.
+- **Mojeek**: AI answers are off by default, and you see one only if you open it.
 
 To change the default in Chrome on a computer:
 
@@ -207,7 +200,7 @@ To change the default in Chrome on a computer:
 
 ### Chrome on a computer: make Google's Web results your default
 
-This keeps Google but adds `udm=14` to every search you type in the address bar, which tells Google to open the **Web** view.
+This keeps Google but adds `udm=14` to every search you type in the address bar, which tells Google to open the **Web** filter.
 
 1. Select **More** at the top right, then **Settings**.
 2. On the left, select **Search engine**, then **Manage search engines and site search**.
@@ -231,7 +224,7 @@ The [Bye Bye, Google AI](https://chromewebstore.google.com/detail/imllolhfajlbkp
 1. In Chrome, open the listing and select **Add to Chrome**.
 2. In Edge, open the same Chrome Web Store listing and select **Get extension** (or **Get**). If Edge shows a dialog to allow extensions from other stores, select **Allow**. Review the permissions, then select **Add extension**.
 
-Microsoft says extensions made for Chrome also work in Edge. This one is not in Microsoft's Edge Add-ons store, and whether it works in Edge is unconfirmed. We found no Firefox version: the Firefox add-on named Bye Bye AI is a different extension from another developer.
+Microsoft says extensions made for Chrome also work in Edge. We did not find this one in Microsoft's Edge Add-ons store, and whether it works in Edge is unconfirmed. We found no Firefox version: the Firefox add-on named Bye Bye AI is a different extension from another developer.
 
 > **What doesn't work**
 >

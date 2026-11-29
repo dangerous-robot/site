@@ -3,16 +3,17 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import ResourcePage from '../../../layouts/ResourcePage.astro';
 import Breadcrumb from '../../../components/Breadcrumb.astro';
 import ListItemBody from '../../../components/ListItemBody.astro';
+import ListAnswers from '../../../components/ListAnswers.astro';
 import { listDataSchema, type ListData } from '../../../lib/listSchema';
 import { loadList, type ListItem } from '../../../lib/curatedListLoad';
-import { itemPageTitle } from '../../../lib/curatedList';
+import { itemDescription, itemPageTitle } from '../../../lib/curatedList';
 import { jsonForScript } from '../../../lib/jsonForScript';
 
 export async function getStaticPaths() {
   const pages = await getCollection('resources', (e) => e.data.layout === 'list');
   const perPage = await Promise.all(pages.map(async (page) => {
     const listData = listDataSchema.parse(page.data.data);
-    const items = await loadList(listData.list);
+    const items = await loadList(listData);
     return items.map((item, i) => ({
       params: { resource: page.id, item: item.slug },
       props: { page, listData, item, next: items[i + 1] },
@@ -31,6 +32,7 @@ interface Props {
 const { page, listData, item, next } = Astro.props;
 const { data } = item.entry;
 const title = itemPageTitle(listData.item_title, data.title);
+const description = itemDescription(data.title, item.answers, data.summary);
 const indexHref = `/resources/${page.id}/`;
 const deviceLabels = Object.fromEntries(listData.devices.map((d) => [d.id, d.label]));
 
@@ -41,7 +43,7 @@ const articleSchema = {
   '@context': 'https://schema.org',
   '@type': 'Article',
   headline: title,
-  description: data.summary,
+  description,
   url: Astro.url.href,
   ...(data.checked ? { dateModified: data.checked.toISOString().slice(0, 10) } : {}),
   isPartOf: { '@type': 'WebPage', name: page.data.title, url: new URL(indexHref, Astro.url).href },
@@ -49,7 +51,7 @@ const articleSchema = {
 ---
 <ResourcePage
   title={title}
-  description={data.summary}
+  description={description}
   wallpaper={page.data.wallpaper}
   ogImage={`/og/resources/${page.id}/${item.slug}.png`}
   ogImageAlt={title}
@@ -71,12 +73,17 @@ const articleSchema = {
     {data.subtitle && <p class="item-subtitle">{data.subtitle}</p>}
     {data.checked && <p class="last-checked">Last checked: {fmtDate(data.checked)}</p>}
 
+    <div class="item-answers" data-device-labels={JSON.stringify(deviceLabels)}>
+      <ListAnswers answers={item.answers} devices={listData.devices} />
+    </div>
+    {data.summary && <p class="item-summary">{data.summary}</p>}
+
     {item.headings.length > 1 && (
       <nav class="item-jump" aria-label="Jump to">
         <p class="item-jump-label">Jump to</p>
-        <ul data-device-labels={JSON.stringify(deviceLabels)}>
+        <ul>
           {item.headings.map((h) => (
-            <li data-devices={h.devices.join(' ')}><a href={`#${h.slug}`}>{h.text}</a></li>
+            <li><a href={`#${h.slug}`}>{h.text}</a></li>
           ))}
         </ul>
       </nav>
@@ -151,10 +158,10 @@ const articleSchema = {
     color: var(--color-accent);
   }
 
-  .item-jump :global(.device-mark) {
-    margin-left: 0.4em;
-    font-size: var(--font-size-2xs);
-    color: var(--color-text-muted);
+  .item-summary {
+    margin: 0 0 var(--space-lg);
+    color: var(--color-text);
+    line-height: var(--line-height-body);
   }
 
   .item-next {
@@ -174,22 +181,13 @@ const articleSchema = {
 </style>
 
 <script>
-  // Arriving from a filtered index (?device=ios): that device's sections go
-  // first in "Jump to", marked, so the reader starts with their own steps.
-  const device = new URLSearchParams(location.search).get('device');
-  const list = document.querySelector<HTMLUListElement>('.item-jump ul');
-  if (device && list) {
-    const label = (JSON.parse(list.dataset.deviceLabels ?? '{}') as Record<string, string>)[device];
-    const rows = Array.from(list.querySelectorAll<HTMLLIElement>('li'));
-    const mine = rows.filter((li) => (li.dataset.devices ?? '').split(' ').includes(device));
-    if (label && mine.length > 0 && mine.length < rows.length) {
-      for (const li of mine.reverse()) {
-        list.prepend(li);
-        const mark = document.createElement('span');
-        mark.className = 'device-mark';
-        mark.textContent = `(${label})`;
-        li.append(mark);
-      }
-    }
-  }
+  import { placeAnswers } from '../../../lib/answerLines';
+
+  // Arriving from a filtered index (?device=ios): that device's answer lines
+  // go first, marked, so the reader starts with their own answer.
+  const block = document.querySelector<HTMLElement>('.item-answers');
+  const device = new URLSearchParams(location.search).get('device') ?? '';
+  const label = (JSON.parse(block?.dataset.deviceLabels ?? '{}') as Record<string, string>)[device];
+  const lines = block?.querySelector<HTMLElement>('.list-answers');
+  if (lines && label) placeAnswers(lines, device, label);
 </script>

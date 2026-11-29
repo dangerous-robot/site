@@ -171,7 +171,7 @@ The detail route at `/resources/[...slug]` reads the entry's `layout` discrimina
 |-----------|----------------------------------------------------------------------------------|---------------------|
 | `article` | Plain Markdown body (with optional embedded components like `Lightbox`)          | `ai-safety.md`      |
 | `matrix`  | `<ResponsibleAIMatrix>` reading `data` (products, dimensions, cells, footnotes)  | `responsible-ai.md` |
-| `list`    | `<CuratedList>` reading the `listItems` named by `data.list`: published items in `order` (dev server also shows researched ones), sticky pill nav, ItemList JSON-LD | `turn-off-ai.md`    |
+| `list`    | `<CuratedListIndex>` reading the `listItems` named by `data.list`: published items grouped by company (dev server also shows researched ones), each row with its answer label from the item's `answers`; search and device filter; a "Not covered yet" line naming the items not shown (read from the files, since the production loader drops them); ItemList JSON-LD. Item pages at `<page>/<slug>/` open with the answer lines, the `?device=` ones marked | `turn-off-ai.md`    |
 | `tool`    | `<ShouldIDecisionTree>` (vanilla JS, module-scoped script)                       | `should-i.md`       |
 
 Each layout still accepts a Markdown body slot for prose intro/outro. The layout-specific `data` payload lives in frontmatter as a typed-but-unvalidated `unknown`; per-layout components do their own runtime shape checks.

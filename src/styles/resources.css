@@ -323,3 +323,24 @@
 }
 
 .resources-details summary::-webkit-details-marker { display: none; }
+
+/* ---------------------------------------------------------
+   Curated list answer label ("Can turn off"): the mono caps
+   of the item subtitle. Off takes the accent; the other
+   answers keep the text color, and "none" is bold.
+   --------------------------------------------------------- */
+.answer-label {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-2xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+
+.answer-label[data-answer='off'] {
+  color: var(--color-accent);
+}
+
+.answer-label[data-answer='none'] {
+  font-weight: 700;
+}

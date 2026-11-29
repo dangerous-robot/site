@@ -16,7 +16,6 @@ data:
     - { id: mac, label: Mac }
     - { id: windows, label: Windows PC }
     - { id: linux, label: Linux }
-    - { id: web, label: Web }
   further_reading:
     - title: How to Turn Off AI Tools
       url: "https://www.consumerreports.org/electronics/artificial-intelligence/turn-off-ai-tools-gemini-apple-intelligence-copilot-and-more-a1156421356/"

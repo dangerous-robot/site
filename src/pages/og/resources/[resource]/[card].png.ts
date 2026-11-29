@@ -13,7 +13,7 @@ export async function getStaticPaths() {
     const listData = listDataSchema.parse(page.data.data);
     const listName = page.data.title;
     paths.push({ params: { resource: page.id, card: 'index' }, props: { title: listName, listName: 'Dangerous Robot resources' } });
-    for (const item of await loadList(listData.list)) {
+    for (const item of await loadList(listData)) {
       paths.push({
         params: { resource: page.id, card: item.slug },
         props: { title: itemPageTitle(listData.item_title, item.entry.data.title), listName },

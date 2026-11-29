@@ -1,8 +1,9 @@
 ---
 import { ExternalLink } from 'lucide-astro';
 import { jsonForScript } from '../lib/jsonForScript';
-import { loadList } from '../lib/curatedListLoad';
-import { groupByCompany } from '../lib/curatedList';
+import ListAnswers from './ListAnswers.astro';
+import { loadList, notCoveredTitles } from '../lib/curatedListLoad';
+import { ANSWER_LABELS, groupByCompany, itemPageTitle, rowLabel, type AnswerLabel } from '../lib/curatedList';
 import type { ListData } from '../lib/listSchema';
 
 interface Props {
@@ -12,8 +13,15 @@ interface Props {
 }
 
 const { page, listData } = Astro.props;
-const items = await loadList(listData.list);
+const items = await loadList(listData);
 const groups = groupByCompany(items);
+// In dev, researched items show as previews, so only the rest count as not covered.
+const notCovered = notCoveredTitles(listData.list);
+/** The row label with no device chosen (key ""), and per device; the script swaps them. */
+const rowLabels = (item: (typeof items)[number]): Record<string, AnswerLabel | undefined> => Object.fromEntries([
+  ['', rowLabel(item.answers)],
+  ...item.devices.map((d) => [d, rowLabel(item.answers, d)]),
+]);
 const itemHref = (slug: string) => `/resources/${page}/${slug}/`;
 const furtherReading = listData.further_reading;
 
@@ -35,37 +43,41 @@ const fmtDate = (d: Date) =>
 ---
 <script type="application/ld+json" set:html={jsonForScript(itemListSchema)} />
 
-<div class="curated-index" data-total={items.length}>
+<div class="curated-index" data-total={items.length} data-not-covered={JSON.stringify(notCovered)}>
   <div class="intro">
     <slot />
   </div>
 
-  <div class="list-controls" hidden>
-    <label class="list-search">
-      <span>Find a product</span>
-      <input type="search" name="q" autocomplete="off" placeholder="Product or company" />
-    </label>
-    {listData.devices.length > 0 && (
-      <div class="device-filter" role="group" aria-label="Show guides for">
-        <span class="device-filter-label">Show guides for</span>
-        {listData.devices.map((d) => (
-          <button type="button" class="device-button" data-device={d.id} aria-pressed="false">{d.label}</button>
-        ))}
+  {items.length > 0 && (
+    <div class="list-controls" hidden>
+      <label class="list-search">
+        <span>Find a product</span>
+        <input type="search" name="q" autocomplete="off" placeholder="Product or company" />
+      </label>
+      {listData.devices.length > 0 && (
+        <div class="device-filter" role="group" aria-label="Show guides for">
+          <span class="device-filter-label">Show guides for</span>
+          {listData.devices.map((d) => (
+            <button type="button" class="device-button" data-device={d.id} aria-pressed="false">{d.label}</button>
+          ))}
+        </div>
+      )}
+      <div class="list-status">
+        <p class="list-count" aria-live="polite">{items.length} of {items.length} guides</p>
+        <button type="button" class="list-clear" hidden>Show all</button>
+        <button type="button" class="list-open-all">Open all summaries</button>
       </div>
-    )}
-    <div class="list-status">
-      <p class="list-count" aria-live="polite">{items.length} of {items.length} guides</p>
-      <button type="button" class="list-clear" hidden>Show all</button>
-      <button type="button" class="list-open-all">Open all summaries</button>
+      <p class="list-empty" hidden></p>
     </div>
-    <p class="list-empty" hidden></p>
-  </div>
+  )}
 
   {groups.map((g) => (
     <section class="company" data-company={g.company}>
       <h2 class="company-name">{g.company}</h2>
       {g.items.map((item) => {
         const d = item.entry.data;
+        const labels = rowLabels(item);
+        const label = labels[''];
         return (
           <details
             id={item.slug}
@@ -76,9 +88,12 @@ const fmtDate = (d: Date) =>
             <summary>
               <span class="row-title">{d.title}</span>
               {d.subtitle && <span class="row-subtitle">{d.subtitle}</span>}
+              {label && <span class="row-label answer-label" data-answer={label} data-labels={JSON.stringify(labels)}>{ANSWER_LABELS[label]}</span>}
               {d.state !== 'published' && <span class="resources-callout-label draft-label">Not published: dev preview only</span>}
             </summary>
             <div class="row-body">
+              <p class="row-question">{itemPageTitle(listData.item_title, d.title)}</p>
+              <ListAnswers answers={item.answers} devices={listData.devices} />
               <p class="row-summary">{d.summary}</p>
               {item.headings.length > 0 && (
                 <ul class="row-sections">
@@ -97,6 +112,13 @@ const fmtDate = (d: Date) =>
       })}
     </section>
   ))}
+
+  {notCovered.length > 0 && (
+    <p class="not-covered">
+      Not covered yet: {notCovered.join(', ')}.
+      {furtherReading.length > 0 && <><a href="#further-reading">Further reading</a> covers more products.</>}
+    </p>
+  )}
 
   {furtherReading.length > 0 && (
     <section id="further-reading" class="further-reading">
@@ -247,6 +269,17 @@ const fmtDate = (d: Date) =>
     margin: 0 0 var(--space-xs);
   }
 
+  .not-covered {
+    margin: 0 0 var(--space-xl);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+  }
+
+  .not-covered a,
+  .list-empty a {
+    color: var(--color-accent);
+  }
+
   .list-row {
     border-top: 1px solid var(--color-border);
     scroll-margin-top: 5rem;
@@ -299,6 +332,20 @@ const fmtDate = (d: Date) =>
     color: var(--color-text-faint);
   }
 
+  /* Right of the title on a wide screen; under the title and subtitle on a phone. */
+  .row-label {
+    margin-left: auto;
+    text-align: right;
+  }
+
+  @media (max-width: 40rem) {
+    .row-label {
+      width: 100%;
+      margin-left: 0;
+      text-align: left;
+    }
+  }
+
   .draft-label {
     width: 100%;
     margin: 0;
@@ -307,6 +354,12 @@ const fmtDate = (d: Date) =>
   .row-body {
     padding: 0 0 var(--space-md) 1.25rem;
     line-height: var(--line-height-body);
+  }
+
+  .row-question {
+    margin: 0 0 var(--space-2xs, 0.25rem);
+    font-weight: 600;
+    color: var(--color-text);
   }
 
   .row-summary {
@@ -402,12 +455,16 @@ const fmtDate = (d: Date) =>
 </style>
 
 <script>
+  import { ANSWER_LABELS, emptyLine, onDevice, type AnswerLabel } from '../lib/curatedList';
+  import { placeAnswers } from '../lib/answerLines';
+
   // Search and device filter. Without this script the controls stay hidden
   // and every row is listed, so the page reads the same with scripts off.
   (function () {
     const root = document.querySelector<HTMLElement>('.curated-index');
-    if (!root) return;
-    const controls = root.querySelector<HTMLElement>('.list-controls')!;
+    // A list with no guides has no controls; its "Not covered yet" line stands alone.
+    const controls = root?.querySelector<HTMLElement>('.list-controls');
+    if (!root || !controls) return;
     const input = controls.querySelector<HTMLInputElement>('input[name="q"]')!;
     const buttons = Array.from(controls.querySelectorAll<HTMLButtonElement>('.device-button'));
     const count = controls.querySelector<HTMLElement>('.list-count')!;
@@ -417,6 +474,8 @@ const fmtDate = (d: Date) =>
     const rows = Array.from(root.querySelectorAll<HTMLDetailsElement>('.list-row'));
     const sections = Array.from(root.querySelectorAll<HTMLElement>('.company'));
     const total = rows.length;
+    const notCovered = JSON.parse(root.dataset.notCovered ?? '[]') as string[];
+    const furtherReading = !!root.querySelector('#further-reading');
     controls.hidden = false;
 
     const params = new URLSearchParams(location.search);
@@ -425,13 +484,25 @@ const fmtDate = (d: Date) =>
 
     function apply() {
       const q = input.value.trim().toLowerCase();
+      const pressed = buttons.find((b) => b.dataset.device === device);
+      const deviceName = pressed?.textContent ?? undefined;
+      const onIt = new Set(onDevice(rows.map((el) => ({ el, devices: (el.dataset.devices ?? '').split(' ') })), device).map((r) => r.el));
       let shown = 0;
+      let offDevice = false;
       for (const row of rows) {
-        const okDevice = !device || (row.dataset.devices ?? '').split(' ').includes(device);
         const okSearch = !q || (row.dataset.search ?? '').includes(q);
-        row.hidden = !(okDevice && okSearch);
+        row.hidden = !(onIt.has(row) && okSearch);
         if (!row.hidden) shown++;
-        // Item pages list the chosen device's sections first.
+        else if (okSearch) offDevice = true;
+        const label = row.querySelector<HTMLElement>('.row-label');
+        const key = (JSON.parse(label?.dataset.labels ?? '{}') as Record<string, AnswerLabel>)[device];
+        if (label && key) {
+          label.dataset.answer = key;
+          label.textContent = ANSWER_LABELS[key];
+        }
+        const answers = row.querySelector<HTMLElement>('.list-answers');
+        if (answers) placeAnswers(answers, device, deviceName);
+        // Item pages mark the chosen device's answer lines.
         row.querySelectorAll<HTMLAnchorElement>('a.item-link').forEach((a) => {
           const url = new URL(a.href);
           if (device) url.searchParams.set('device', device);
@@ -443,9 +514,19 @@ const fmtDate = (d: Date) =>
       for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.device === device));
       count.textContent = `${shown} of ${total} guides`;
       clear.hidden = !device && !q;
-      const label = buttons.find((b) => b.dataset.device === device)?.textContent;
-      empty.hidden = shown > 0;
-      empty.textContent = shown > 0 ? '' : q ? `No guides match "${input.value.trim()}".` : `No guides for ${label} yet.`;
+      // With no search and no device, an empty list is a list with no guides yet; the "Not covered yet" line says so.
+      empty.hidden = shown > 0 || (!q && !device);
+      empty.replaceChildren();
+      if (!empty.hidden) {
+        const planned = q ? notCovered.filter((t) => t.toLowerCase().includes(q)) : [];
+        empty.append(emptyLine({ query: input.value.trim(), device: deviceName, planned, offDevice }));
+        if (furtherReading) {
+          const link = document.createElement('a');
+          link.href = '#further-reading';
+          link.textContent = 'Further reading';
+          empty.append(' ', link, ' covers more products.');
+        }
+      }
 
       const next = new URLSearchParams(location.search);
       if (device) next.set('device', device); else next.delete('device');

@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 import { loadEnv } from 'vite';
 import { VERDICT_ORDER } from './lib/verdict';
 import { httpUrl } from './lib/httpUrl';
-import { DEVICE_IDS, STEP_RESULTS } from './lib/curatedList';
+import { ANSWERS, DEVICE_IDS, answerErrors } from './lib/curatedList';
 import { CURATED_PATHS, createWatchClient, resolveMode } from './lib/watch/env';
 import { createConsoleLog, loadWatchData } from './lib/watch/load';
 import { curatedFileSchema, watchPlaylistSchema } from './lib/watch/schema';
@@ -584,13 +584,19 @@ const listItems = defineCollection({
     company: z.string().min(1),
     state: z.enum(['not-researched', 'researched', 'published']),
     order: z.number().int(),
-    /** One or two sentences; the first answers "can I turn it off?". Index row, page description, share card. */
+    /** What the answer lines cannot say, such as account limits. Index row, page description, share card. */
     summary: z.string().min(1).optional(),
-    /** One entry per `###` heading in the body, in body order (checked at build time against the rendered headings). */
-    step_groups: z.array(z.object({
-      heading: z.string().min(1),
+    /**
+     * Per part and device: can the reader turn it off, hide it, or neither.
+     * `devices` lists every device where a reader meets the part, in an app
+     * or a browser; the device filter leaves the item out on any other. One
+     * line at most per part and device (`answerErrors`).
+     */
+    answers: z.array(z.object({
+      part: z.string().min(1).optional(),
       devices: z.array(z.enum(DEVICE_IDS)).min(1),
-      result: z.enum(STEP_RESULTS),
+      answer: z.enum(ANSWERS),
+      note: z.string().min(1),
     })).default([]),
     criteria: z.array(z.string().min(1)).default([]),
     images: z.array(z.object({
@@ -622,8 +628,9 @@ const listItems = defineCollection({
       need(!!d.checked, 'checked', `${d.state} needs a checked date`);
       need(d.evaluation.length > 0, 'evaluation', `${d.state} needs an evaluation`);
       need(!!d.summary, 'summary', `${d.state} needs a summary`);
-      need(d.step_groups.length > 0, 'step_groups', `${d.state} needs step_groups`);
+      need(d.answers.length > 0, 'answers', `${d.state} needs answers`);
     }
+    for (const message of answerErrors('answers', d.answers)) need(false, 'answers', message);
     if (d.state === 'published') {
       need(!!d.approved, 'approved', 'published needs the operator\'s approval date');
       need(d.sources.length > 0, 'sources', 'published needs at least one source');

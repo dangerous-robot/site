@@ -1,10 +1,11 @@
 // Checks the built site, so run after `astro build`. Every published curated
 // list item has its own page and share card; no other item has either, and
-// the dev-only "Not published" label never ships.
+// the dev-only "Not published" label never ships. A list may have no
+// published item; its index then lists every item as not covered yet.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { parseMarkdownFrontmatter } from '../src/lib/frontmatter';
-import { RESERVED_SLUGS } from '../src/lib/curatedList';
+import { RESERVED_SLUGS, notCoveredLineTitles } from '../src/lib/curatedList';
 
 const LISTS = 'src/content/lists';
 // Override only to run the check against a scratch copy of the build.
@@ -26,6 +27,10 @@ for (const list of existsSync(LISTS) ? readdirSync(LISTS) : []) {
     continue;
   }
   if (!existsSync(join(DIST, 'og', 'resources', page, 'index.png'))) errors.push(`${list}: index share card missing`);
+  const index = join(DIST, 'resources', page, 'index.html');
+  const hasIndex = existsSync(index);
+  if (!hasIndex) errors.push(`${list}: index page ${index} missing`);
+  const notCovered = hasIndex ? notCoveredLineTitles(/<p class="not-covered"[^>]*>([\s\S]*?)<\/p>/.exec(readFileSync(index, 'utf8'))?.[1] ?? '') : [];
   for (const file of readdirSync(itemsDir).filter((f) => f.endsWith('.md'))) {
     const slug = basename(file, '.md');
     const { data } = parseMarkdownFrontmatter(readFileSync(join(itemsDir, file), 'utf8'));
@@ -39,6 +44,7 @@ for (const list of existsSync(LISTS) ? readdirSync(LISTS) : []) {
     } else {
       held++;
       for (const f of [html, card]) if (existsSync(f)) errors.push(`${list}/${file} is ${data.state}, but ${f} was built`);
+      if (hasIndex && !notCovered.includes(String(data.title))) errors.push(`${list}/${file} is ${data.state}, but the index's "Not covered yet" line does not name it`);
     }
   }
 }

@@ -1,14 +1,17 @@
 import { getCollection, render, type CollectionEntry } from 'astro:content';
-import { RESERVED_SLUGS, groupByCompany, itemDevices, sameHeading, stepGroupErrors, type DeviceId } from './curatedList';
+import { parseMarkdownFrontmatter } from './frontmatter';
+import { RESERVED_SLUGS, answerDevices, groupByCompany, unknownDeviceErrors, type AnswerLine, type DeviceId } from './curatedList';
+import type { ListData } from './listSchema';
 
 export interface ListItem {
   entry: CollectionEntry<'listItems'>;
   slug: string;
   company: string;
   order: number;
+  answers: AnswerLine[];
   devices: DeviceId[];
-  /** The body's `###` headings with the ids Astro gives them. */
-  headings: { text: string; slug: string; devices: DeviceId[] }[];
+  /** The body's `###` headings with the ids Astro gives them, in page order. */
+  headings: { text: string; slug: string }[];
   Content: Awaited<ReturnType<typeof render>>['Content'];
 }
 
@@ -16,49 +19,65 @@ const cache = new Map<string, Promise<ListItem[]>>();
 
 /**
  * A list's items in index order (by company, then `order`). Production shows
- * published items only; the dev server also shows researched items so the
- * operator can review one before approving it. Throws on a broken item, so
- * the build fails rather than shipping a filter that misdescribes the steps.
+ * published items only, and may show none; the dev server also shows
+ * researched items so the operator can review one before approving it.
  */
-export function loadList(list: string): Promise<ListItem[]> {
+export function loadList(listData: Pick<ListData, 'list' | 'devices'>): Promise<ListItem[]> {
   // The dev server must show an edited item at once, so only the build caches.
-  if (import.meta.env.DEV) return load(list);
-  let p = cache.get(list);
+  if (import.meta.env.DEV) return load(listData);
+  let p = cache.get(listData.list);
   if (!p) {
-    p = load(list);
-    cache.set(list, p);
+    p = load(listData);
+    cache.set(listData.list, p);
   }
   return p;
 }
 
-async function load(list: string): Promise<ListItem[]> {
-  const showStates = import.meta.env.DEV ? ['published', 'researched'] : ['published'];
+const shownStates = () => (import.meta.env.DEV ? ['published', 'researched'] : ['published']);
+
+async function load({ list, devices }: Pick<ListData, 'list' | 'devices'>): Promise<ListItem[]> {
+  const pageDevices = devices.map((d) => d.id);
   const entries = await getCollection('listItems', (e) =>
-    e.id.startsWith(`${list}/items/`) && showStates.includes(e.data.state));
-  if (!import.meta.env.DEV && entries.length === 0) {
-    throw new Error(`curated list "${list}" has no published items`);
-  }
+    e.id.startsWith(`${list}/items/`) && shownStates().includes(e.data.state));
   const errors: string[] = [];
   const items = await Promise.all(entries.map(async (entry): Promise<ListItem> => {
     const slug = entry.id.split('/').pop()!;
     if (RESERVED_SLUGS.includes(slug)) errors.push(`${list}: item slug "${slug}" is reserved`);
+    errors.push(...unknownDeviceErrors(`${list}/${slug}`, entry.data.answers, pageDevices));
     const { Content, headings } = await render(entry);
-    const h3 = headings.filter((h) => h.depth === 3);
-    errors.push(...stepGroupErrors(`${list}/${slug}`, h3.map((h) => h.text), entry.data.step_groups));
     return {
       entry,
       slug,
       company: entry.data.company,
       order: entry.data.order,
-      devices: itemDevices(entry.data.step_groups),
-      headings: h3.map((h) => ({
-        text: h.text,
-        slug: h.slug,
-        devices: entry.data.step_groups.find((g) => sameHeading(g.heading, h.text))?.devices ?? [],
-      })),
+      answers: entry.data.answers,
+      devices: answerDevices(entry.data.answers),
+      headings: headings.filter((h) => h.depth === 3).map((h) => ({ text: h.text, slug: h.slug })),
       Content,
     };
   }));
   if (errors.length) throw new Error(`curated list "${list}":\n  ${errors.join('\n  ')}`);
   return groupByCompany(items).flatMap((g) => g.items);
+}
+
+// Vite resolves this glob from this file at build time, so the result does
+// not depend on the working directory.
+const itemFiles = import.meta.glob<string>('../content/lists/*/items/*.md', { query: '?raw', import: 'default', eager: true });
+
+/**
+ * Titles of the items the index does not show, in index order, for the "Not
+ * covered yet" line. Read straight from the files: the production loader
+ * drops unpublished entries so their images never reach `dist/`, and only
+ * the titles are needed here. The collection schema checks these files in
+ * dev, so a file with no title is skipped rather than named "undefined".
+ */
+export function notCoveredTitles(list: string): string[] {
+  const prefix = `../content/lists/${list}/items/`;
+  const shown = shownStates();
+  const items = Object.entries(itemFiles)
+    .filter(([path]) => path.startsWith(prefix))
+    .map(([, text]) => parseMarkdownFrontmatter(text).data)
+    .filter((d) => typeof d.title === 'string' && !shown.includes(String(d.state)))
+    .map((d) => ({ title: d.title as string, company: String(d.company), order: Number(d.order) }));
+  return groupByCompany(items).flatMap((g) => g.items.map((i) => i.title));
 }

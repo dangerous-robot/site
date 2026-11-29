@@ -3,28 +3,37 @@ title: Copilot in Microsoft 365 apps
 subtitle: "Word, Excel, PowerPoint, Outlook"
 company: Microsoft
 state: published
+approved: 2026-11-29
 order: 4
-summary: "On a Windows PC or a Mac, yes, one app at a time: Word, Excel and PowerPoint have a checkbox on both, and OneNote has one on Windows. Outlook has one switch for all your devices, except classic Outlook for Windows, which has none. The phone, tablet and web versions of Word, Excel and PowerPoint have no switch, and a work or school account shows none of these settings."
-step_groups:
-  - heading: "Word, Excel, PowerPoint and OneNote on Windows"
-    devices: [windows]
-    result: off
-  - heading: "Word, Excel and PowerPoint on Mac"
-    devices: [mac]
-    result: off
-  - heading: "Outlook"
-    devices: [ios, android, mac, windows, web]
-    result: off
-  - heading: "If your app has no Enable Copilot checkbox"
+summary: "These settings work only when you sign in with a personal Microsoft account. A work or school account shows none of them."
+answers:
+  - part: "Word, Excel and PowerPoint apps"
     devices: [windows, mac]
-    result: off
-  - heading: "Drop Copilot from your subscription"
-    devices: [web]
-    result: off
+    answer: "off"
+    note: "Clear the Enable Copilot checkbox in each app, one app at a time."
+  - part: "Word, Excel and PowerPoint apps"
+    devices: [ios, android]
+    answer: "off"
+    note: "The apps have no Copilot switch, but one account privacy setting stops Copilot. It also turns off some other features."
+  - part: "OneNote"
+    devices: [windows]
+    answer: "off"
+    note: "Clear the Enable Copilot checkbox."
+  - part: "Outlook"
+    devices: [ios, android, mac, windows, linux]
+    answer: "off"
+    note: "One setting turns it off in Outlook on all your devices, including Outlook on the web."
+  - part: "Classic Outlook for Windows"
+    devices: [windows]
+    answer: "off"
+    note: "There is no Copilot switch, but one account privacy setting stops Copilot. It also turns off suggested replies."
+  - part: "Word, Excel and PowerPoint on the web"
+    devices: [ios, android, mac, windows, linux]
+    answer: none
+    note: "Microsoft has no setting to turn it off in the web versions."
 criteria:
   - Say whether the reader can drop Copilot from their Microsoft 365 subscription, and what that changes, with a source.
-checked: 2026-11-25
-approved: 2026-11-25
+checked: 2026-11-29
 images:
   - src: ./images/copilot-microsoft-365-1.png
     alt: "Microsoft Support steps. On Windows: in your app, go to File > Options > Copilot, clear the Enable Copilot checkbox, select OK, then close and restart the app. On Mac: select the app menu, go to Preferences > Authoring and Proofing Tools > Copilot, clear the Enable Copilot checkbox, then close and restart the app."
@@ -134,19 +143,44 @@ sources:
     quote: "Microsoft 365 Classic Personal For one person, same as Personal plan (above) without Copilot AI integration. United States (USD) $69.99 per year Microsoft 365 Classic Family For up to six people, same as Family plan (above) without Copilot AI integration for plan owner. United States (USD) $99.99 per year."
     accessed: 2026-11-25
     date: 2026-01-06
+  - url: "https://support.microsoft.com/en-us/privacy/copilot-in-microsoft-365-apps-for-home-your-data-and-privacy"
+    title: "Copilot in Microsoft 365 apps for home: your data and privacy, Microsoft Support"
+    quote: "If you turn off either of those settings, you can't use Copilot features in these apps: Excel OneNote Outlook PowerPoint Word This applies to when you're running the most current version of these apps on Windows, Mac, iOS, or Android devices."
+    accessed: 2026-11-29
+  - url: "https://support.microsoft.com/en-us/privacy/access-your-account-privacy-settings"
+    title: "Access your Account Privacy Settings, Microsoft Support"
+    quote: "To access your privacy settings, open any Office app and go to Settings > Privacy Settings. This will open the Privacy Settings menu where you can select your privacy options."
+    accessed: 2026-11-29
+  - url: "https://support.microsoft.com/en-us/privacy/access-your-account-privacy-settings"
+    title: "Access your Account Privacy Settings, Microsoft Support"
+    quote: "To access your privacy settings, open any Office app, select your account picture in the upper-left corner, and select Privacy Settings. This will open the Privacy Settings menu where you can select your privacy options."
+    accessed: 2026-11-29
+  - url: "https://support.microsoft.com/en-us/privacy/access-your-account-privacy-settings"
+    title: "Access your Account Privacy Settings, Microsoft Support"
+    quote: "If you decide to turn off experiences that analyze your content on your Windows desktop computer, for example, the next time you sign into a Microsoft 365 app on your phone that setting will be applied there as well."
+    accessed: 2026-11-29
+  - url: "https://support.microsoft.com/en-us/office/turn-off-copilot-in-microsoft-365-apps-bc7e530b-152d-4123-8e78-edc06f8b85f1"
+    title: "Turn off Copilot in Microsoft 365 apps, Microsoft Support"
+    quote: "There is currently no estimated date for when turning Copilot on or off will be available in classic Outlook on Windows."
+    accessed: 2026-11-29
+  - url: "https://learn.microsoft.com/answers/a/12335542"
+    title: "How do I change to classic subscription (without Copilot)?, Microsoft Q&A"
+    quote: "The offer to get 365 classic may no longer be available."
+    accessed: 2026-11-29
+    date: 2026-09-07
 evaluation:
   - criterion: "Each step names the exact on-screen labels, and a source fetched in this run places each label where the step says it is. A vendor's own help page counts as current. A third-party source needs a date in the last 12 months. A step no source supports is marked unconfirmed in the body."
     result: unsure
-    note: "Every checkbox, toggle, privacy and cancel step comes from a Microsoft Support page fetched in this run, but step 3 of Drop Copilot from your subscription (a Classic plan on the cancel page) has no current source and is marked unconfirmed."
+    note: "Every checkbox, toggle, privacy and cancel step comes from a Microsoft Support page, but the name of the privacy setting on iPhone, iPad and Android is unconfirmed, and whether the cancel page still offers a Classic plan rests on a Microsoft Q&A moderator's 'may no longer be available' (2026-09-07)."
   - criterion: "Steps that work come first. A step that only hides the feature says so."
     result: pass
     note: "The Enable Copilot checkbox and the Outlook toggle come first, the broader privacy setting follows with its side effects, and the callout says removing the ribbon icon only hides Copilot."
   - criterion: "The body says what the reader cannot turn off."
     result: pass
-    note: "The callout lists the phone and web apps, classic Outlook for Windows, work or school accounts, and Designer, Notepad and Paint."
+    note: "The callout lists the web apps, the phone apps and classic Outlook (no switch of their own), work or school accounts, and Designer, Notepad and Paint."
   - criterion: "Every number and every claim about availability (platforms, regions, editions) has a source, and each is attributed to the right subject."
-    result: pass
-    note: "The plan list, app versions, Outlook platforms, account types, Basic's lack of desktop apps and the US Classic prices each cite a fetched source about that subject; the Classic prices are attributed to Office Watch."
+    result: unsure
+    note: "Microsoft's two pages disagree on phones: the privacy page says the privacy setting stops Copilot on iOS and Android, while the Turn off Copilot page says it can't be turned off there and gives the privacy route only for Windows and Mac. The plan list, app versions, Outlook platforms, account types, Basic's lack of desktop apps and the US Classic prices each cite a fetched source about that subject; the Classic prices are attributed to Office Watch."
   - criterion: "A non-technical reader can follow it. A technical step (registry, PowerShell, Group Policy) is marked as one."
     result: pass
     note: "All steps are menu settings and an account page; there are no technical steps."
@@ -158,7 +192,7 @@ evaluation:
     note: "Microsoft's current switching page gives the cancel steps and names the Classic plans, but its 2025 Classic offer was 'for a limited time', its own Classic help page now redirects to a general page, and the newest source that the cancel page still offers Classic is a January 2026 third-party guide that says it 'might' be offered."
 ---
 
-Copilot is built into Word, Excel, PowerPoint, OneNote and Outlook for people with a Microsoft 365 Personal, Family, Premium or Pro plan. On a Windows PC or a Mac you can turn it off in each app. Outlook has one switch for all your devices. In the phone, tablet and web versions of Word, Excel and PowerPoint, you can't turn it off. These settings work only when you sign in with a personal Microsoft account, not a work or school account.
+Copilot is built into Word, Excel, PowerPoint, OneNote and Outlook for people with a Microsoft 365 Personal, Family, Premium or Pro plan. On a Windows PC or a Mac you can turn it off in Word, Excel and PowerPoint one app at a time, and in OneNote on Windows. Outlook has one switch for all your devices. In Word, Excel and PowerPoint on phones and tablets, and in classic Outlook for Windows, only an account privacy setting turns it off, and that setting turns off other features too. In the web versions of Word, Excel and PowerPoint, you can't turn it off. These settings work only when you sign in with a personal Microsoft account, not a work or school account.
 
 ### Word, Excel, PowerPoint and OneNote on Windows
 
@@ -185,15 +219,21 @@ You need Word 16.93, or Excel or PowerPoint 16.93.2, or later.
 
 One change covers Outlook on all your devices signed in with the same account. On iPhone and Android you need the latest version of Outlook, and on Mac version 16.95.3 or later.
 
-### If your app has no Enable Copilot checkbox
+### Phones, tablets, classic Outlook and older apps: use your privacy settings
 
-Your account privacy settings can turn off Copilot in older versions of the apps. This also turns off other features, such as suggested replies in Outlook, text predictions in Word, PowerPoint Designer and automatic alt text for images.
+Your account privacy settings can turn off Copilot where an app has no switch of its own: Word, Excel and PowerPoint on iPhone, iPad and Android, classic Outlook for Windows, and older versions of the apps. This also turns off other features, such as suggested replies in Outlook, text predictions in Word, PowerPoint Designer and automatic alt text for images.
 
-1. On Windows, in any Office app go to **File** > **Account** > **Account Privacy** > **Manage Settings**. On Mac, open the app menu and go to **Preferences** > **Personal Settings** > **Privacy**, then **Connected Experiences** > **Manage Connected Experiences**.
-2. Clear the **Turn on experiences that analyze your content** checkbox.
-3. Select **OK**, then close and restart the app.
+1. Open your privacy settings:
+   - On Windows, in any Office app go to **File** > **Account** > **Account Privacy** > **Manage Settings**. In classic Outlook, the second step is **Office Account**.
+   - On Mac, open the app menu and go to **Preferences** > **Personal Settings** > **Privacy**, then **Connected Experiences** > **Manage Connected Experiences**.
+   - On iPhone and iPad, open any Office app and go to **Settings** > **Privacy Settings**.
+   - On Android, open any Office app, select your account picture in the upper-left corner, then **Privacy Settings**.
+2. Turn off **Turn on experiences that analyze your content**. On iPhone, iPad and Android, the exact name of this setting is unconfirmed.
+3. On a computer, select **OK**. Close and restart the app.
 
-You only need to do this in one app; the others pick it up the next time you open them.
+You only need to do this in one app; the others pick it up the next time you open them. A change made on your computer reaches the apps on your phone the next time you sign in to them.
+
+Microsoft's privacy page says this setting stops Copilot on iPhone and Android. Its page on turning off Copilot gives this route only for Windows and Mac. Whether the Copilot button disappears is unconfirmed.
 
 ### Drop Copilot from your subscription
 
@@ -201,10 +241,10 @@ Microsoft sells Personal and Family with Copilot. In 2025 it let existing subscr
 
 1. Sign in at account.microsoft.com/services and open the **Subscriptions** tab.
 2. Find your plan, select **Manage**, then **Cancel subscription**.
-3. If the cancel page offers a plan with fewer features, select it and follow the instructions. Whether a Classic plan still appears there is unconfirmed: one guide from January 2026 says it might.
+3. If the cancel page offers a plan with fewer features, select it and follow the instructions. Whether a Classic plan still appears there is unconfirmed: a Microsoft community moderator wrote in September 2026 that the offer "may no longer be available."
 
-Your plan changes when it next renews, not straight away. If you bought Microsoft 365 through Apple, Google or a shop, you have to switch through them.
+Your plan changes when it next renews, not right away. If you bought Microsoft 365 through Apple, Google or a store, you have to switch through them.
 
 > **What doesn't work**
 >
-> You can't turn off Copilot in the iPhone, Android or web versions of Word, Excel or PowerPoint. Classic Outlook for Windows has no Copilot switch yet, and Microsoft gives no date for one. With a work or school account, none of these settings appear. Removing the Copilot button from the ribbon only hides it: you can still reach Copilot from the right-click menu. Copilot features in Designer, Notepad and Paint can't be turned off.
+> You can't turn off Copilot in the web versions of Word, Excel or PowerPoint. The iPhone and Android versions and classic Outlook for Windows have no Copilot switch of their own, only the privacy setting above; Microsoft gives no date for a switch in classic Outlook. With a work or school account, none of these settings appear. Removing the Copilot button from the ribbon only hides it: you can still reach Copilot from the right-click menu. Copilot features in Designer, Notepad and Paint can't be turned off.
