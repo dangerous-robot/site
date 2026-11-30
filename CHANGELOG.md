@@ -8,6 +8,15 @@ What changed on Dangerous Robot in each release, newest first.
 
 A claim whose verdict changed shows a dated note on its page. See [Corrections](/corrections/).
 
+## Version 1.0.0-beta.12.3 (November 29, 2026)
+
+### Site
+
+- Each guide on [Turn Off AI You Didn't Ask For](/resources/turn-off-ai/) says, device by device, whether you can turn the AI off, only hide it, or neither.
+- New: [Can I turn off Meta AI?](/resources/turn-off-ai/meta-ai/), [Can I turn off Google AI Overviews?](/resources/turn-off-ai/google/) and [Can I turn off Microsoft Copilot?](/resources/turn-off-ai/copilot/), rewritten from current sources.
+- The guide to Copilot in Microsoft 365 apps covers phones, tablets and classic Outlook.
+- The index lists the products that have no guide yet.
+
 ## Version 1.0.0-beta.12.2 (November 25, 2026)
 
 ### Site
