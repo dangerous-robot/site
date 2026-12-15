@@ -1,0 +1,843 @@
+schema_version: 1
+pipeline_run:
+  ran_at: '2026-12-15T03:56:08.364425+00:00'
+  model: greenpt:gpt-oss-120b
+  agents:
+  - researcher
+  - ingestor
+  - analyst
+  - auditor
+  run_id: 5a268296c6994cada926bb0889218ded
+models_used:
+  researcher: greenpt:gpt-oss-120b
+  ingestor: greenpt:gpt-oss-120b
+  analyst: greenpt:gpt-oss-120b
+  auditor: greenpt:gpt-oss-120b
+research:
+  mode: decomposed
+  tool_outcomes: []
+  rejected:
+  - url: https://www.allaboutcircuits.com/industry-articles/system-challenges-of-generative-ai-inference-acceleration
+    title: System Challenges of Generative AI Inference Acceleration - Industry Articles
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://llm-tracker.info/_TOORG/Power-Usage-and-Energy-Efficiency
+    title: Power Usage and Energy Efficiency
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://royal-eagle.medium.com/what-is-the-energy-footprint-of-training-a-large-language-model-d3f0d3d97ac0
+    title: Medium
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://consensus.app/search/llm-training-energy-requirements/GH2ggHJaSQKyBC06_rdTZg
+    title: LLM Training Energy Requirements - Consensus
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://consensus.app/search/how-much-computing-power-is-needed-to-train-a-llm/RFAT9vE4QDmmKRsUFcmfwQ
+    title: LLM Training Compute Energy - Consensus
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.nasdaq.com/articles/generative-ais-hidden-cost:-its-impact-on-the-environment
+    title: 'Generative AI''s Hidden Cost: Its Impact on the Environment | Nasdaq'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://online.flippingbook.com/view/112362887/31
+    title: Electricity and Control November 2025 - Page 31
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://enicomp.com/the-environmental-impact-of-generative-ai-model-training
+    title: The Environmental Impact of Generative AI Model Training
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.intertek.com/blog/2026/02-18-is-generative-ai-the-new-major-driver-of-climate-change
+    title: Is Generative AI the New Major Driver of Climate Change?
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.glennklockwood.com/garden/training-vs-inference
+    title: training vs inference
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.instituteforenergyresearch.org/the-grid/putting-ais-insatiable-electricity-demand-in-perspective
+    title: Putting AI’s Insatiable Electricity Demand in Perspective - IER
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.remio.ai/post/ais-power-problem-a-20-watt-brain-versus-a-power-plant
+    title: 'AI’s Power Problem: A 20-Watt Brain Versus a Power Plant'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://cs224r.stanford.edu/projects/pdfs/Cynthia%20Wang%20Ravenor%20Carroll%20Davion%20submission_416288259/Intelligence_per_Joule_as_a_First_Class_Post_Training_Objective__5_.pdf
+    title: https://cs224r.stanford.edu/projects/pdfs/Cynthia%20Wang%20Ravenor%20Carroll%20Davion%20submission_416288259/Intelligence_per_Joule_as_a_First_Class_Post_Training_Objective__5_.pdf
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://dataconomy.com/2022/06/03/power-capping-ml-power-efficiency
+    title: Researchers Used "power Capping" To Increase ML Power Efficiency
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2109.05472v2
+    title: Compute and Energy Consumption Trends in Deep Learning Inference
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2501.02842v1
+    title: Foundations of GenIR
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2603.28944v2
+    title: Faith in AI can narrow the futures individuals consider
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2611.09870v1
+    title: AI Exposure and the Changing Responsibilities in Job Postings
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/astro-ph/0510346v1
+    title: The Dark Energy Survey
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/1211.0310v1
+    title: 'Large Synoptic Survey Telescope: Dark Energy Science Collaboration'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2601.16513v1
+    title: 'Competing Visions of Ethical AI: A Case Study of OpenAI'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2308.02033v1
+    title: 'AI and the EU Digital Markets Act: Addressing the Risks of Bigness in
+      Generative AI'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2510.16223v1
+    title: Case Study of GAI for Generating Novel Images for Real-World Embroidery
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2608.23524v1
+    title: The Measurement Revolution? Credible Measurement and Inference in the Age
+      of AI
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2309.11285v1
+    title: 'Overview of AuTexTification at IberLEF 2023: Detection and Attribution
+      of Machine-Generated Text in Multiple Domains'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2310.04110v1
+    title: Automated 3D Segmentation of Kidneys and Tumors in MICCAI KiTS 2023 Challenge
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2310.19970v1
+    title: 'Strategies to Harness the Transformers'' Potential: UNSL at eRisk 2023'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2301.12394v1
+    title: 'DocILE 2023 Teaser: Document Information Localization and Extraction'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2303.01194v2
+    title: 'UZH_CLyp at SemEval-2023 Task 9: Head-First Fine-Tuning and ChatGPT Data
+      Generation for Cross-Lingual Learning in Tweet Intimacy Prediction'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2312.14430v5
+    title: Proceedings of the Dialogue Robot Competition 2023
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2611.05991v1
+    title: A Controlled Experimental Evaluation of Configuration and Cache Architecture
+      in LLM Serving Engines
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2308.04168v1
+    title: 'EFaR 2023: Efficient Face Recognition Competition'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2310.17499v1
+    title: The IMS Toucan System for the Blizzard Challenge 2023
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2303.06477v2
+    title: Reproduction Report for SV-COMP 2023
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2304.12244v3
+    title: 'WizardLM: Empowering large pre-trained language models to follow complex
+      instructions'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2402.11651v2
+    title: 'Learning From Failure: Integrating Negative Examples when Fine-tuning
+      Large Language Models as Agents'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2312.10793v3
+    title: Demystifying Instruction Mixing for Fine-tuning Large Language Models
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2310.00034v2
+    title: 'PB-LLM: Partially Binarized Large Language Models'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2610.00223v1
+    title: A Holistic Assessment of the Carbon Footprint of Noor, a Very Large Arabic
+      Language Model
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2202.09061v4
+    title: 'VLP: A Survey on Vision-Language Pre-training'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2405.19266v4
+    title: 'PediatricsGPT: Large Language Models as Chinese Medical Assistants for
+      Pediatric Applications'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2003.07679v1
+    title: Business (mis)Use Cases of Generative AI
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2611.38571v1
+    title: 'SLAI T-Rex-V2: Full-Stack Post-Training, RL Infrastructure, and Agentic
+      Modeling for Operations Research on Ascend SuperPOD'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2401.15284v6
+    title: 'Beyond principlism: Practical strategies for ethical AI use in research
+      practices'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2509.11056v2
+    title: 'BERT4beam: Large AI Model Enabled Generalized Beamforming Optimization'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2503.04521v2
+    title: Dynamic Pricing for On-Demand DNN Inference in the Edge-AI Market
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2502.00632v2
+    title: 'Patterns and Purposes: A Cross-Journal Analysis of AI Tool Usage in Academic
+      Writing'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2609.29108v2
+    title: 'Functional Architecture of European Electricity Trading Markets: Requirements
+      for AI Supported Trading Systems under Regulatory Constraints'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2504.09138v1
+    title: 'White-Box AI Model: Next Frontier of Wireless Communications'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/astro-ph/0507457v2
+    title: 'Dark Energy and Cosmic Sound: w(z) Surveys with the Gemini/Subaru Wide-Field
+      Multi-Object Spectrograph'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/0912.0255v1
+    title: Data Preservation in High Energy Physics
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/1512.03308v2
+    title: Guaranteed inference in topic models
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/1512.03300v1
+    title: 'Inference in topic models: sparsity and trade-off'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/hep-ex/9901002v2
+    title: Evaluation of the LEP Centre-of-Mass Energy Above the W-Pair Production
+      Threshold
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/hep-ex/0410026v1
+    title: Calibration of centre-of-mass energies at LEP 2 for a precise measurement
+      of the W boson mass
+    score: null
+    reason: scored below 3 on every sub-question
+  queries:
+  - generative AI inference energy consumption
+  - LLM serving electricity usage 2023
+  - large language model training energy consumption
+  - generative AI model training electricity use
+  - inference vs training energy comparison AI
+  - AI model electricity usage training versus serving
+  - study inference energy lower than training
+  planner_rationale: The four sub‑questions together quantify inference and training
+    power draw, compare them, and request any contrary evidence, fully addressing
+    the claim that inference now exceeds training electricity use.
+  candidates_seen: 106
+  urls_kept: 51
+  urls_dropped: 55
+  urls_omitted: 0
+  omitted: []
+  scorer_rationale: Candidates were scored on relevance to the four sub-questions
+    about inference and training electricity use. Scores >=3 on any sub-question were
+    kept. High scores (4-5) were given to sources directly reporting annual or total
+    electricity figures, or comparative analyses of inference versus training (e.g.,
+    candidates 2,4,42-44,49,55-58,61,63,64). Sources providing per‑query or per‑task
+    inference measurements received scores 3‑4 (candidates 1,3,5,6,12,18,19,25,29,30,35,46,53).
+    Studies explicitly stating that inference consumes less energy than training addressed
+    sq4 (candidates 8,9,21,34,39). Lower‑quality or tangential items received scores
+    2 and were dropped. All candidate numbers are accounted for.
+  urls_after_blocklist: 32
+sub_questions:
+- id: sq1
+  question: What is the estimated electricity consumption of inference (serving) for
+    large generative AI models per year?
+  rationale: Establish baseline energy use of inference to compare against training.
+  kind: coverage
+  queries:
+  - generative AI inference energy consumption
+  - LLM serving electricity usage 2023
+  citations:
+  - 2026/another-study-on-llm-energy-use
+  - 2026/how-to-evaluate-llm-energy-consumption
+  - 2025/v1
+  - 2026/understanding-the-energy-consumption-of-ai-training-and-inference
+  snippet_only:
+  - 2026/ai-energy-consumption
+- id: sq2
+  question: What is the estimated electricity consumption of training large generative
+    AI models per year?
+  rationale: Provide the counterpart energy figure for model training.
+  kind: coverage
+  queries:
+  - large language model training energy consumption
+  - generative AI model training electricity use
+  citations:
+  - 2026/another-study-on-llm-energy-use
+  - 2026/how-to-evaluate-llm-energy-consumption
+  - 2026/understanding-the-energy-consumption-of-ai-training-and-inference
+  snippet_only:
+  - 2025/v1
+- id: sq3
+  question: How do published analyses compare total electricity usage of inference
+    versus training for generative AI?
+  rationale: Directly address the claim by locating comparative assessments.
+  kind: coverage
+  queries:
+  - inference vs training energy comparison AI
+  - AI model electricity usage training versus serving
+  citations:
+  - 2026/ai-energy-consumption
+  - 2026/pmc13019056
+  - 2024/generative-ai-energy-consumption-grows-but-roi-role-unclear
+  - 2026/chatgpts-electricity-consumption-7873483feac4
+  snippet_only:
+  - 2025/hidden-costs-of-ai-practical-steps-to-reduce-energy-and-water-use
+- id: sq4
+  question: What studies report that inference electricity consumption is lower than
+    training for generative AI?
+  rationale: Identify evidence that would falsify the claim.
+  kind: counter-evidence
+  queries:
+  - study inference energy lower than training
+  citations:
+  - 2026/pmc13019056
+  - 2024/generative-ai-energy-consumption-grows-but-roi-role-unclear
+  - 2026/watts-the-buzz-why-is-everyone-talking-about-ai-s-energy-consumption-936ff61845d3
+  - 2026/chatgpts-electricity-consumption-7873483feac4
+  snippet_only: []
+sources_consulted:
+- id: 2026/ai-energy-consumption
+  url: https://aimultiple.com/ai-energy-consumption#:~:text=IEA%20central%20scenario%3A%20Data%20center,%25%20to%2050%25%20by%202030.
+  title: AI Energy Consumption Statistics
+  ingested: true
+  written: true
+  quotes:
+  - text: AI will use over half of data center electricity by 2028.
+    found: true
+    checked_against: page
+    passage: A recent forecast predicts AI will use over half of data center electricity
+      by 2028.[1](#easy-footnote-bottom-1-164751)As compute-intensive workloads such
+      as generative AI expand, total electricity demand is also expected to rise.
+      We covered data from the IEA, MIT, and major cloud providers to identify AI
+      energy consumption efficiency trends and
+  - text: '"Over 80% of AI compute is now used for inference, not training."'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: '"A single generative AI query consumes about 4–5× more energy than a traditional
+      search engine request."'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: '"Data centers consumed ~415 TWh of electricity in 2024, projected to grow
+      to 945 TWh by 2030."'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: '"Task-specific models consume far less energy than general-purpose generative
+      models for narrow tasks."'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  recheck:
+    refetched: true
+    checked_at: '2026-12-15'
+    archive: unverified
+    reason: 'archive.org replay check failed (ReadTimeout): '
+  acquisition:
+    stage: research
+    origin: tavily
+    query: generative AI inference energy consumption
+- id: 2025/hidden-costs-of-ai-practical-steps-to-reduce-energy-and-water-use
+  url: https://libguides.usc.edu/blogs/USC-AI-Beat/hidden-costs-of-ai
+  title: 'Hidden Costs of AI: Practical Steps to Reduce Energy and Water Use'
+  ingested: true
+  written: true
+  quotes:
+  - text: AI itself is becoming one of the fastest-growing drains on energy, water,
+      and land.
+    found: true
+    checked_against: page
+    passage: 'or solve a complex problem, servers somewhere are burning electricity
+      and drawing on scarce freshwater for cooling. As debates continue over how AI
+      might help fight climate change, we risk overlooking the irony: AI itself is
+      becoming one of the fastest-growing drains on energy, water, and land. **Training
+      vs. Inference** Some people assume AI''s biggest environmental hit comes from
+      training-those'
+  - text: inference accounts for up to 90% of a model's lifetime energy consumption.
+    found: true
+    checked_against: page
+    passage: 'generate text, images, code, and videos. Think of it this way: training
+      builds the model, but inference runs it 24/7. Recent estimates suggest inference
+      accounts for up to 90% of a model''s lifetime energy consumption. **Not All
+      Queries Are Created Equal** The energy gap between different AI tasks is staggering.
+      By some estimates,'
+  recheck:
+    refetched: true
+    checked_at: '2026-12-15'
+    archive: unverified
+    reason: 'archive.org replay check failed (ConnectTimeout): '
+  acquisition:
+    stage: research
+    origin: tavily
+    query: inference vs training energy comparison AI
+- id: 2026/another-study-on-llm-energy-use
+  url: https://birchtree.me/another-study-on-llm-energy-use
+  title: Another study on LLM energy use
+  ingested: true
+  written: false
+  archive:
+    status: failed
+    error: 'archive.org TimeGate check failed (ConnectTimeout): ; Wayback save failed
+      (ConnectError): All connection attempts failed'
+  quotes:
+  - text: Electricity consumption from data centres, artificial intelligence (AI)
+      and the cryptocurrency sector could double by 2026.
+    found: true
+    checked_against: page
+    passage: 'summary](https://www.iea.org/reports/electricity-2024/executive-summary?ref=birchtree.me)
+      really caught my eye: > Electricity consumption from data centres, artificial
+      intelligence (AI) and the cryptocurrency sector could double by 2026. Okay,
+      that sounds like a big deal, but looking at numbers for a while makes a few
+      things in this one sentence perk my'
+  - text: Data centres are significant drivers of growth in electricity demand in
+      many regions. After globally consuming an estimated 460 terawatt-hours (TWh)
+      in 2022, data centres’ total electricity consumption could reach more than 1
+      000 TWh in 2026. This demand is roughly equivalent to the electricity consumption
+      of Japan.
+    found: true
+    checked_against: page
+    passage: 'much energy do data centers worldwide use today? Thankfully, the summary
+      addresses the second question immediately: > Data centres are significant drivers
+      of growth in electricity demand in many regions. After globally consuming an
+      estimated 460 terawatt-hours (TWh) in 2022, data centres'' total electricity
+      consumption could reach more than 1 000 TWh in 2026. This demand is roughly
+      equivalent to the electricity consumption of Japan. Okay, so currently data
+      centers worldwide use about half as much energy as all of Japan (unclear if
+      their data centers'
+  - text: Search tools like Google could see a tenfold increase of their electricity
+      demand in the case of fully implementing AI in it. When comparing the average
+      electricity demand of a typical Google search (0.3 Wh of electricity) to OpenAI’s
+      ChatGPT (2.9 Wh per request), and considering 9 billion searches daily, this
+      would require almost 10 TWh of additional electricity in a year.
+    found: true
+    checked_against: page
+    passage: 'But then we got to the bit that explained everything: > Search tools
+      like Google could see a tenfold increase of their electricity demand in the
+      case of fully implementing AI in it. When comparing the average electricity
+      demand of a typical Google search (0.3 Wh of electricity) to OpenAI''s ChatGPT
+      (2.9 Wh per request), and considering 9 billion searches daily, this would require
+      almost 10 TWh of additional electricity in a year. Okay, so there it is, this
+      is where the 10x number largely comes from. If Google did a full LLM request
+      on'
+  - text: We find that typical ChatGPT queries using GPT-4o likely consume roughly
+      0.3 watt-hours, which is ten times less than the older estimate.
+    found: true
+    checked_against: page
+    passage: 'one week ago today, that ChatGPT energy consumption estimate may have
+      been inflated by about 10x. From that study: > We find that typical ChatGPT
+      queries using GPT-4o likely consume roughly 0.3 watt-hours, which is ten times
+      less than the older estimate. This difference comes from more efficient models
+      and hardware compared to early 2023, and an overly pessimistic'
+  - text: In 2022, cryptocurrencies consumed about 110 TWh of electricity, accounting
+      for 0.4% of the global annual electricity demand, as much as the Netherland’s
+      total electricity consumption.
+    found: true
+    checked_against: page
+    passage: 'Probably not. But now let''s get to the crypto bit, since my understanding
+      is that they use far more energy than LLMs: > In 2022, cryptocurrencies consumed
+      about 110 TWh of electricity, accounting for 0.4% of the global annual electricity
+      demand, as much as the Netherland''s total electricity consumption. In our base
+      case, we anticipate that the electricity consumption of cryptocurrencies will
+      increase by more than 40%, to'
+  acquisition:
+    stage: research
+    origin: tavily
+    query: LLM serving electricity usage 2023
+- id: 2026/pmc13019056
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13019056
+  title: Green prompt engineering for sustainable generative AI
+  ingested: true
+  written: false
+  archive:
+    status: found
+  quotes:
+  - text: Optimized prompting reduces LLM inference energy and CO2 emissions by 32–48%.
+    found: true
+    checked_against: page
+    passage: 'this paper advocates for the sustainable and effective deployment of
+      generative AI technologies. ## Highlights - • Optimized prompting reduces LLM
+      inference energy and CO2 emissions by 32-48%. - • Introduces six Green Prompt
+      Engineering best practices for energy-efficient AI. - • Demonstrates model-agnostic'
+  - text: We propose a series of practices and guidelines designed to enhance the
+      likelihood of obtaining desired responses from LLMs with minimal reiterations.
+    found: true
+    checked_against: page
+    passage: which may require multiple iterations, thereby escalating energy consumption
+      and the associated carbon footprint. To address these challenges, we propose
+      a series of practices and guidelines designed to enhance the likelihood of obtaining
+      desired responses from LLMs with minimal reiterations. Empirical evaluation
+      demonstrates that, across a range of LLMs and test scenarios, energy consumption
+      and corresponding
+  acquisition:
+    stage: research
+    origin: tavily
+    query: generative AI inference energy consumption
+- id: 2024/generative-ai-energy-consumption-grows-but-roi-role-unclear
+  url: https://www.techtarget.com/it-strategy/feature/Generative-AI-energy-consumption-grows-but-ROI-role-unclear?amp=1
+  title: Generative AI energy consumption grows, but ROI role unclear
+  ingested: true
+  written: false
+  archive:
+    status: found
+  quotes:
+  - text: There’s energy being used -- you don’t take it for granted. There’s a cost
+      somewhere for the enterprise, and we have to take that into account.
+    found: true
+    checked_against: page
+    passage: 'key part of the long-term strategy," said Scott Likens, U.S. and global
+      chief AI engineering officer at consultancy PwC. "There''s energy being used
+      -- you don''t take it for granted. There''s a cost somewhere for the enterprise,
+      and we have to take that into account." ## Accounting for energy costs Enterprise
+      consumers of GenAI might not see energy costs as a billing line item, but'
+  - text: ROI calculations of GenAI should definitely consider energy costs as a relevant
+      cost factor, though it would not count as the most significant one.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: I wouldn’t say it’s been a blocker, but we do think it’s a key part of the
+      long‑term strategy.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  acquisition:
+    stage: research
+    origin: tavily
+    query: generative AI inference energy consumption
+- id: 2026/how-to-evaluate-llm-energy-consumption
+  url: https://incubity.ambilio.com/how-to-evaluate-llm-energy-consumption
+  title: How to Evaluate LLM Energy Consumption?
+  ingested: true
+  written: false
+  archive:
+    status: failed
+    error: 'archive.org TimeGate check failed (ConnectTimeout): ; Wayback save failed
+      (ConnectTimeout): '
+  quotes:
+  - text: GPT-3, with 175 billion parameters, consumed roughly 1,287 megawatt-hours
+      (MWh) of electricity during training
+    found: true
+    checked_against: page
+    passage: and using LLMs have surged in recent years due to their exponential growth
+      in model size and computational complexity. For example, GPT-3, with 175 billion
+      parameters, consumed roughly 1,287 megawatt-hours (MWh) of electricity during
+      training, which is enough to power an average household for over 120 years.
+      Given such large figures, assessing energy consumption isn't just a technical
+      exercise-it is an ethical responsibility
+  - text: Training a model on TPUs might offer faster processing times but at the
+      cost of higher energy consumption compared to traditional GPUs
+    found: true
+    checked_against: page
+    passage: 'number of devices, and their configuration determine how much energy
+      is consumed during the process. #### Example: For instance, training a model
+      on TPUs might offer faster processing times but at the cost of higher energy
+      consumption compared to traditional GPUs. The use of highly specialized hardware
+      like NVIDIA A100 can optimize computation, but it often requires more energy
+      due'
+  - text: Energy per Token estimates the amount of energy consumed per token generated
+      by the model during inference
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  acquisition:
+    stage: research
+    origin: tavily
+    query: large language model training energy consumption
+- id: 2025/v1
+  url: https://www.preprints.org/manuscript/202502.1676/v1
+  title: 'Power Consumption in Large Language Models: A Review'
+  ingested: true
+  written: false
+  archive:
+    status: found
+  quotes:
+  - text: Large Language Models (LLMs) have revolutionized artificial intelligence,
+      driving advancements in natural language processing, automated content generation,
+      and numerous other applications. However, these models' increasing scale and
+      computational requirements pose significant energy consumption challenges. This
+      paper comprehensively reviews power consumption in LLMs, highlighting key factors
+      such as model size, hardware dependencies, and optimization techniques. We analyze
+      the power demands of various state-of-the-art models, compare their efficiency
+      across different hardware architectures, and explore strategies for reducing
+      energy consumption without compromising performance. Additionally, we discuss
+      the environmental impact of large-scale AI computations and propose future research
+      directions for sustainable AI development. Our findings aim to inform researchers,
+      engineers, and policymakers about the growing energy demand.
+    found: true
+    checked_against: page
+    passage: Large Language Models (LLMs) have revolutionized artificial intelligence,
+      driving advancements in natural language processing, automated content generation,
+      and numerous other applications. However, these models' increasing scale and
+      computational requirements pose significant energy consumption challenges. This
+      paper comprehensively reviews power consumption in LLMs, highlighting key factors
+      such as model size, hardware dependencies, and optimization techniques. We analyze
+      the power demands of various state-of-the-art models, compare their efficiency
+      across different hardware architectures, a
+  acquisition:
+    stage: research
+    origin: tavily
+    query: large language model training energy consumption
+- id: 2026/watts-the-buzz-why-is-everyone-talking-about-ai-s-energy-consumption-936ff61845d3
+  url: https://medium.com/@rbayne_30422/watts-the-buzz-why-is-everyone-talking-about-ai-s-energy-consumption-936ff61845d3
+  title: 'Watt’s the Buzz: Why is Everyone Talking about AI’s Energy Consumption?'
+  ingested: true
+  written: false
+  archive:
+    status: failed
+    error: 'archive.org TimeGate check failed (ConnectTimeout): ; Wayback save failed
+      (ConnectError): All connection attempts failed'
+  quotes:
+  - text: AI could consume more annual energy than Ireland and maybe even 84% of countries
+      around the globe — it might even reach 10% of the global energy consumption.
+    found: true
+    checked_against: page
+    passage: AI's Energy Consumption? ![Ryan Bayne](https://miro.medium.com/v2/resize:fill:64:64/1*Bq8kp8i9P7ktxKbewylbZg.png)
+      > **AI could consume more annual energy than Ireland and maybe even 84% of countries
+      around the globe - it might even reach 10% of the global energy consumption.**
+      Chances are you've recently read a similar headline with an equivalently astounding
+      conclusion. The story has made its
+  - text: That is more than the country of Finland and in the top 17% of worldwide
+      annual electricity consumption organized by country.
+    found: true
+    checked_against: page
+    passage: year by 2027 and you assume these servers run at capacity, the annual
+      consumption would total 85.4 TWh of electricity. > That is more than the country
+      of Finland and in the top 17% of worldwide annual electricity consumption organized
+      by country. Let's go a layer deeper with a specific use scenario. What if Generative
+      AI (Gen AI) replaced traditional search? If
+  - text: One may ask, won’t efficiency gains diminish the increase in required energy?
+    found: true
+    checked_against: page
+    passage: Language Model (GLaM) was reportedly trained on 7x the number of OpenAI's
+      GPT-3 but only required 2.8x the energy. > One may ask, won't efficiency gains
+      diminish the increase in required energy? It's true that there has been a steady
+      linear increase in efficiency per "flop". FLOP stands for floating-point
+  - text: Essentially, given a present lack of saturation in AI demand , any increases
+      in efficiency will result in a net increase of AI use.
+    found: true
+    checked_against: page
+    passage: 'Paradox declares: increases in efficiency drive increases in demand
+      resulting in a net use increase of the resource. > Essentially, given a present
+      lack of saturation in AI demand , any increases in efficiency will result in
+      a net increase of AI use. That''s not to say the 10x increase in energy consumption
+      will materialize - it is an estimated max. There are clearly'
+  - text: If NVIDIA’s forecasts predict 1.5 Million AI servers shipped per year by
+      2027 and you assume these servers run at capacity, the annual consumption would
+      total 85.4 TWh of electricity.
+    found: true
+    checked_against: page
+    passage: in Amsterdam did a quick back of the envelope calculation to ballpark
+      the annual energy consumption of NVIDIA servers. If NVIDIA's forecasts predict
+      1.5 Million AI servers shipped per year by 2027 and you assume these servers
+      run at capacity, the annual consumption would total 85.4 TWh of electricity.
+      > That is more than the country of Finland and in the top 17% of worldwide annual
+      electricity consumption organized by
+  acquisition:
+    stage: research
+    origin: tavily
+    query: generative AI inference energy consumption
+- id: 2026/chatgpts-electricity-consumption-7873483feac4
+  url: https://towardsdatascience.com/chatgpts-electricity-consumption-7873483feac4
+  title: ChatGPT's Electricity Consumption
+  ingested: true
+  written: true
+  archive:
+    status: found
+  quotes:
+  - text: ChatGPT may have consumed as much electricity as 175,000 people in January
+      2023.
+    found: true
+    checked_against: page
+    passage: '# ChatGPT''s Electricity Consumption ChatGPT may have consumed as much
+      electricity as 175,000 people in January 2023. ### Opinion ![Photo by NASA on'
+  - text: BLOOM once consumed 914 KWh of electricity during an 18 day period where
+      it was deployed on 16 Nvidia A100 40 GB GPUs and handled an average of 558 requests
+      per hour for a total of 230,768 queries.
+    found: true
+    checked_against: page
+    passage: consumption per query BLOOM is a language model similar in size to ChatGPT's
+      underlying language model, GPT-3. BLOOM once consumed 914 KWh of electricity
+      during an 18 day period where it was deployed on 16 Nvidia A100 40 GB GPUs and
+      handled an average of 558 requests per hour for a total of 230,768 queries.
+      Queries were not batched. The 914 KWh account for CPU, RAM and GPU usage \[2].
+      So BLOOM's electricity consumption in
+  - text: The annual electricity consumption of the average Dane is 1,600 KWh.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: Training ChatGPT's underlying language model, GPT-3, consumed an estimated
+      1,287 MWh.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: Running a machine learning based product in production can easily be way
+      more energy consuming than training the model.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  acquisition:
+    stage: research
+    origin: tavily
+    query: LLM serving electricity usage 2023
+- id: 2026/understanding-the-energy-consumption-of-ai-training-and-inference
+  url: https://blog.unltd.ai/understanding-the-energy-consumption-of-ai-training-and-inference
+  title: Understanding the Energy Consumption of AI Training and Inference
+  ingested: true
+  written: false
+  archive:
+    status: failed
+    error: 'archive.org TimeGate check failed (ConnectTimeout): ; Wayback save failed
+      (ConnectError): All connection attempts failed'
+  quotes:
+  - text: AI energy consumption splits into training (building the model) and inference
+      (running it). Training is bursty and huge for frontier models.
+    found: true
+    checked_against: page
+    passage: 'power use](#drivers)[How to reduce it](#reduce)[Where local AI fits](#local)[FAQ](#faq)
+      Snapshot ## Key takeaways 1 AI energy consumption splits into training (building
+      the model) and inference (running it). Training is bursty and huge for frontier
+      models. Inference is the ongoing cost of every answer. 2 A single chat reply
+      can look cheap. Billions of replies, plus idle'
+  - text: A single chat reply can look cheap. Billions of replies, plus idle GPUs
+      and cooling, add up fast at cloud scale.
+    found: true
+    checked_against: page
+    passage: (running it). Training is bursty and huge for frontier models. Inference
+      is the ongoing cost of every answer. 2 A single chat reply can look cheap. Billions
+      of replies, plus idle GPUs and cooling, add up fast at cloud scale. 3 Model
+      size, hardware efficiency, utilization, and data-center power mix matter more
+      than vague claims that AI is
+  - text: Model size, hardware efficiency, utilization, and data-center power mix
+      matter more than vague claims that AI is green or evil.
+    found: true
+    checked_against: page
+    passage: 2 A single chat reply can look cheap. Billions of replies, plus idle
+      GPUs and cooling, add up fast at cloud scale. 3 Model size, hardware efficiency,
+      utilization, and data-center power mix matter more than vague claims that AI
+      is green or evil. 4 You can cut waste with smaller models, better batching,
+      efficient chips, quantization, and not calling a frontier
+  - text: Local inference moves energy to your device. That can reduce always‑on cloud
+      chat load for personal use.
+    found: true
+    checked_against: page
+    passage: 'models, better batching, efficient chips, quantization, and not calling
+      a frontier model for every trivial task. 5 Local inference moves energy to your
+      device. That can reduce always-on cloud chat load for personal use. It does
+      not make training a frontier model free or carbon-neutral. ## Why AI energy
+      consumption matters People search'
+  - text: Do not mix training stickers with chat stickers
+    found: true
+    checked_against: page
+    passage: about separating phases, measuring the right unit, and choosing the smallest
+      capable system for the job. Important Do not mix training stickers with chat
+      stickers A frontier training run can use enormous energy once. Your next prompt
+      is inference. Comparing those as if they are the
+  acquisition:
+    stage: research
+    origin: tavily
+    query: inference vs training energy comparison AI
+audit:
+  analyst_verdict: mostly-true
+  auditor_verdict: mostly-true
+  analyst_confidence: medium
+  auditor_confidence: high
+  verdict_agrees: true
+  confidence_agrees: false
+  needs_review: true
+  auditor_reasoning: Both the University of Southern California article and the AIMultiple
+    report state that inference accounts for the majority (up to 90% of lifetime energy,
+    and over 80% of AI compute) of AI’s energy consumption, indicating that electricity
+    used for inference now exceeds that used for training. Additional data points
+    (e.g., ChatGPT’s monthly inference energy exceeding the training energy of GPT‑3)
+    reinforce this trend. While exact global electricity totals are not provided,
+    the consistent observations across independent sources support the claim’s main
+    thrust.
+  evidence_gaps:
+  - No precise aggregate annual electricity figures comparing total inference versus
+    total training across all generative AI models.
+  - Some sources discuss compute percentages rather than direct electricity measurements.
+  needs_review_reasons:
+  - 2+ evidence gaps
+  pipeline_verdict: mostly-true
+  pipeline_confidence: medium
+  rule_applied: agreed
+human_review:
+  reviewed_at: null
+  reviewer: null
+  notes: null
+  pr_url: null
+analyst_record:
+  title: Serving generative AI answers (inference) now uses more electricity than
+    training the models
+  seo_title: Inference electricity > training
+  verdict: mostly-true
+  takeaway: Inference now dominates AI’s electricity consumption, out‑pacing training.
+  cap_rationale: null
+  uncited_by_title:
+  - 2026/ai-energy-consumption
+  - 2025/hidden-costs-of-ai-practical-steps-to-reduce-energy-and-water-use
+  - 2026/chatgpts-electricity-consumption-7873483feac4
+seeded_live:
+  takeaway: Inference now dominates AI’s electricity consumption, out‑pacing training.
+  seo_title: AI inference uses more power than training
+  cap_rationale: null
+  corrections: null
+  tags: null
+  analyst_title: Serving generative AI answers (inference) now uses more electricity
+    than training the models
+  pending:
+    takeaway: Inference now dominates AI’s electricity consumption, out‑pacing training.
+    seo_title: Inference electricity > training
+    cap_rationale: null

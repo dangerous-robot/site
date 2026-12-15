@@ -1,0 +1,1117 @@
+schema_version: 1
+pipeline_run:
+  ran_at: '2026-12-15T03:51:00.478965+00:00'
+  model: greenpt:gpt-oss-120b
+  agents:
+  - researcher
+  - ingestor
+  - analyst
+  - auditor
+  run_id: 8305c942762e41998909d58b5ab0cb61
+models_used:
+  researcher: greenpt:gpt-oss-120b
+  ingestor: greenpt:gpt-oss-120b
+  analyst: greenpt:gpt-oss-120b
+  auditor: greenpt:gpt-oss-120b
+research:
+  mode: decomposed
+  tool_outcomes: []
+  rejected:
+  - url: https://ideas.repec.org/a/eee/renene/v194y2022icp378-395.html
+    title: 'Nonrenewable and renewable energy substitution, and low–carbon energy
+      transition: Evidence from North African countries'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://link.springer.com/doi/10.1007/s11356-020-08909-8
+    title: 'Investigating the nexus between hydroelectricity energy, renewable energy,
+      nonrenewable energy consumption on output: evidence from E7 countries | Environmental
+      Science and Pollution Research | Springer Nature Link'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2306.13552v2
+    title: Techno-economic analysis of renewable energy generation at the South Pole
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/1110.5626v1
+    title: Constraints on dark energy from H II starburst galaxy apparent magnitude
+      versus redshift data
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/1907.02664v2
+    title: Data Encoding for Byzantine-Resilient Distributed Optimization
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2005.07866v1
+    title: Byzantine-Resilient SGD in High Dimensions on Heterogeneous Data
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2607.03098v1
+    title: 'Integrating Power Electronics-based Energy Storages to Power Systems:
+      A Review on Dynamic Modeling, Analysis, and Future Challenges'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/astro-ph/0510346v1
+    title: The Dark Energy Survey
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2507.11773v2
+    title: Small Data Explainer -- The impact of small data methods in everyday life
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/1211.0310v1
+    title: 'Large Synoptic Survey Telescope: Dark Energy Science Collaboration'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2510.21391v1
+    title: 'TerraGen: A Unified Multi-Task Layout Generation Framework for Remote
+      Sensing Data Augmentation'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2411.15497v3
+    title: 'AeroGen: Enhancing Remote Sensing Object Detection with Diffusion-Driven
+      Data Generation'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/astro-ph/0507457v2
+    title: 'Dark Energy and Cosmic Sound: w(z) Surveys with the Gemini/Subaru Wide-Field
+      Multi-Object Spectrograph'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/hep-ex/9901002v2
+    title: Evaluation of the LEP Centre-of-Mass Energy Above the W-Pair Production
+      Threshold
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/hep-ex/0410026v1
+    title: Calibration of centre-of-mass energies at LEP 2 for a precise measurement
+      of the W boson mass
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2508.14907v1
+    title: Improving Chip Design Enablement for Universities in Europe -- A Position
+      Paper
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2611.34383v1
+    title: 'Towards Democratized Academic LLM Hosting: Practical insights from needs,
+      implementations, and governance across Dutch institutions'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/1512.08067v2
+    title: Unified Growth Theory Contradicted by the Economic Growth in Europe
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/1402.4106v2
+    title: Quantum Haplodynamics, Dark Matter and Dark Energy
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2410.20945v3
+    title: On Extracting Thermal Parameters and Scenario in High-Energy Collisions
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/1912.06481v1
+    title: Bio-inspired Synthetic Ivory as a Sustainable Material for Piano Keys
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2305.18303v2
+    title: 'New Era of Artificial Intelligence in Education: Towards a Sustainable
+      Multifaceted Revolution'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2504.01235v1
+    title: Sustainability Assessment of Future Accelerators
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2602.24087v1
+    title: 'Shaping the Digital Future of ErUM Research: Sustainability & Ethics'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2103.05520v1
+    title: 'Sustainability: Delivering Agility''s Promise'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2606.21064v1
+    title: 'AI Data Centers and Power System Sustainability: Understanding the Sustainability
+      Implications of AI-Driven Data Centers on Power Systems'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2501.05964v2
+    title: 'Recommender Systems for Social Good: The Role of Accountability and Sustainability'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2003.13423v1
+    title: Sustainable Banking; Evaluation of the European Business Models
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2507.06663v1
+    title: Sustainability Transitions and Bending the Curve of Biodiversity Collapse
+      in the Amazon Forest
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2209.11351v1
+    title: 'Software Sustainability: A Design Case for Achieving Sustainable Pension
+      Services in Developing Country'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2502.09290v2
+    title: Dynamic Rolling Horizon Optimization for Network-Constrained V2X Value
+      Stacking of Electric Vehicles Under Uncertainties
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2511.00242v2
+    title: Which Top Energy-Intensive Manufacturing Countries Can Compete in a Renewable
+      Energy Future?
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/1704.04166v1
+    title: Intelligent Home Energy Management System for Distributed Renewable Generators,
+      Dispatchable Residential Loads and Distributed Energy Storage Devices
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2603.21815v2
+    title: Can Renewable Energy Mitigate Inflationary Pressures from Energy Imports?
+      Evidence from Turkiye
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/1505.07071v2
+    title: The climatological relationships between wind and solar energy supply in
+      Britain
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2202.10098v1
+    title: 'Applications of blockchain and artificial intelligence technologies for
+      enabling prosumers in smart grids: A review'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/1207.6739v5
+    title: Quantum protocols for the millionaire problem with a third party are trivial
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2108.03787v1
+    title: 'Research on Third-Party Libraries in AndroidApps: A Taxonomy and Systematic
+      LiteratureReview'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2505.18332v1
+    title: An Attack to Break Permutation-Based Private Third-Party Inference Schemes
+      for LLMs
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2511.05613v2
+    title: Who Evaluates AI's Social Impacts? Mapping Coverage and Gaps in First and
+      Third Party Evaluations
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2407.18401v1
+    title: Stackelberg games with the third party
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2603.09611v1
+    title: 'ParTY: Part-Guidance for Expressive Text-to-Motion Synthesis'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/1804.03603v3
+    title: Third Party Tracking in the Mobile Ecosystem
+    score: null
+    reason: scored below 3 on every sub-question
+  queries:
+  - GreenPT data center renewable energy
+  - GreenPT hosting energy mix Europe
+  - GreenPT sustainability report
+  - GreenPT transparency renewable energy
+  - GreenPT third party certification renewable
+  - GreenPT nonrenewable energy evidence
+  planner_rationale: The sub‑questions collect direct technical details, official
+    disclosures, independent certifications, and any contradictory information, together
+    covering the claim that GreenPT is hosted on renewable energy.
+  candidates_seen: 92
+  urls_kept: 45
+  urls_dropped: 43
+  urls_omitted: 4
+  omitted:
+  - http://arxiv.org/abs/0911.2388v1
+  - http://arxiv.org/abs/2008.12554v2
+  - http://arxiv.org/abs/1511.06839v4
+  - http://arxiv.org/abs/2412.01467v3
+  scorer_rationale: All kept candidates mention GreenPT's claim of renewable‑energy
+    hosting (sq1) or provide a GreenPT‑origin sustainability page or statement (sq2).
+    Several pages (e.g., candidates 2,3,14,17,22,26,45) list concrete renewable mixes
+    (hydro, wind, solar) and/or cite external certifications such as ISO 50001/27001
+    or the Scaleway Impact Report, satisfying sq1 and/or sq3. No candidate presented
+    credible evidence of non‑renewable hosting, so sq4 received no scores above 1.
+    Candidates scoring ≥3 on any sub‑question were retained, with the highest score
+    per candidate recorded. All academic papers and unrelated arXiv entries (candidates
+    46‑88) were dropped as they are irrelevant to GreenPT's hosting claim.
+  entity_exclude_dropped:
+  - https://apps.apple.com/gy/app/greenpt-sustainable-ai-chat/id6754269682?l=en-GB
+  urls_after_blocklist: 32
+sub_questions:
+- id: sq1
+  question: What renewable energy sources power GreenPT's hosting infrastructure?
+  rationale: Identifies the actual renewable sources used.
+  kind: coverage
+  queries:
+  - GreenPT data center renewable energy
+  - GreenPT hosting energy mix Europe
+  citations:
+  - 2026/sustainability-renewable-ai-measured-impact-greenpt
+  - 2026/business
+  - 2026/greenpt-vs-chatgpt
+  - 2026/greenpt-search-fast-private-sustainable
+  - 2023/ai-impact-environment
+  - 2026/docs-greenpt-sustainability
+  - 2026/greenpt
+  - 2020/200812554v2
+  - 2009/09112388v1
+  - 2026/duurzaamheid
+  - 2026/use-greenpt-in-kilo-code
+  - 2026/greenpt-sustainability
+  - 2026/de
+  - 2026/nachhaltigkeit
+  - 2026/felloai-greenpt
+  snippet_only: []
+- id: sq2
+  question: Has GreenPT published a sustainability or transparency report confirming
+    renewable energy usage?
+  rationale: Looks for the entity's own disclosure.
+  kind: coverage
+  queries:
+  - GreenPT sustainability report
+  - GreenPT transparency renewable energy
+  citations:
+  - 2026/sustainability-renewable-ai-measured-impact-greenpt
+  - 2026/business
+  - 2026/greenpt-vs-chatgpt
+  - 2026/greenpt-search-fast-private-sustainable
+  - 2023/ai-impact-environment
+  - 2026/docs-greenpt-sustainability
+  - 2026/greenpt
+  - 2026/duurzaamheid
+  - 2026/use-greenpt-in-kilo-code
+  - 2026/greenpt-sustainability
+  - 2026/de
+  - 2026/nachhaltigkeit
+  - 2026/felloai-greenpt
+  snippet_only:
+  - 2020/200812554v2
+  - 2009/09112388v1
+- id: sq3
+  question: Do any third‑party assessments or certifications verify GreenPT’s renewable‑energy
+    hosting?
+  rationale: Seeks independent verification.
+  kind: coverage
+  queries:
+  - GreenPT third party certification renewable
+  citations:
+  - 2026/docs-greenpt-sustainability
+  - 2009/09112388v1
+  - 2026/use-greenpt-in-kilo-code
+  - 2026/felloai-greenpt
+  snippet_only:
+  - 2026/sustainability-renewable-ai-measured-impact-greenpt
+  - 2020/200812554v2
+  - 2026/duurzaamheid
+  - 2026/greenpt-sustainability
+  - 2026/de
+  - 2026/nachhaltigkeit
+- id: sq4
+  question: What evidence exists that GreenPT’s hosting relies on non‑renewable energy
+    or lacks verification?
+  rationale: Finds contrary or missing evidence.
+  kind: counter-evidence
+  queries:
+  - GreenPT nonrenewable energy evidence
+  citations:
+  - 2009/09112388v1
+  snippet_only:
+  - 2020/200812554v2
+sources_consulted:
+- id: 2026/sustainability-renewable-ai-measured-impact-greenpt
+  url: https://greenpt.com/sustainability
+  title: 'Sustainability at GreenPT: renewable AI, measured impact'
+  ingested: true
+  written: true
+  quotes:
+  - text: Our data centers are powered entirely by renewable energy sources.
+    found: true
+    checked_against: page
+    passage: 'so you can verify the claims and use the numbers in your own sustainability
+      reporting. - ### 100% Renewable Energy Our data centers are powered entirely
+      by renewable energy sources. - ### ISO Certified Facilities Our data centers
+      maintain ISO 50001 and ISO 27001 certifications for energy'
+  - text: Using lower-parameter models cuts computational requirements by ~40–50%
+      without sacrificing output quality where it matters.
+    found: true
+    checked_against: page
+    passage: 'to reduce computational requirements without sacrificing capability.
+      1. 01 ### Computational Efficiency Using lower-parameter models cuts computational
+      requirements by ~40-50% without sacrificing output quality where it matters.
+      2. 02 ### Specialized Agents Specialized lightweight agents for specific tasks
+      minimize resource usage.'
+  - text: '"Our infrastructure operates at a PUE of 1.25, compared to the industry
+      average of 1.55."'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: '"The hosting partner operates at a WUE of 0.25 L/kWh against an industry
+      average of 1.8 L/kWh."'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: You can export totals for any time window, broken down by Scope 2 emissions
+      where relevant, and drop them straight into your annual sustainability filing.
+    found: true
+    checked_against: page
+    passage: 'Can I use GreenPT data in our CSRD or ESG report? Yes. Our methodology
+      is published, and the figures are auditor-ready. You can export totals for any
+      time window, broken down by Scope 2 emissions where relevant, and drop them
+      straight into your annual sustainability filing. ### What sustainability and
+      security certifications does the infrastructure hold? The data centers we run
+      on maintain'
+  recheck:
+    refetched: true
+    checked_at: '2026-12-15'
+    archive: ok
+    reason: null
+  shared_with:
+  - 2026/business
+  - 2026/greenpt-vs-chatgpt
+  - 2026/greenpt-search-fast-private-sustainable
+  - 2023/ai-impact-environment
+  - 2026/duurzaamheid
+  - 2026/use-greenpt-in-kilo-code
+  - 2026/greenpt-sustainability
+  - 2026/de
+  - 2026/nachhaltigkeit
+  acquisition:
+    stage: research
+    origin: tavily
+    query: GreenPT data center renewable energy
+- id: 2026/business
+  url: https://greenpt.com/business
+  title: GreenPT for Businesses
+  ingested: true
+  written: true
+  quotes:
+  - text: Sustainable AI for businesses. Hosted in the EU, powered by renewable energy,
+      built to support your CSRD and ESG goals.
+    found: true
+    checked_against: page
+    passage: '![](https://greenpt.com/assets/images/daniel-mirlea-1280.jpg) # GreenPT
+      for Businesses Sustainable AI for businesses. Hosted in the EU, powered by renewable
+      energy, built to support your CSRD and ESG goals. [Create account14-day free
+      trial](https://account.greenpt.ai/onboarding/plans) Bring privacy-friendly,'
+  - text: '"Lower your AI-related emissions by running on 100% renewable-powered infrastructure
+      that operates at a PUE of 1.37."'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: '"Every conversation, API call, and document analysed is measured for energy
+      use and CO₂ output."'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  recheck:
+    refetched: true
+    checked_at: '2026-12-15'
+    archive: ok
+    reason: null
+  shared_with:
+  - 2026/sustainability-renewable-ai-measured-impact-greenpt
+  - 2026/greenpt-vs-chatgpt
+  - 2026/greenpt-search-fast-private-sustainable
+  - 2023/ai-impact-environment
+  - 2026/duurzaamheid
+  - 2026/use-greenpt-in-kilo-code
+  - 2026/greenpt-sustainability
+  - 2026/de
+  - 2026/nachhaltigkeit
+  acquisition:
+    stage: research
+    origin: tavily
+    query: GreenPT third party certification renewable
+- id: 2026/greenpt-vs-chatgpt
+  url: https://greenpt.com/greenpt-vs-chatgpt
+  title: GreenPT vs ChatGPT
+  ingested: true
+  written: true
+  quotes:
+  - text: '"All data processed inside the EU":'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: Powered by verified renewable energy
+    found: true
+    checked_against: page
+    passage: the compute. - 01 All data processed inside the EU - 02 User inputs never
+      used to train the model - 03 Powered by verified renewable energy - 04 Industry-leading
+      PUE and WUE, published openly - 05 Reasoning, vision, code, documents, and speech-to-text
+      in one
+  - text: '"GreenPT''s data centres deliver a PUE of 1.25 and a WUE of 0.25, indicating
+      markedly higher power and water efficiency."'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: Inputs are never used for model training
+    found: true
+    checked_against: page
+    passage: 'metrics, so its footprint stays unverifiable. ### Does GreenPT use my
+      conversations to train its models? No. Your inputs are never used for model
+      training, on any plan. ChatGPT may use conversations for training unless you
+      explicitly opt out, which is why GreenPT is built for'
+  - text: '"Designed for GDPR-heavy industries"'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  recheck:
+    refetched: true
+    checked_at: '2026-12-15'
+    archive: ok
+    reason: null
+  shared_with:
+  - 2026/sustainability-renewable-ai-measured-impact-greenpt
+  - 2026/business
+  - 2026/greenpt-search-fast-private-sustainable
+  - 2023/ai-impact-environment
+  - 2026/duurzaamheid
+  - 2026/use-greenpt-in-kilo-code
+  - 2026/greenpt-sustainability
+  - 2026/de
+  - 2026/nachhaltigkeit
+  acquisition:
+    stage: research
+    origin: tavily
+    query: GreenPT data center renewable energy
+- id: 2026/greenpt-search-fast-private-sustainable
+  url: https://greenpt.com/blog/greenpt-search-fast-private-sustainable
+  title: 'Introducing GreenPT Search: a search engine that doesn''t force AI on every
+    query'
+  ingested: true
+  written: true
+  quotes:
+  - text: Most searches don't need AI.
+    found: true
+    checked_against: page
+    passage: sustainable foundations.](https://greenpt.com/_astro/greenpt-search-fast-private-sustainable.DO35wM4R_1JCTP9.webp)
+      Most searches don't need AI. GreenPT Search delivers instant web results, with
+      optional one-click AI summarisation, on 100% renewable European
+  recheck:
+    refetched: true
+    checked_at: '2026-12-15'
+    archive: ok
+    reason: null
+  shared_with:
+  - 2026/sustainability-renewable-ai-measured-impact-greenpt
+  - 2026/business
+  - 2026/greenpt-vs-chatgpt
+  - 2023/ai-impact-environment
+  - 2026/duurzaamheid
+  - 2026/use-greenpt-in-kilo-code
+  - 2026/greenpt-sustainability
+  - 2026/de
+  - 2026/nachhaltigkeit
+  acquisition:
+    stage: research
+    origin: tavily
+    query: GreenPT data center renewable energy
+- id: 2023/ai-impact-environment
+  url: https://greenpt.com/blog/ai-impact-environment
+  title: AI's Impact on the Environment, and How to Do Better
+  ingested: true
+  written: true
+  quotes:
+  - text: Behind every AI-powered tool sits a data centre that drinks electricity,
+      water, and rare metals.
+    found: true
+    checked_against: page
+    passage: 'Sustainability # AI''s impact on the environment, and how to do better
+      Behind every AI-powered tool sits a data centre that drinks electricity, water,
+      and rare metals. Here is what AI actually costs the planet, and how GreenPT
+      brings the numbers down. More and more companies are using'
+  - text: '"Renewable energy fully powers our model... drastically lowering greenhouse
+      gas emissions."'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: '"We prioritise sustainability in AI by using smaller, efficient models
+      and renewable energy."'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  recheck:
+    refetched: true
+    checked_at: '2026-12-15'
+    archive: unverified
+    reason: 'archive.org replay check failed (ReadTimeout): '
+  shared_with:
+  - 2026/sustainability-renewable-ai-measured-impact-greenpt
+  - 2026/business
+  - 2026/greenpt-vs-chatgpt
+  - 2026/greenpt-search-fast-private-sustainable
+  - 2026/duurzaamheid
+  - 2026/use-greenpt-in-kilo-code
+  - 2026/greenpt-sustainability
+  - 2026/de
+  - 2026/nachhaltigkeit
+  acquisition:
+    stage: research
+    origin: tavily
+    query: GreenPT sustainability report
+- id: 2026/docs-greenpt-sustainability
+  url: https://docs.greenpt.ai/sustainability
+  title: GreenPT Sustainability
+  ingested: true
+  written: true
+  quotes:
+  - text: Our data centers are powered entirely by renewable energy sources.
+    found: true
+    checked_against: page
+    passage: 'Leading the industry with 100% renewable energy and certified sustainable
+      practices. - **100% renewable energy**: our data centers are powered entirely
+      by renewable energy sources. - **ISO certified facilities**: our data centers
+      maintain ISO 50001 and ISO 27001 certifications for energy management'
+  - text: Lower parameter models cut computational requirements by ~40–50% without
+      sacrificing output quality.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: We're actively exploring partnerships with renewable energy providers specifically
+      for AI model training.
+    found: true
+    checked_against: page
+    passage: 'we recognise a key challenge: we can''t yet verify that the models we
+      use were trained with renewable energy. We''re actively exploring partnerships
+      with renewable energy providers specifically for AI model training.'
+  recheck:
+    refetched: true
+    checked_at: '2026-12-15'
+    archive: ok
+    reason: null
+  acquisition:
+    stage: research
+    origin: tavily
+    query: GreenPT data center renewable energy
+- id: 2026/greenpt
+  url: https://felloai.com/greenpt
+  title: 'GreenPT Review: Cost, Features, and Is It Actually Free?'
+  ingested: true
+  written: true
+  quotes:
+  - text: GreenPT runs every conversation on 100% renewable energy inside European
+      data centers.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: Pricing starts at €4.50/month for Starter (15 prompts/day) and €17.50/month
+      for unlimited Professional/Teams plans.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: There is no permanent free plan, but every plan includes a 14-day free trial
+      with no credit card required.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: GreenPT claims a 40% CO₂ reduction versus US hyperscalers, though critics
+      note training emissions are not included.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: 'GreenPT runs open-source models: GreenL (Mistral Small 3.2), GreenR (GPT-OSS
+      120B), and Gemma4 (Google’s Gemma 4).'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  recheck:
+    refetched: true
+    checked_at: '2026-12-15'
+    archive: ok
+    reason: null
+  shared_with:
+  - 2026/felloai-greenpt
+  acquisition:
+    stage: research
+    origin: tavily
+    query: GreenPT nonrenewable energy evidence
+- id: 2020/200812554v2
+  url: http://arxiv.org/abs/2008.12554v2
+  title: An analysis of transverse momentum spectra of various jets produced in high
+    energy collisions
+  ingested: true
+  written: false
+  archive:
+    status: found
+  quotes:
+  - text: With the framework of the multi-source thermal model, we analyze the experimental
+      transverse momentum spectra of various jets produced in different collisions
+      at high energies.
+    found: true
+    checked_against: page
+    passage: 'Fu-Hu Liu View a PDF of the paper titled An analysis of transverse momentum
+      spectra of various jets produced in high energy collisions, by Yang-Ming Tai
+      and 2 other authors View PDF HTML (experimental) Abstract: With the framework
+      of the multi-source thermal model, we analyze the experimental transverse momentum
+      spectra of various jets produced in different collisions at high energies. Two
+      energy sources, a projectile participant quark and a target participant quark,
+      are considered. Each energy source'
+  - text: Each energy source (each participant quark) is assumed to contribute to
+      the transverse momentum distribution to be the TP-like function, i.e. a revised
+      Tsallis--Pareto-type function.
+    found: true
+    checked_against: page
+    passage: at high energies. Two energy sources, a projectile participant quark
+      and a target participant quark, are considered. Each energy source (each participant
+      quark) is assumed to contribute to the transverse momentum distribution to be
+      the TP-like function, i.e. a revised Tsallis--Pareto-type function. The contribution
+      of the two participant quarks to the transverse momentum distribution is then
+      the convolution of two
+  - text: The model distribution can be used to fit the experimental spectra measured
+      by different collaborations.
+    found: true
+    checked_against: page
+    passage: of the two participant quarks to the transverse momentum distribution
+      is then the convolution of two TP-like functions. The model distribution can
+      be used to fit the experimental spectra measured by different collaborations.
+      The related parameters such as the entropy index-related, effective temperature,
+      and revised index are then obtained.
+  shared_with:
+  - 2009/09112388v1
+  acquisition:
+    stage: research
+    origin: arxiv
+    query: GreenPT nonrenewable energy evidence
+    paper_id: '2008.12554'
+- id: 2009/09112388v1
+  url: http://arxiv.org/abs/0911.2388v1
+  title: An Epidemiological Approach to the Spread of Political Third Parties
+  ingested: true
+  written: false
+  archive:
+    status: found
+  quotes:
+  - text: Third political parties are influential in shaping American politics.
+    found: true
+    checked_against: page
+    passage: 'Orbe View a PDF of the paper titled An Epidemiological Approach to the
+      Spread of Political Third Parties, by Daniel M. Romero and 3 other authors View
+      PDF HTML (experimental) Abstract: Third political parties are influential in
+      shaping American politics. In this work we study the spread of a third party
+      ideology in a voting population where we assume that party'
+  - text: We study the spread of a third party ideology in a voting population where
+      we assume that party members/activists are more influential in recruiting new
+      third party voters than non-member third party voters.
+    found: true
+    checked_against: page
+    passage: 'authors View PDF HTML (experimental) Abstract: Third political parties
+      are influential in shaping American politics. In this work we study the spread
+      of a third party ideology in a voting population where we assume that party
+      members/activists are more influential in recruiting new third party voters
+      than non-member third party voters. The study uses an epidemiological metaphor
+      to develop a theoretical model with nonlinear ordinary differential'
+  - text: Our system produces a backward bifurcation that helps identify conditions
+      under which a sufficiently dedicated activist core can enable a third party
+      to thrive.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  shared_with:
+  - 2020/200812554v2
+  acquisition:
+    stage: research
+    origin: arxiv
+    query: GreenPT third party certification renewable
+    paper_id: '0911.2388'
+- id: 2026/duurzaamheid
+  url: https://greenpt.com/nl/duurzaamheid
+  title: GreenPT Duurzaamheid
+  ingested: true
+  written: false
+  archive:
+    status: found
+  quotes:
+  - text: Elk gesprek, elke API-call en elk document dat je via GreenPT verwerkt,
+      draait in datacenters die volledig op duurzame energie werken.
+    found: true
+    checked_against: page
+    passage: 'Duurzaamheid # Duurzaamheid Bouwen aan een duurzamere toekomst met duurzame
+      energie en efficiënte AI-infrastructuur. Elk gesprek, elke API-call en elk document
+      dat je via GreenPT verwerkt, draait in datacenters die volledig op duurzame
+      energie werken. We laten zien hoe we alles hebben opgezet, delen onze cijfers
+      en zijn open over de dingen die nog beter kunnen. Zo kun'
+  - text: Onze datacenters draaien volledig op duurzame energiebronnen.
+    found: true
+    checked_against: page
+    passage: 'je de claims controleren en de cijfers gebruiken voor je eigen duurzaamheidsrapportage.
+      - ### 100% duurzame energie Onze datacenters draaien volledig op duurzame energiebronnen.
+      - ### ISO-gecertificeerde datacenters Onze datacenters hebben ISO 50001- en
+      ISO 27001-certificeringen voor'
+  - text: 'Lager is beter: 1,25 tegenover een sectorgemiddelde van 1,55'
+    found: true
+    checked_against: page
+    passage: 'vergeleken met het gemiddelde in de sector. 1. PUE19% beter ### Power
+      Usage Effectiveness Lager is beter: 1,25 tegenover een sectorgemiddelde van
+      1,55 2. WUE86% beter ### Water Usage Effectiveness Lager is beter: 0,25 tegenover
+      een sectorgemiddelde van 1,8 3.'
+  - text: 'Hoger is beter: 100% tegenover een sectorgemiddelde van 60%'
+    found: true
+    checked_against: page
+    passage: 'is beter: 0,25 tegenover een sectorgemiddelde van 1,8 3. Duurzame energie40%
+      beter ### Duurzame energie Hoger is beter: 100% tegenover een sectorgemiddelde
+      van 60% Bron: [Scaleway Impact Report 2025](https://www-uploads.scaleway.com/Impact_Report2025_22ee3a8232.pdf).
+      Locaties ##'
+  - text: 'Onze hostingpartner heeft een WUE van 0,25 L/kWh, tegenover een sectorgemiddelde
+      van 1,8 L/kWh: een reductie van 86%'
+    found: true
+    checked_against: page
+    passage: 'is het belangrijk? WUE (Water Usage Effectiveness) meet hoeveel water
+      een datacenter verbruikt per eenheid rekenwerk. Onze hostingpartner heeft een
+      WUE van 0,25 L/kWh, tegenover een sectorgemiddelde van 1,8 L/kWh: een reductie
+      van 86%. Dat is belangrijk omdat traditionele datacenters grote hoeveelheden
+      water verbruiken voor koeling, vaak in regio''s die'
+  shared_with:
+  - 2026/sustainability-renewable-ai-measured-impact-greenpt
+  - 2026/business
+  - 2026/greenpt-vs-chatgpt
+  - 2026/greenpt-search-fast-private-sustainable
+  - 2023/ai-impact-environment
+  - 2026/use-greenpt-in-kilo-code
+  - 2026/greenpt-sustainability
+  - 2026/de
+  - 2026/nachhaltigkeit
+  acquisition:
+    stage: research
+    origin: tavily
+    query: GreenPT hosting energy mix Europe
+- id: 2026/use-greenpt-in-kilo-code
+  url: https://www.greenpt.com/use-greenpt-in-kilo-code
+  title: Use GreenPT in Kilo Code
+  ingested: true
+  written: false
+  archive:
+    status: found
+  quotes:
+  - text: GreenPT serves open-weight coding models from green EU data centres, with
+      privacy guarantees that proprietary defaults do not offer.
+    found: true
+    checked_against: page
+    passage: 'Why GreenPT ## Why teams point Kilo Code at GreenPT Same agent, same
+      workflow, different footprint. GreenPT serves open-weight coding models from
+      green EU data centres, with privacy guarantees that proprietary defaults do
+      not offer. - 01 ### No training on your code Prompts and code are never used
+      for training. GDPR-compliant, EU-based'
+  - text: PUE 1.25 and WUE 0.25, with CO2 calculated per request.
+    found: true
+    checked_against: page
+    passage: 'glm-5.3 and DeepSeek V4.1 Flash. You know exactly what you run. - 03
+      ### Renewable EU infrastructure Processed in Europe in green data centres, 100%
+      renewable energy, PUE 1.25 and WUE 0.25, with CO2 calculated per request. -
+      04 ### One key for everything The same GREENPT\_API\_KEY also serves chat, embeddings,
+      reranking, OCR,'
+  - text: No training on your code – prompts and code are never used for training.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  shared_with:
+  - 2026/sustainability-renewable-ai-measured-impact-greenpt
+  - 2026/business
+  - 2026/greenpt-vs-chatgpt
+  - 2026/greenpt-search-fast-private-sustainable
+  - 2023/ai-impact-environment
+  - 2026/duurzaamheid
+  - 2026/greenpt-sustainability
+  - 2026/de
+  - 2026/nachhaltigkeit
+  acquisition:
+    stage: research
+    origin: tavily
+    query: GreenPT hosting energy mix Europe
+- id: 2026/greenpt-sustainability
+  url: https://greenpt.com/us/sustainability
+  title: GreenPT Sustainability
+  ingested: true
+  written: false
+  archive:
+    status: found
+  quotes:
+  - text: Every request's energy is calculated, not estimated.
+    found: true
+    checked_against: page
+    passage: Sustainability overview Building a more sustainable future through calculated
+      energy and efficient AI infrastructure. Every request's energy is calculated,
+      not estimated. We calculate it based on our own research based on data from
+      NVIDIA and hardware. Every carbon number uses the live
+  - text: No offsets. No greenwashing.
+    found: true
+    checked_against: page
+    passage: 'the grid our servers actually run on, so you can see the energy use
+      and associated carbon emissions of your requests. ## No offsets. No greenwashing.
+      Here''s how. ![GreenPT Energy Impact panel for this month: 203.49 Wh energy,
+      29.12 g emissions, 10.5 minutes of'
+  - text: We calculate it based on our own research based on data from NVIDIA and
+      hardware.
+    found: true
+    checked_against: page
+    passage: future through calculated energy and efficient AI infrastructure. Every
+      request's energy is calculated, not estimated. We calculate it based on our
+      own research based on data from NVIDIA and hardware. Every carbon number uses
+      the live carbon intensity of the grid running your workload. No annual averages.
+      No
+  - text: We report the physical carbon intensity of the grid our servers actually
+      run on.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  shared_with:
+  - 2026/sustainability-renewable-ai-measured-impact-greenpt
+  - 2026/business
+  - 2026/greenpt-vs-chatgpt
+  - 2026/greenpt-search-fast-private-sustainable
+  - 2023/ai-impact-environment
+  - 2026/duurzaamheid
+  - 2026/use-greenpt-in-kilo-code
+  - 2026/de
+  - 2026/nachhaltigkeit
+  acquisition:
+    stage: research
+    origin: tavily
+    query: GreenPT sustainability report
+- id: 2026/de
+  url: https://www.greenpt.com/de
+  title: GreenPT – Nachhaltige KI Plattform
+  ingested: true
+  written: false
+  archive:
+    status: found
+  quotes:
+  - text: Deine Daten bleiben in der EU
+    found: true
+    checked_against: page
+    passage: du nicht einsehen kannst, und der ökologische Preis erscheint nirgendwo
+      auf der Rechnung. GreenPT funktioniert anders. Deine Daten bleiben in der EU.
+      Die Modelle, die wir betreiben, sind Open-Source und unabhängig geprüft. Und
+      bei jedem Chat siehst du genau, was er den
+  - text: 100% erneuerbare Energie
+    found: true
+    checked_against: page
+    passage: 'den Tools gegenübergestellt, die die meisten bereits kennen, damit du
+      selbst entscheiden kannst, was dir wichtig ist. | GreenPT | ChatGPT | Microsoft
+      Copilot | | |---|---|---|---| | Daten bleiben in der EU | | | | | 100% erneuerbare
+      Energie | Teilweise | | | | Energieverbrauch pro Prompt sichtbar | | | | | Open-Source-Modelle
+      | | | | | Eigene KI-Apps pro Workflow | Eingeschränkt | | | | DSGVO-konform
+      durch Architektur | Teilweise | | | | Preis ab | €4,50 | $20 | $30 | > Unabhängiger
+      Vergleich auf Basis öffentlich verfügbarer Dokumentation. Zuletzt aktualisiert:
+      Mai 2026.'
+  - text: Energieverbrauch pro Prompt sichtbar
+    found: true
+    checked_against: page
+    passage: 'den Tools gegenübergestellt, die die meisten bereits kennen, damit du
+      selbst entscheiden kannst, was dir wichtig ist. | GreenPT | ChatGPT | Microsoft
+      Copilot | | |---|---|---|---| | Daten bleiben in der EU | | | | | 100% erneuerbare
+      Energie | Teilweise | | | | Energieverbrauch pro Prompt sichtbar | | | | | Open-Source-Modelle
+      | | | | | Eigene KI-Apps pro Workflow | Eingeschränkt | | | | DSGVO-konform
+      durch Architektur | Teilweise | | | | Preis ab | €4,50 | $20 | $30 | > Unabhängiger
+      Vergleich auf Basis öffentlich verfügbarer Dokumentation. Zuletzt aktualisiert:
+      Mai 2026.'
+  - text: CO₂-Reduktion40%
+    found: true
+    checked_against: page
+    passage: Reasoning-Modellen, API, Spracherkennung und Echtzeit-Einblick in deine
+      Wirkung. Zahlen, keine Versprechen - CO2-Reduktion40% Weniger CO2-Ausstoß pro
+      Anfrage als US-amerikanische Hyperscaler Scaleway Impact Report 2025, im Vergleich
+      zum
+  - text: Power Usage Effectiveness (PUE) im Vergleich zum Branchendurchschnitt von
+      1,55
+    found: true
+    checked_against: page
+    passage: 'und Quantisierung Gemessen gegenüber Standard-Inferenz, ohne Qualitätsverlust
+      - Rechenzentrumseffizienz1,25 Power Usage Effectiveness (PUE) im Vergleich zum
+      Branchendurchschnitt von 1,55 Niedriger ist besser. Quelle: Scaleway Infrastructure
+      Report ## GreenPT im Vergleich Wenn du KI-Plattformen'
+  shared_with:
+  - 2026/sustainability-renewable-ai-measured-impact-greenpt
+  - 2026/business
+  - 2026/greenpt-vs-chatgpt
+  - 2026/greenpt-search-fast-private-sustainable
+  - 2023/ai-impact-environment
+  - 2026/duurzaamheid
+  - 2026/use-greenpt-in-kilo-code
+  - 2026/greenpt-sustainability
+  - 2026/nachhaltigkeit
+  acquisition:
+    stage: research
+    origin: tavily
+    query: GreenPT sustainability report
+- id: 2026/nachhaltigkeit
+  url: https://greenpt.com/de/nachhaltigkeit
+  title: Nachhaltigkeit
+  ingested: true
+  written: false
+  archive:
+    status: found
+  quotes:
+  - text: Unsere Rechenzentren laufen vollständig auf erneuerbaren Energiequellen.
+    found: true
+    checked_against: page
+    passage: 'prüfen und die Daten für deine eigene Nachhaltigkeitsberichterstattung
+      nutzen. - ### 100% erneuerbare Energie Unsere Rechenzentren laufen vollständig
+      auf erneuerbaren Energiequellen. - ### ISO-zertifizierte Rechenzentren Unsere
+      Rechenzentren sind nach ISO 50001 und ISO 27001 zertifiziert, für'
+  - text: 'Power Usage Effectiveness
+
+
+      Niedriger ist besser: 1,25 gegenüber einem Branchendurchschnitt von 1,55'
+    found: true
+    checked_against: page
+    passage: '## Unsere Kennzahlen Unsere Nachhaltigkeitsleistung im Vergleich zum
+      Branchendurchschnitt. 1. PUE19% besser ### Power Usage Effectiveness Niedriger
+      ist besser: 1,25 gegenüber einem Branchendurchschnitt von 1,55 2. WUE86% besser
+      ### Water Usage Effectiveness Niedriger ist besser: 0,25 gegenüber einem'
+  - text: 'Water Usage Effectiveness
+
+
+      Niedriger ist besser: 0,25 gegenüber einem Branchendurchschnitt von 1,8'
+    found: true
+    checked_against: page
+    passage: 'Effectiveness Niedriger ist besser: 1,25 gegenüber einem Branchendurchschnitt
+      von 1,55 2. WUE86% besser ### Water Usage Effectiveness Niedriger ist besser:
+      0,25 gegenüber einem Branchendurchschnitt von 1,8 3. Erneuerbare Energie40%
+      besser ### Erneuerbare Energie Höher ist besser: 100% gegenüber einem'
+  - text: 'Erneuerbare Energie
+
+
+      Höher ist besser: 100% gegenüber einem Branchendurchschnitt von 60%'
+    found: true
+    checked_against: page
+    passage: 'Niedriger ist besser: 0,25 gegenüber einem Branchendurchschnitt von
+      1,8 3. Erneuerbare Energie40% besser ### Erneuerbare Energie Höher ist besser:
+      100% gegenüber einem Branchendurchschnitt von 60% Quelle: [Scaleway Impact Report
+      2025](https://www-uploads.scaleway.com/Impact_Report2025_22ee3a8232.pdf). Standorte
+      ##'
+  shared_with:
+  - 2026/sustainability-renewable-ai-measured-impact-greenpt
+  - 2026/business
+  - 2026/greenpt-vs-chatgpt
+  - 2026/greenpt-search-fast-private-sustainable
+  - 2023/ai-impact-environment
+  - 2026/duurzaamheid
+  - 2026/use-greenpt-in-kilo-code
+  - 2026/greenpt-sustainability
+  - 2026/de
+  acquisition:
+    stage: research
+    origin: tavily
+    query: GreenPT sustainability report
+- id: 2026/felloai-greenpt
+  url: https://felloai.com/cs/greenpt
+  title: GreenPT
+  ingested: true
+  written: true
+  archive:
+    status: found
+  quotes:
+  - text: 'GreenPT is a Dutch, privacy-first AI platform that runs open-weight models
+      on 100% renewable energy in EU data centers: Scaleway in Paris, plus Verda in
+      Helsinki for its coding models.'
+    found: true
+    checked_against: page
+    passage: 'models behind the chat, the API prices, and where the green claims hold
+      up and where they stop. ## The Key Takeaways > **GreenPT** is a Dutch, privacy-first
+      AI platform that runs open-weight models on **100% renewable energy** in EU
+      data centers: Scaleway in Paris, plus Verda in Helsinki for its coding models.
+      > > Plans cost > > **€4.50** (Starter), **€17.50** (Pro), **€50** (Pro Max)
+      and **€17.50 per user** (Teams, minimum 3'
+  - text: Plans cost €4.50 (Starter), €17.50 (Pro), €50 (Pro Max) and €17.50 per user
+      (Teams, minimum 3 users) a month.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: There is no free chat plan.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: GreenPT cites a 40% CO₂ reduction and a PUE of 1.25 against a 1.55 industry
+      average.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: Energy and CO₂ readout covers model processing only; device use, networks
+      and model training fall outside the scope.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  shared_with:
+  - 2026/greenpt
+  acquisition:
+    stage: research
+    origin: tavily
+    query: GreenPT hosting energy mix Europe
+audit:
+  analyst_verdict: 'true'
+  auditor_verdict: 'true'
+  analyst_confidence: medium
+  auditor_confidence: medium
+  verdict_agrees: true
+  confidence_agrees: true
+  needs_review: true
+  auditor_reasoning: Multiple sources—including GreenPT’s own sustainability pages
+    (Sources 1,2,3,6,10,13,14) and an independent review by Fello AI (Source 7)—state
+    that GreenPT’s data centres are powered entirely by renewable energy. No source
+    provides evidence to the contrary. The independent review corroborates the company’s
+    claim, though no third‑party certification is presented.
+  evidence_gaps:
+  - The claim relies heavily on self‑reported statements; no external audit, certification,
+    or energy‑grid data is provided.
+  - The independent source (Fello AI) does not present its own measurement methodology,
+    so verification beyond GreenPT’s own reporting is limited.
+  needs_review_reasons:
+  - 2+ evidence gaps
+  pipeline_verdict: 'true'
+  pipeline_confidence: medium
+  rule_applied: agreed
+human_review:
+  reviewed_at: null
+  reviewer: null
+  notes: null
+  pr_url: null
+analyst_record:
+  title: GreenPT is hosted on renewable energy
+  seo_title: GreenPT hosts on renewable energy
+  verdict: 'true'
+  takeaway: ''
+  cap_rationale: null
+  uncited_by_title:
+  - 2026/sustainability-renewable-ai-measured-impact-greenpt
+  - 2026/greenpt
+seeded_live:
+  takeaway: null
+  seo_title: GreenPT is hosted on renewable energy
+  cap_rationale: null
+  corrections: null
+  tags: null
+  analyst_title: GreenPT is hosted on renewable energy
+  pending:
+    takeaway: null
+    seo_title: GreenPT hosts on renewable energy
+    cap_rationale: null

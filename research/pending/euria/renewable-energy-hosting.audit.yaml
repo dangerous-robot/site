@@ -1,0 +1,850 @@
+schema_version: 1
+pipeline_run:
+  ran_at: '2026-12-15T03:46:55.849299+00:00'
+  model: greenpt:gpt-oss-120b
+  agents:
+  - researcher
+  - ingestor
+  - analyst
+  - auditor
+  run_id: 617ea0e1175247aa8ff680a7a7ec759f
+models_used:
+  researcher: greenpt:gpt-oss-120b
+  ingestor: greenpt:gpt-oss-120b
+  analyst: greenpt:gpt-oss-120b
+  auditor: greenpt:gpt-oss-120b
+research:
+  mode: decomposed
+  tool_outcomes: []
+  rejected:
+  - url: https://www.data.illuminem.com/company/4477a406_infomaniak
+    title: Infomaniak ESG & Sustainability Data | illuminem
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://pledge4peaceorg.substack.com/p/infomaniak-nominated-for-the-peace
+    title: 'Infomaniak Nominated for the Peace Seal: The Cloud That Heats Homes and
+      Protects Your Data'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://datacentre.me/newsletter/infomaniak-opens-data-centre-that-recovers-100-of-its-energy-to-heat-buildings
+    title: INFOMANIAK OPENS DATA CENTRE THAT RECOVERS 100% OF ITS ENERGY TO HEAT BUILDINGS
+      - DCME (Data Centre Meetings & Events)
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.datacenterdynamics.com/en/news/infomaniak-and-gruy%C3%A8re-energie-announce-joint-application-for-data-center-in-bulle-switzerland
+    title: Infomaniak and Gruyère Energie announce joint application for data center
+      in Bulle, Switzerland - DCD
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.lrqa.com/en/latest-news/euria-becomes-the-first-company-in-the-americas-to-obtain-iso-19650-certification
+    title: EURIA becomes the first company in the Americas to obtain ISO 19650 certification
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.moeveglobal.com/en/planet-energy/green-energy/guarantee-of-origin
+    title: 'Guarantees of origin: how Europe certifies renewable energy'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.synertics.io/blog/175/understanding-renewable-energy-certificates
+    title: 'Synertics - Understanding Renewable Energy Certificates: GOs, RECs, and
+      I-RECs'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://rec-mn.ureca.com
+    title: Renewable Energy Certificate
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://blog.aurenenergia.com.br/videos/certificado-de-energia-renovavel
+    title: 'Certificado de energia renovável​: conheça o REC'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.presseportal.ch/de/pm/100057093/100917846
+    title: 'Meyer Burger Solarkraftwerke: Infomaniak baut seine Energieautonomie aus
+      | Presseportal'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://news.infomaniak.com/en/switzerland-law-on-co2
+    title: As an energy consumer, Infomaniak supports the new Swiss CO2 law - Infomaniak
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2306.13552v2
+    title: Techno-economic analysis of renewable energy generation at the South Pole
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2607.03098v1
+    title: 'Integrating Power Electronics-based Energy Storages to Power Systems:
+      A Review on Dynamic Modeling, Analysis, and Future Challenges'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/astro-ph/0510346v1
+    title: The Dark Energy Survey
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/1211.0310v1
+    title: 'Large Synoptic Survey Telescope: Dark Energy Science Collaboration'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2502.09290v2
+    title: Dynamic Rolling Horizon Optimization for Network-Constrained V2X Value
+      Stacking of Electric Vehicles Under Uncertainties
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2511.00242v2
+    title: Which Top Energy-Intensive Manufacturing Countries Can Compete in a Renewable
+      Energy Future?
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/1704.04166v1
+    title: Intelligent Home Energy Management System for Distributed Renewable Generators,
+      Dispatchable Residential Loads and Distributed Energy Storage Devices
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2603.21815v2
+    title: Can Renewable Energy Mitigate Inflationary Pressures from Energy Imports?
+      Evidence from Turkiye
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/1505.07071v2
+    title: The climatological relationships between wind and solar energy supply in
+      Britain
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2202.10098v1
+    title: 'Applications of blockchain and artificial intelligence technologies for
+      enabling prosumers in smart grids: A review'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/1912.06481v1
+    title: Bio-inspired Synthetic Ivory as a Sustainable Material for Piano Keys
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2407.06119v2
+    title: Report on the NSF Workshop on Sustainable Computing for Sustainability
+      (NSF WSCS 2024)
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2403.00634v2
+    title: 'Atmospheric entry and fragmentation of small asteroid 2024 BX1: Bolide
+      trajectory, orbit, dynamics, light curve, and spectrum'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2410.02371v1
+    title: NTU-NPU System for Voice Privacy 2024 Challenge
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2409.18024v1
+    title: Report on the Workshop on Simulations for Information Access (Sim4IA 2024)
+      at SIGIR 2024
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2409.08956v1
+    title: Discovery Opportunities with Gravitational Waves -- TASI 2024 Lecture Notes
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2407.11365v1
+    title: Team HYU ASML ROBOVOX SP Cup 2024 System Description
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2405.10567v2
+    title: 'Team Samsung-RAL: Technical Report for 2024 RoboDrive Challenge-Robust
+      Map Segmentation Track'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2406.10744v3
+    title: Technique Report of CVPR 2024 PBDL Challenges
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2407.12038v2
+    title: 'ICAGC 2024: Inspirational and Convincing Audio Generation Challenge 2024'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/1110.5626v1
+    title: Constraints on dark energy from H II starburst galaxy apparent magnitude
+      versus redshift data
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/1907.02664v2
+    title: Data Encoding for Byzantine-Resilient Distributed Optimization
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2005.07866v1
+    title: Byzantine-Resilient SGD in High Dimensions on Heterogeneous Data
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2510.21391v1
+    title: 'TerraGen: A Unified Multi-Task Layout Generation Framework for Remote
+      Sensing Data Augmentation'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/hep-ex/9901002v2
+    title: Evaluation of the LEP Centre-of-Mass Energy Above the W-Pair Production
+      Threshold
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2411.15497v3
+    title: 'AeroGen: Enhancing Remote Sensing Object Detection with Diffusion-Driven
+      Data Generation'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/hep-ex/0410026v1
+    title: Calibration of centre-of-mass energies at LEP 2 for a precise measurement
+      of the W boson mass
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2010.16064v1
+    title: A 20 Gbps Data Transmitting ASIC with PAM4 for Particle Physics Experiments
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2601.08339v1
+    title: 'Blockchain-Enabled Renewable Energy Certificate Trading: A Secure and
+      Privacy-Preserving Approach'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/astro-ph/0507457v2
+    title: 'Dark Energy and Cosmic Sound: w(z) Surveys with the Gemini/Subaru Wide-Field
+      Multi-Object Spectrograph'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2111.13433v2
+    title: Multi-Source Thermal Model Describing Transverse Momentum Spectra of Final-State
+      Particles in High Energy Collisions
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2309.05923v2
+    title: Extracting Kinetic Freeze-out Properties in High Energy Collisions Using
+      a Multi-source Thermal Model
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2008.12554v2
+    title: An analysis of transverse momentum spectra of various jets produced in
+      high energy collisions
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/1402.4106v2
+    title: Quantum Haplodynamics, Dark Matter and Dark Energy
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/physics/0608250v3
+    title: 'The Tausk Controversy in the Foundations of Quantum Mechanics: Politics,
+      Mentorship and a Dissenter''s Disappearance'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2602.13580v1
+    title: Modelling the non-equilibrium chemistry of the Milky Way's cold nuclear
+      wind
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2004.02951v1
+    title: 'Power systems with high renewable energy sources: A review of inertia
+      and frequency control strategies over time'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/1306.1079v1
+    title: Transmission needs across a fully renewable European power system
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2006.03514v3
+    title: Tertiary Regulation of Cascaded Run-of-the-River Hydropower in the Islanded
+      Renewable Power System Considering Multi-Timescale Dynamics
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2310.11690v1
+    title: Deep learning based on Transformer architecture for power system short-term
+      voltage stability assessment with class imbalance
+    score: null
+    reason: scored below 3 on every sub-question
+  queries:
+  - Euria Infomaniak renewable energy
+  - Infomaniak sustainability report 2024
+  - Infomaniak data centre energy mix
+  - Euria renewable energy certification
+  - Infomaniak energy source controversy
+  - Euria powered by non renewable
+  planner_rationale: The coverage questions examine Infomaniak's own statements, its
+    sustainability reporting, the specific data‑centre locations and certifications,
+    and any independent audits, together addressing all angles of the renewable‑energy
+    claim. The counter‑evidence question looks for contradictory information or disputes,
+    ensuring the claim can be falsified.
+  candidates_seen: 92
+  urls_kept: 41
+  urls_dropped: 51
+  urls_omitted: 0
+  omitted: []
+  scorer_rationale: Candidates were scored against each sub‑question using only titles
+    and snippets. Direct Infomaniak statements that Euria is powered by renewable
+    energy earned the highest scores for sq1 (5 for primary press releases, 4‑5 for
+    secondary news). Sustainability and CO2 impact reports from Infomaniak’s own website
+    provided clear evidence for sq2, giving primary scores of 5. Sources naming the
+    specific D4 data centre or other facilities and mentioning certified renewable
+    electricity satisfied sq3 (scores 3‑5). The Siemens case study and the InfoSwitch/Siemens
+    write‑ups offered third‑party confirmation, earning a score of 5 for sq4. Community‑forum
+    or critical comments on Facebook highlighted disputes or concerns, satisfying
+    sq5 with scores of 4. All candidates scoring >=3 on any sub‑question were kept;
+    the rest were dropped. Publisher quality was used as a tiebreaker, favouring primary
+    Infomaniak pages for sustainability data and treating forum‑type pages as low
+    relevance.
+  urls_after_blocklist: 32
+sub_questions:
+- id: sq1
+  question: What official statements does Infomaniak make about Euria's hosting energy
+    source?
+  rationale: Identifies Infomaniak’s own claim about Euria’s energy source.
+  kind: coverage
+  queries:
+  - Euria Infomaniak renewable energy
+  citations:
+  - 2025/euria-sovereign-ai-assistant-challenges-american-dominance
+  - 2026/we-tested-euria-infomaniaks-ai-that-heats-homes-and-bets-on-privacy
+  snippet_only:
+  - 2026/infomaniak-lance-euria-une-ia-gratuite-et-souveraine
+  - 2026/euria-infomaniak-transition-energetique
+- id: sq2
+  question: Does Infomaniak publish a sustainability or renewable‑energy report for
+    the data centres that host Euria?
+  rationale: Checks for published sustainability reporting covering the hosting infrastructure.
+  kind: coverage
+  queries:
+  - Infomaniak sustainability report 2024
+  citations:
+  - 2021/we-pollute
+  - 2026/co2-report-2024
+  - 2026/en
+  snippet_only: []
+- id: sq3
+  question: Which data‑centre facilities host Euria and what renewable‑energy certifications
+    do they hold?
+  rationale: Finds the specific data‑centre locations and their energy‑mix certifications.
+  kind: coverage
+  queries:
+  - Infomaniak data centre energy mix
+  citations:
+  - 2026/euria-infomaniak-transition-energetique
+  - 2026/we-tested-euria-infomaniaks-ai-that-heats-homes-and-bets-on-privacy
+  snippet_only:
+  - 2025/euria-sovereign-ai-assistant-challenges-american-dominance
+  - 2026/infomaniak-d4-data-center
+  - 2026/infomaniak-lance-euria-une-ia-gratuite-et-souveraine
+- id: sq4
+  question: Are there any third‑party audits or certifications confirming that Euria's
+    compute uses renewable energy?
+  rationale: Looks for independent verification of renewable‑energy usage.
+  kind: coverage
+  queries:
+  - Euria renewable energy certification
+  citations: []
+  snippet_only:
+  - 2026/infomaniak-d4-data-center
+- id: sq5
+  question: What evidence exists that Euria is powered by non‑renewable sources or
+    that Infomaniak's claim has been disputed?
+  rationale: Seeks contradictory information that would falsify the claim.
+  kind: counter-evidence
+  queries:
+  - Infomaniak energy source controversy
+  - Euria powered by non renewable
+  citations:
+  - 2026/1781900027270588
+  - 2026/2008075640481777
+  snippet_only:
+  - 2021/we-pollute
+sources_consulted:
+- id: 2025/euria-sovereign-ai-assistant-challenges-american-dominance
+  url: https://news.infomaniak.com/en/euria-sovereign-ai-assistant
+  title: 'Euria: the Free, Sovereign AI Assistant to Challenge American Dominance'
+  ingested: true
+  written: true
+  quotes:
+  - text: Euria was designed to make privacy a reality, not a marketing promise. The
+      data never leaves our data centers in Switzerland and serves only to provide
+      the service requested by the user.
+    found: true
+    checked_against: page
+    passage: AI? Infomaniak's AI assistant **allows everyone to use AI without having
+      to worry about confidentiality.** > *Euria* *was designed to make privacy a
+      reality, not a marketing promise. The data never leaves our data centers in
+      Switzerland and serves only to provide the service requested by the user.* >
+      > **Marc Oehler**, CEO of Infomaniak. Unlike commercial AIs in the US or China,
+      **your data is never used to train models**. Everything remains
+  - text: Unlike commercial AIs in the US or China, your data is never used to train
+      models.
+    found: true
+    checked_against: page
+    passage: in Switzerland and serves only to provide the service requested by the
+      user.* > > **Marc Oehler**, CEO of Infomaniak. Unlike commercial AIs in the
+      US or China, **your data is never used to train models**. Everything remains
+      **exclusively in Switzerland**. And for **ultra-sensitive** data, Euria offers
+      an **ephemeral
+  - text: When at full capacity, the data center that powers Euria makes it possible
+      to heat up to 6,000 homes in winter.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  recheck:
+    refetched: true
+    checked_at: '2026-12-15'
+    archive: unverified
+    reason: 'archive.org replay check failed (ConnectTimeout): '
+  shared_with:
+  - 2021/we-pollute
+  - 2026/co2-report-2024
+  - 2026/en
+  acquisition:
+    stage: research
+    origin: tavily
+    query: Euria Infomaniak renewable energy
+- id: 2021/we-pollute
+  url: https://news.infomaniak.com/en/we-pollute
+  title: We Pollute, Even Though We Offset All Our CO2 Emissions by 200%
+  ingested: true
+  written: true
+  quotes:
+  - text: Life is about making things that are sustainable, at least for a company.
+    found: true
+    checked_against: page
+    passage: 'encourage them to switch to an electric bike, **public transport** or
+      **car sharing**. ## Why double our CO2 offsets? > "Life is about making things
+      that are sustainable, at least for a company." > > **Boris Siegenthaler**, Infomaniak''s
+      co-founder and head of strategy Carbon offsetting is a credit system: the'
+  - text: Even though it’s four times more expensive, we choose to offset our CO2
+      emissions where we produce them, in the middle of Europe.
+    found: true
+    checked_against: page
+    passage: side of the world, despite their emissions being generated in Europe.
+      We prioritise investment in local projects. > "Even though it's four times more
+      expensive, we choose to offset our CO2 emissions where we produce them, in the
+      middle of Europe. Offsetting 1 tonne of CO2 in Nicaragua doesn't cost the same
+      as 1 tonne in Switzerland. Most of our investment is
+  recheck:
+    refetched: true
+    checked_at: '2026-12-15'
+    archive: unverified
+    reason: 'archive.org replay check failed (ConnectTimeout): '
+  shared_with:
+  - 2025/euria-sovereign-ai-assistant-challenges-american-dominance
+  - 2026/co2-report-2024
+  - 2026/en
+  acquisition:
+    stage: research
+    origin: tavily
+    query: Infomaniak energy source controversy
+- id: 2026/infomaniak-d4-data-center
+  url: https://www.siemens.com/en-us/content/infomaniak-d4-data-center
+  title: Infomaniak D4 Data Center
+  ingested: true
+  written: true
+  archive:
+    status: found
+  quotes:
+  - text: Today, PUE is no longer enough in the face of the climate emergency. We
+      must also consider new metrics such as ERE and ERF. Digital infrastructure should
+      be a driver of the energy transition, not just a consumer of electricity.
+    found: true
+    checked_against: page
+    passage: '> Today, PUE is no longer enough in the face of the climate emergency.
+      We must also consider new metrics such as ERE and ERF. Digital infrastructure
+      should be a driver of the energy transition, not just a consumer of electricity.
+      ### **A circular blueprint for digital infrastructure beyond PUE** D4 demonstrates
+      how resilient electrical'
+  - text: D4 operates around 10,000 servers and reuses 95% of the energy consumed
+      as heat.
+    found: true
+    checked_against: page
+    passage: 'consumption and is powered entirely by renewable hydro and solar energy.
+      ## Measuring sustainability performance D4 operates around 10,000 servers and
+      reuses 95% of the energy consumed as heat. With 1.7 MW of recovered energy,
+      it can supply heat to 6,000 energy-efficient homes in winter or 20,000 five-minute'
+  acquisition:
+    stage: research
+    origin: tavily
+    query: Infomaniak data centre energy mix
+- id: 2026/infomaniak-lance-euria-une-ia-gratuite-et-souveraine
+  url: https://cominmag.ch/infomaniak-lance-euria-une-ia-gratuite-et-souveraine
+  title: Infomaniak lance Euria, une IA gratuite et souveraine
+  ingested: true
+  written: false
+  archive:
+    status: found
+  quotes:
+  - text: une IA peut être puissante tout en étant plus soutenable pour la planète
+    found: true
+    checked_against: page
+    passage: 'l''équivalent de 20 000 douches quotidiennes, tout en évitant la combustion
+      de quelque 3 600 tonnes de CO2 par an. Pour Boris Siegenthaler, fondateur d''Infomaniak,
+      cette architecture prouve qu''" une IA peut être puissante tout en étant plus
+      soutenable pour la planète ", l''entreprise revendiquant une alimentation 100
+      % renouvelable et l''absence de gaspillage d''eau. **Confidentialité : un positionnement
+      politique autant que technologique** Infomaniak fait de la protection des'
+  - text: la confidentialité doit être une réalité, pas une promesse marketing
+    found: true
+    checked_against: page
+    passage: éphémère renforce ce dispositif en garantissant l'absence totale de traces,
+      y compris sur les serveurs de l'entreprise. Selon Marc Oehler, CEO d'Infomaniak,
+      " la confidentialité doit être une réalité, pas une promesse marketing ". Ce
+      cadre vise explicitement les secteurs soumis à forte compliance - santé, éducation,
+      finance, administrations -,
+  - text: Euria s’appuie exclusivement sur les data centers d’Infomaniak en Suisse
+    found: true
+    checked_against: page
+    passage: des outils conformes aux exigences croissantes en matière de sécurité,
+      de compliance et d'impact environnemental. **Un modèle énergétique circulaire
+      appliqué à l'intelligence artificielle** Euria s'appuie exclusivement sur les
+      data centers d'Infomaniak en Suisse, dont la particularité est de récupérer
+      la totalité de l'énergie électrique consommée pour la transformer en chaleur
+      réinjectée dans le réseau urbain. Cette approche, déjà présente dans certaines
+      infrastructures du cloud suisse, prend une dimension nouvelle avec l'IA,
+  - text: Accessible gratuitement sans création de compte
+    found: true
+    checked_against: page
+    passage: 'lui, doit inciter le continent à investir massivement pour bâtir ses
+      propres modèles souverains et neutres en carbone. **Un assistant polyvalent
+      pour le public et les entreprises** Accessible gratuitement sans création de
+      compte, Euria propose un ensemble de fonctionnalités comparable aux assistants
+      conversationnels leaders : requêtes par écrit ou par la voix, analyse de documents,
+      transcription audio, interprétation d''images, organisation en projets et partage
+      de conversations. Pour un usage étendu, Euria s''intègre à my kSuite - la suite
+      gratuite d''Infomaniak - ainsi qu''à kSuite Pro,'
+  - text: Euria pourrait chauffer environ 6 000 logements Minergie‑A en hiver
+    found: true
+    checked_against: page
+    passage: dans certaines infrastructures du cloud suisse, prend une dimension nouvelle
+      avec l'IA, très énergivore par nature. À pleine charge, le site capable de propulser
+      Euria pourrait chauffer environ 6 000 logements Minergie-A en hiver et couvrir
+      l'équivalent de 20 000 douches quotidiennes, tout en évitant la combustion de
+      quelque 3 600 tonnes de CO2 par an. Pour Boris Siegenthaler, fondateur d'Infomaniak,
+      cette architecture prouve qu'" une IA peut être puissante tout en
+  acquisition:
+    stage: research
+    origin: tavily
+    query: Euria Infomaniak renewable energy
+- id: 2026/co2-report-2024
+  url: https://news.infomaniak.com/en/co2-report-2024
+  title: Infomaniak CO₂ Report 2024
+  ingested: true
+  written: true
+  archive:
+    status: failed
+    error: 'archive.org TimeGate check failed (ConnectTimeout): ; Wayback save failed
+      (ReadTimeout): '
+  quotes:
+  - text: In 2024, Infomaniak’s greenhouse gas emissions reached 2,124.8 tCO2e — a
+      31.4% reduction compared to 2023.
+    found: true
+    checked_against: page
+    passage: '![](https://news.infomaniak.com/wp-content/uploads/2026/06/260330-Article-2024RapportCO2-1024x535.jpg)
+      In 2024, Infomaniak''s greenhouse gas emissions reached 2,124.8 tCO2e - a 31.4%
+      reduction compared to 2023. This significant decrease is driven primarily by
+      the decline in Infomaniak''s largest emission category. The overall'
+  - text: Electronic hardware remains the top emission category. In 2024, it fell
+      by 36.2%, from 2,852.2 tCO₂e to 1,820 tCO₂e — accounting for most of the overall
+      reduction.
+    found: true
+    checked_against: page
+    passage: 'one of which offsets growth in other categories: ### Electronic hardware
+      remains the main driver of reduction Electronic hardware remains the top emission
+      category. In 2024, it fell by 36.2%, from 2,852.2 tCO2e to 1,820 tCO2e - accounting
+      for most of the overall reduction. Part of this decline reflects improved knowledge.
+      Our partner Resilio has updated its calculation model to better'
+  - text: Emissions from electricity purchases increased by 15.6%, driven by the growth
+      of our operations.
+    found: true
+    checked_against: page
+    passage: '(notably the Ecoinvent reference database). ### Electricity impact remains
+      contained despite business growth In 2024, emissions from electricity purchases
+      increased by 15.6%, driven by the growth of our operations. Associated emissions
+      rose from 65.6 tCO2e in 2023 to 75.8 tCO2e in 2024, reflecting an approximately
+      18% increase in'
+  - text: Emissions from home-to-work commuting increased by 35.6% in 2024.
+    found: true
+    checked_against: page
+    passage: 'tCO2e in 2024, reflecting an approximately 18% increase in consumption.
+      ### Commuting emissions are on the rise again Emissions from home-to-work commuting
+      increased by 35.6% in 2024. This reflects a notable upturn in the use of petrol
+      cars (up to +66% for smaller models) and motorcycles (+49% in'
+  - text: Waste-related emissions fell by 80.2% between 2023 and 2024 (from 3.1 to
+      0.6 tCO₂e).
+    found: true
+    checked_against: page
+    passage: 'in line with headcount growth. ## Secondary changes with limited overall
+      impact ### Waste returns to normal levels Waste-related emissions fell by 80.2%
+      between 2023 and 2024 (from 3.1 to 0.6 tCO2e). In 2023, the closure of the Vernier
+      data centre had generated an exceptional volume of waste, inflating this category'
+  shared_with:
+  - 2025/euria-sovereign-ai-assistant-challenges-american-dominance
+  - 2021/we-pollute
+  - 2026/en
+  acquisition:
+    stage: research
+    origin: tavily
+    query: Infomaniak sustainability report 2024
+- id: 2026/1781900027270588
+  url: https://www.facebook.com/laliberte.ch/posts/infomaniak-sa-et-gruy%C3%A8re-energie-sa-mettent-%C3%A0-lenqu%C3%AAte-publique-cette-infrastruc/1781900027270588
+  title: Infomaniak SA et Gruyère Energie SA mettent à l’enquête publique cette infrastructure
+    de nouvelle génération prévue pour 2028
+  ingested: true
+  written: false
+  archive:
+    status: failed
+    error: 'archive.org TimeGate check failed (ConnectTimeout): ; Save Page Now capture
+      rejected: capture is of a different URL (https://www.facebook.com/plugins/post.php?href=https%3A%2F%2Fwww.facebook.com%2Flaliberte.ch%2Fposts%2Finfomaniak-sa-et-gruy%25C3%25A8re-energie-sa-mettent-%25C3%25A0-lenqu%25C3%25AAte-publique-cette-infrastruc%2F1781900027270588)'
+  quotes:
+  - text: Infomaniak SA et Gruyère Energie SA mettent à l’enquête publique cette infrastructure
+      de nouvelle génération prévue pour 2028.
+    found: true
+    checked_against: page
+    passage: 'on Facebook: "Infomaniak SA et Gruyère Energie SA mettent à l''enquête
+      publique cette infrastructure de nouvelle gé..." Infomaniak SA et Gruyère Energie
+      SA mettent à l''enquête publique cette infrastructure de nouvelle génération
+      prévue pour 2028. 👇 [Image: May be an image of text] - **Author:** [QUOTIDIEN
+      LA LIBERTÉ](https://www.facebook.com/laliberte.ch) -'
+  - text: L’installation accueillera 170 baies de serveur. Le plus grand data center
+      d’Infomaniak verra le jour à Bulle https://mrf.lu/27YZj
+    found: true
+    checked_against: page
+    passage: '- **Reactions:** 468 - **Comment count:** 121 - **Shares:** 25 - **Privacy:**
+      Public ## Comments - **QUOTIDIEN LA LIBERTÉ**: L''installation accueillera 170
+      baies de serveur. Le plus grand data center d''Infomaniak verra le jour à Bulle
+      https://mrf.lu/27YZj - **Patrick Savary**: 170 baies c''est un petit datacenter
+      dans ce genre d''infra qui en plus, sera raccordé sur le chauffage à distance
+      donc l''eau en circuit fermé est une vraie bonne solution. Déjà client pour
+      nos données qui restent dans notre pays. J''aime beaucoup leur philosophie et
+      pour la souveraineté des'
+  shared_with:
+  - 2026/2008075640481777
+  acquisition:
+    stage: research
+    origin: tavily
+    query: Infomaniak energy source controversy
+- id: 2026/en
+  url: https://news.infomaniak.com/en?p=10912
+  title: 'Greenhouse gas report: our 2024 assessment'
+  ingested: true
+  written: false
+  archive:
+    status: failed
+    error: archive.org capture redirects to https://news.infomaniak.com/en/co2-report-2024/;
+      Wayback save failed (HTTP 523)
+  quotes:
+  - text: In 2024, Infomaniak’s greenhouse gas emissions reached 2,124.8 tCO2e — a
+      31.4% reduction compared to 2023.
+    found: true
+    checked_against: page
+    passage: '"View all posts in All the news") |By [Mattéo Omasson](https://news.infomaniak.com/en/author/matteo-o/)
+      **In 2024, Infomaniak''s greenhouse gas emissions reached 2,124.8 tCO2e - a
+      31.4% reduction compared to 2023. This significant decrease is driven primarily
+      by the decline in Infomaniak''s largest emission category. The overall'
+  - text: Electronic hardware remains the top emission category. In 2024, it fell
+      by 36.2%, from 2,852.2 tCO₂e to 1,820 tCO2e — accounting for most of the overall
+      reduction.
+    found: true
+    checked_against: page
+    passage: 'one of which offsets growth in other categories: ### Electronic hardware
+      remains the main driver of reduction Electronic hardware remains the top emission
+      category. In 2024, it fell by 36.2%, from 2,852.2 tCO2e to 1,820 tCO2e - accounting
+      for most of the overall reduction. Part of this decline reflects improved knowledge.
+      Our partner Resilio has updated its calculation model to better'
+  shared_with:
+  - 2025/euria-sovereign-ai-assistant-challenges-american-dominance
+  - 2021/we-pollute
+  - 2026/co2-report-2024
+  acquisition:
+    stage: research
+    origin: tavily
+    query: Infomaniak sustainability report 2024
+- id: 2026/euria-infomaniak-transition-energetique
+  url: https://www.briefia.fr/blog/euria-infomaniak-transition-energetique
+  title: Euria – Infomaniak transition énergétique
+  ingested: true
+  written: true
+  archive:
+    status: failed
+    error: 'archive.org TimeGate check failed (ConnectTimeout): ; Wayback save failed
+      (ReadTimeout): '
+  quotes:
+  - text: Infomaniak revendique un PUE inférieur à 1,1 et récupère la chaleur de ses
+      serveurs pour chauffer environ 6 000 logements.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: Euria est un assistant conversationnel accessible gratuitement via le navigateur
+      ou une application mobile, hébergé exclusivement dans les data centers suisses
+      d’Infomaniak.
+    found: true
+    checked_against: page
+    passage: dans un contexte où les [LLM](https://www.briefia.fr/dossier/llm) sont
+      régulièrement accusés de consommer à outrance. Euria est un assistant conversationnel
+      accessible gratuitement via le navigateur ou une application mobile, hébergé
+      exclusivement dans les data centers suisses d'Infomaniak. Ces centres fonctionnent
+      à 100 % avec de l'électricité renouvelable d'origine locale, avec un **PUE (Power
+      Usage
+  - text: Le refroidissement est assuré sans climatisation classique, et la chaleur
+      récupérée permet de chauffer près de 6 000 logements sur la durée annoncée de
+      l’installation.
+    found: true
+    checked_against: page
+    passage: un **WUE (Water Usage Effectiveness) d'environ 0,015**, des valeurs considérées
+      comme parmi les meilleures du secteur. Le refroidissement est assuré sans climatisation
+      classique, et la chaleur récupérée permet de chauffer près de **6 000 logements**
+      sur la durée annoncée de l'installation. Cette base technique est essentielle
+      pour comprendre l'impact énergétique d'Euria. La FAQ d'Infomaniak insiste sur
+      une
+  - text: Infomaniak héberge ainsi un modèle de classe 30B de type MoE (Mixture of
+      Experts) à Genève et Zurich, et facture environ 0,05 CHF par million de tokens
+      en entrée et 0,20 CHF par million de tokens en sortie.
+    found: true
+    checked_against: page
+    passage: suisses par million de tokens générés**, au pic tarifaire d'électricité
+      à Zurich (27,65 centimes par kWh, hors TVA). Infomaniak héberge ainsi un modèle
+      de classe 30B de type **MoE (Mixture of Experts)** à Genève et Zurich, et facture
+      environ **0,05 CHF par million de tokens en entrée** et **0,20 CHF par million
+      de tokens en sortie**. Ce type de modèle, plus parcimonieux en calcul grâce
+      à la sélection d'" experts " au sein du réseau, permet de limiter
+  - text: Infomaniak affiche des prix de l’ordre de 14,50 € à 168,80 € par mois, quand
+      les équivalents chez des hyperscalers dépassent régulièrement 175 €, 191,40 €
+      ou montent jusqu’à plusieurs milliers d’euros.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  acquisition:
+    stage: research
+    origin: tavily
+    query: Euria Infomaniak renewable energy
+- id: 2026/2008075640481777
+  url: https://www.facebook.com/lagruyere.ch/posts/infomaniak-met-%C3%A0-lenqu%C3%AAte-un-data-center-%C3%A0-bulle-en-collaboration-avec-gruy%C3%A8re-e/2008075640481777
+  title: Infomaniak met à l’enquête un data center à Bulle, en collaboration avec
+    Gruyère Energie
+  ingested: true
+  written: false
+  archive:
+    status: failed
+    error: 'archive.org TimeGate check failed (ConnectTimeout): ; Save Page Now capture
+      rejected: capture is of a different URL (https://www.facebook.com/plugins/post.php?href=https%3A%2F%2Fwww.facebook.com%2Flagruyere.ch%2Fposts%2Finfomaniak-met-%25C3%25A0-lenqu%25C3%25AAte-un-data-center-%25C3%25A0-bulle-en-collaboration-avec-gruy%25C3%25A8re-e%2F2008075640481777)'
+  quotes:
+  - text: Infomaniak met à l’enquête un data center à Bulle, en collaboration avec
+      Gruyère Energie.
+    found: true
+    checked_against: page
+    passage: '# La Gruyère on Facebook: "Infomaniak met à l''enquête un data center
+      à Bulle, en collaboration avec Gruyère Energie. Prévue pou..." Infomaniak met
+      à l''enquête un data center à Bulle, en collaboration avec Gruyère Energie.
+      Prévue pour'
+  - text: Prévue pour 2028, cette installation permet d’accompagner la croissance
+      des activités du fournisseur suisse de services cloud.
+    found: true
+    checked_against: page
+    passage: Energie. Prévue pou..." Infomaniak met à l'enquête un data center à Bulle,
+      en collaboration avec Gruyère Energie. Prévue pour 2028, cette installation
+      permet d'accompagner la croissance des activités du fournisseur suisse de services
+      cloud. Grâce à la récupération de chaleur, elle alimentera également le chauffage
+      à distance qui alimente le chef-lieu et ses
+  - text: Grâce à la récupération de chaleur, elle alimentera également le chauffage
+      à distance qui alimente le chef-lieu et ses environs.
+    found: true
+    checked_against: page
+    passage: 'pour 2028, cette installation permet d''accompagner la croissance des
+      activités du fournisseur suisse de services cloud. Grâce à la récupération de
+      chaleur, elle alimentera également le chauffage à distance qui alimente le chef-lieu
+      et ses environs. 👇 [Image: May be an image of text] - **Author:** [La Gruyère](https://www.facebook.com/lagruyere.ch)
+      - **Posted:**'
+  shared_with:
+  - 2026/1781900027270588
+  acquisition:
+    stage: research
+    origin: tavily
+    query: Infomaniak energy source controversy
+- id: 2026/we-tested-euria-infomaniaks-ai-that-heats-homes-and-bets-on-privacy
+  url: https://shopcentral.com.ph/we-tested-euria-infomaniaks-ai-that-heats-homes-and-bets-on-privacy
+  title: We Tested Euria – Infomaniak’s AI That Heats Homes and Bets on Privacy
+  ingested: true
+  written: true
+  archive:
+    status: failed
+    error: 'archive.org TimeGate check failed (ConnectTimeout): ; Wayback save failed
+      (ConnectError): All connection attempts failed'
+  quotes:
+  - text: Data never leaves the company’s Swiss data centres and is used only to process
+      the user’s request.
+    found: true
+    checked_against: page
+    passage: for Euria. As summed up by Marc Oehler, Infomaniak's CEO, the promise
+      is meant to be *"a reality, not marketing hype"*. Data never leaves the company's
+      Swiss data centres and is used only to process the user's request. The assistant
+      is presented as GDPR-compliant and compliant with the Swiss data protection
+      law, the LPD. No conversation
+  - text: By 2028, the company aims to have enough capacity to heat 6,000 Minergie‑A
+      homes in winter, and to supply enough hot water for a five‑minute shower to
+      20,000 people each day.
+    found: true
+    checked_against: page
+    passage: captures it and re-injects it into the city's district heating network,
+      managed by the Geneva Industrial Services. By 2028, the company aims to have
+      enough capacity to heat 6,000 Minergie-A homes in winter, and to supply enough
+      hot water for a five-minute shower to 20,000 people each day. The company also
+      claims that such recycling would avoid around 3,600 tonnes of CO2 annually and
+      would prevent wasting
+  - text: The assistant is presented as GDPR‑compliant and compliant with the Swiss
+      data protection law, the LPD.
+    found: true
+    checked_against: page
+    passage: not marketing hype"*. Data never leaves the company's Swiss data centres
+      and is used only to process the user's request. The assistant is presented as
+      GDPR-compliant and compliant with the Swiss data protection law, the LPD. No
+      conversation is used to train the models. The hoster is not alone in adopting
+      such an approach. Proton defends a
+  acquisition:
+    stage: research
+    origin: tavily
+    query: Euria Infomaniak renewable energy
+audit:
+  analyst_verdict: mostly-true
+  auditor_verdict: mostly-true
+  analyst_confidence: medium
+  auditor_confidence: low
+  verdict_agrees: true
+  confidence_agrees: false
+  needs_review: true
+  auditor_reasoning: Infomaniak’s own announcement (Source 1) and several media pieces
+    (Sources 3, 4, 8, 10) describe Euria’s hosting in Infomaniak’s Swiss data centres
+    that run on renewable electricity and recycle heat, which directly supports the
+    claim. However, none of the sources provide an independent audit or certification
+    of the renewable‑energy mix, and the company’s sustainability reports (Sources 2, 5, 7)
+    discuss overall renewable use but do not isolate Euria. The lack of third‑party
+    verification creates a modest evidential gap.
+  evidence_gaps:
+  - No independent audit, certification, or quantitative data confirming the proportion
+    of renewable electricity used specifically for Euria.
+  - Company‑wide sustainability reports address overall emissions but do not break
+    out Euria’s energy consumption.
+  needs_review_reasons:
+  - 2+ evidence gaps
+  pipeline_verdict: mostly-true
+  pipeline_confidence: medium
+  rule_applied: agreed
+human_review:
+  reviewed_at: null
+  reviewer: null
+  notes: null
+  pr_url: null
+analyst_record:
+  title: Euria is hosted on renewable energy
+  seo_title: Euria runs on renewable energy
+  verdict: mostly-true
+  takeaway: Infomaniak claims Euria’s Swiss‑hosted AI uses renewable power, but independent
+    audits are lacking.
+  cap_rationale: null
+  uncited_by_title:
+  - 2026/we-tested-euria-infomaniaks-ai-that-heats-homes-and-bets-on-privacy
+seeded_live:
+  takeaway: Euria runs on renewable energy per company and independent reports, but
+    third‑party verification is absent.
+  seo_title: Euria is hosted on renewable energy
+  cap_rationale: null
+  corrections: null
+  tags: null
+  analyst_title: Euria is hosted on renewable energy
+  pending:
+    takeaway: Infomaniak claims Euria’s Swiss‑hosted AI uses renewable power, but
+      independent audits are lacking.
+    seo_title: Euria runs on renewable energy
+    cap_rationale: null

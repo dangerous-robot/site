@@ -1,0 +1,804 @@
+schema_version: 1
+pipeline_run:
+  ran_at: '2026-12-15T04:01:41.788249+00:00'
+  model: greenpt:gpt-oss-120b
+  agents:
+  - researcher
+  - ingestor
+  - analyst
+  - auditor
+  - restater
+  run_id: 04a19781e59c4efb885fe7f1e94e89eb
+models_used:
+  researcher: greenpt:gpt-oss-120b
+  ingestor: greenpt:gpt-oss-120b
+  analyst: greenpt:gpt-oss-120b
+  auditor: greenpt:gpt-oss-120b
+  restater: greenpt:gpt-oss-120b
+research:
+  mode: decomposed
+  tool_outcomes: []
+  rejected:
+  - url: https://www.iea.org/reports/energy-and-ai/energy-demand-from-ai
+    title: Energy demand from AI - Energy and AI - IEA
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.datacenterdynamics.com/en/news/eia-projects-record-us-data-center-power-use-amid-ai-and-crypto-boom#addtoany
+    title: EIA projects record US data center power use amid AI and crypto boom -
+      DCD
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.brookings.edu/articles/global-energy-demands-within-the-ai-regulatory-landscape
+    title: Global energy demands within the AI regulatory landscape | Brookings
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.industrialinfo.com/news/article/eia-us-data-center-power-demand-to-more-than-triple-by-2050--343369
+    title: 'EIA: U.S. Data Center Power Demand to More Than Triple by 2050'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.datacenterdynamics.com/en/news/data-center-hotspots-driving-growth-in-us-electricity-usage-eia
+    title: Data center hotspots driving growth in US electricity usage - EIA - DCD
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.iea.org/reports/energy-and-ai/energy-supply-for-ai
+    title: Energy supply for AI – Energy and AI – Analysis - IEA
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://oilprice.com/Latest-Energy-News/World-News/US-Electricity-Consumption-Set-to-Hit-Record-Highs-in-2024-and-2025.html
+    title: U.S. Electricity Consumption Set to Hit Record Highs in 2024 and 2025 |
+      OilPrice.com
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.congress.gov/crs-product/R48646
+    title: 'Data Centers and Their Energy Consumption: Frequently Asked Questions
+      | Congress.gov | Library of Congress'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/1907.02664v2
+    title: Data Encoding for Byzantine-Resilient Distributed Optimization
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2005.07866v1
+    title: Byzantine-Resilient SGD in High Dimensions on Heterogeneous Data
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/1110.5626v1
+    title: Constraints on dark energy from H II starburst galaxy apparent magnitude
+      versus redshift data
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2410.02371v1
+    title: NTU-NPU System for Voice Privacy 2024 Challenge
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2403.00634v2
+    title: 'Atmospheric entry and fragmentation of small asteroid 2024 BX1: Bolide
+      trajectory, orbit, dynamics, light curve, and spectrum'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2409.08956v1
+    title: Discovery Opportunities with Gravitational Waves -- TASI 2024 Lecture Notes
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2510.21391v1
+    title: 'TerraGen: A Unified Multi-Task Layout Generation Framework for Remote
+      Sensing Data Augmentation'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2411.15497v3
+    title: 'AeroGen: Enhancing Remote Sensing Object Detection with Diffusion-Driven
+      Data Generation'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2507.11773v2
+    title: Small Data Explainer -- The impact of small data methods in everyday life
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2602.12364v1
+    title: TSSC comet-centered data products from TESS 3I/ATLAS observations
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/1310.6502v1
+    title: 'AxPUE: Application Level Metrics for Power Usage Effectiveness in Data
+      Centers'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2412.17848v1
+    title: 'Overview of the 2024 ALTA Shared Task: Detect Automatic AI-Generated Sentences
+      for Human-AI Hybrid Articles'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2406.10598v1
+    title: Double Multi-Head Attention Multimodal System for Odyssey 2024 Speech Emotion
+      Recognition Challenge
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2407.12038v2
+    title: 'ICAGC 2024: Inspirational and Convincing Audio Generation Challenge 2024'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2310.15204v1
+    title: Mid-Long Term Daily Electricity Consumption Forecasting Based on Piecewise
+      Linear Regression and Dilated Causal CNN
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2410.23638v1
+    title: 'Unearthing a Billion Telegram Posts about the 2024 U.S. Presidential Election:
+      Development of a Public Dataset'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2508.00932v2
+    title: How Sovereign Is Sovereign Compute? A Review of 775 Non-U.S. Data Centers
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2411.01330v1
+    title: 'Unfiltered Conversations: A Dataset of 2024 U.S. Presidential Election
+      Discourse on Truth Social'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/astro-ph/0510346v1
+    title: The Dark Energy Survey
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2407.11365v1
+    title: Team HYU ASML ROBOVOX SP Cup 2024 System Description
+    score: null
+    reason: scored below 3 on every sub-question
+  queries:
+  - US data center electricity 2024 megawatt hours
+  - 2024 data center power usage United States
+  - data center share of US electricity 2024
+  - percentage of US electricity used by data centers 2024
+  - EIA data center electricity consumption 2024
+  - U.S. DOE data center energy report 2024
+  - US data center electricity less than 4% 2024
+  planner_rationale: The three coverage questions quantify total use, national share,
+    and source documents; the counter‑evidence question captures any lower estimates
+    or disputes, together fully addressing the claim.
+  candidates_seen: 74
+  urls_kept: 46
+  urls_dropped: 28
+  urls_omitted: 0
+  omitted: []
+  scorer_rationale: Candidates were evaluated against the four sub‑questions using
+    only title and snippet. Most sources report a 2024 figure of ~192 TWh and a 4.7 %
+    share, satisfying sq1 and sq2 and often citing the Lawrence Berkeley National
+    Laboratory (LBNL) or DOE report, thus also covering sq3. Sources that only mention
+    the report without a 2024 figure still address sq3 and were kept (e.g., candidates
+    12, 15, 34, 40‑45, 46‑47, 54). Candidate 24 uniquely provides a lower‑than‑4 %
+    estimate, addressing sq4. Any candidate with a score of 3 or higher on at least
+    one sub‑question was retained; all others (primarily unrelated arXiv papers and
+    generic articles) were dropped.
+  urls_after_blocklist: 32
+sub_questions:
+- id: sq1
+  question: What was the total electricity consumption of US data centers in 2024?
+  rationale: Provides the absolute amount of energy used, needed to assess the claim's
+    magnitude.
+  kind: coverage
+  queries:
+  - US data center electricity 2024 megawatt hours
+  - 2024 data center power usage United States
+  citations:
+  - 2026/watch
+  - 2026/data-center-power-consumption
+  - 2026/energyfactbook-data-centers
+  - 2026/11
+  - 2026/how-much-electricity-do-data-centers-use
+  - 2026/data-center-power-demand-in-us
+  - 2026/28298326523174021
+  snippet_only: []
+- id: sq2
+  question: What share of the United States' total electricity consumption did data
+    centers represent in 2024?
+  rationale: Directly yields the percentage figure the claim references.
+  kind: coverage
+  queries:
+  - data center share of US electricity 2024
+  - percentage of US electricity used by data centers 2024
+  citations:
+  - 2026/why-data-centers-will-create-electricity-abundance
+  - 2026/energyfactbook-data-centers
+  - 2026/11
+  - 2026/how-much-electricity-do-data-centers-use
+  - 2026/data-center-power-demand-in-us
+  - 2026/28298326523174021
+  snippet_only:
+  - 2026/watch
+  - 2026/data-center-power-consumption
+- id: sq3
+  question: Which official or industry reports publish 2024 US data‑center electricity
+    statistics?
+  rationale: Identifies reliable primary sources (EIA, DOE, industry surveys) for
+    verification.
+  kind: coverage
+  queries:
+  - EIA data center electricity consumption 2024
+  - U.S. DOE data center energy report 2024
+  citations:
+  - 2026/watch
+  - 2026/data-center-power-consumption
+  - 2026/why-data-centers-will-create-electricity-abundance
+  - 2026/energyfactbook-data-centers
+  - 2026/11
+  - 2026/how-much-electricity-do-data-centers-use
+  - 2026/data-center-power-demand-in-us
+  - 2026/28298326523174021
+  snippet_only: []
+- id: sq4
+  question: What evidence suggests US data centers used less than 4% of national electricity
+    in 2024?
+  rationale: Seeks contradictory measurements, critiques, or retractions that would
+    falsify the claim.
+  kind: counter-evidence
+  queries:
+  - US data center electricity less than 4% 2024
+  citations:
+  - 2026/why-data-centers-will-create-electricity-abundance
+  snippet_only: []
+sources_consulted:
+- id: 2026/watch
+  url: https://www.youtube.com/watch?v=4DY03kUjmPU
+  title: 'The Data Centers Are Coming for the Grid: How Much Power AI Actually Wants'
+  ingested: true
+  written: false
+  archive:
+    status: failed
+    error: 'Wayback save failed (ReadTimeout): '
+  quotes:
+  - text: American data centers used 192 terawatt-hours of electricity in 2024 — 4.7
+      percent of the country's power
+    found: true
+    checked_against: page
+    passage: 'AI Actually Wants The last video ended with a promise: the data centers
+      are coming for the grid. This is that video. American data centers used 192
+      terawatt-hours of electricity in 2024 - 4.7 percent of the country''s power
+      - and Berkeley Lab''s reference case has that roughly tripling by 2030. Northern
+      Virginia holds the world''s largest concentration of them; Texas is tracking
+      474 gigawatts of connection'
+  - text: AI servers alone would account for 55% of all data center electricity by
+      2030.
+    found: true
+    checked_against: page
+    passage: for 2030 is 649 terowatt hours 11.8% 8% of the country's electricity
+      with a scenario range of 521 to 843 terowatt hours. In the reference case, AI
+      servers alone would account for 55% of all data center electricity by 2030.
+      The International Energy Agency tells the same story globally. Data centers
+      used about 485 terowatt hours in 2025, up
+  - text: Texas is tracking 474 gigawatts of connection requests.
+    found: true
+    checked_against: page
+    passage: in 2024 - 4.7 percent of the country's power - and Berkeley Lab's reference
+      case has that roughly tripling by 2030. Northern Virginia holds the world's
+      largest concentration of them; Texas is tracking 474 gigawatts of connection
+      requests. This is how much power AI actually wants, the nuclear deals the tech
+      companies are signing, who pays for the buildout,
+  - text: Dominion's data center pipeline stood at roughly 54 gigawatt under contract
+      at various stages in September 2026.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: The Independent Market Monitor estimates that data center load growth added
+      about $29.4 billion to customer costs across the last four capacity auctions.
+    found: true
+    checked_against: page
+    passage: And if that infrastructure is paid for by every rateayer, then your bill
+      goes up so a tech company can train its models. In the PJM region, the Independent
+      Market Monitor estimates that data center load growth added about $29.4 billion
+      to customer costs across the last four capacity auctions. The auctions that
+      pay power plants to be available years ahead. Capacity charges made up nearly
+      16% of PJM's wholesale
+  acquisition:
+    stage: research
+    origin: tavily
+    query: US data center electricity 2024 megawatt hours
+- id: 2026/data-center-power-consumption
+  url: https://metrocoloadvisory.com/data-center-power-consumption
+  title: 'Data Center Power Consumption: How Much Power Data Centers Use and What
+    the Numbers Mean'
+  ingested: true
+  written: true
+  archive:
+    status: found
+  quotes:
+  - text: US data centers used 192 TWh in 2024, 4.7% of all US electricity
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: the median retail colocation building in our market data is rated about
+      6.6 MW
+    found: true
+    checked_against: page
+    passage: '2023, according to Lawrence Berkeley National Laboratory. That is about
+      what 17.8 million American homes use in a year. How much power one data center
+      uses depends on what it is: the median retail colocation building in our market
+      data is rated about 6.6 MW, a wholesale building 33 MW and a leased hyperscale
+      campus 168 MW. Announced AI campuses now reach 5,000 MW and more (Meta''s Hyperion
+      in Louisiana and the UAE-US AI Campus in Abu Dhabi'
+  - text: Announced AI campuses now reach 5,000 MW and more (Meta's Hyperion in Louisiana
+      and the UAE‑US AI Campus in Abu Dhabi are each announced at 5,000 MW)
+    found: true
+    checked_against: page
+    passage: building in our market data is rated about 6.6 MW, a wholesale building
+      33 MW and a leased hyperscale campus 168 MW. Announced AI campuses now reach
+      5,000 MW and more (Meta's Hyperion in Louisiana and the UAE-US AI Campus in
+      Abu Dhabi are each announced at 5,000 MW). The largest running one, SpaceXAI's
+      Colossus I and II in Memphis and Southaven, had about 1,000 MW of installed
+      GPU
+  - text: The largest running one, SpaceXAI's Colossus I and II in Memphis and Southaven,
+      had about 1,000 MW of installed GPU power
+    found: true
+    checked_against: page
+    passage: 5,000 MW and more (Meta's Hyperion in Louisiana and the UAE-US AI Campus
+      in Abu Dhabi are each announced at 5,000 MW). The largest running one, SpaceXAI's
+      Colossus I and II in Memphis and Southaven, had about 1,000 MW of installed
+      GPU power in SpaceX's June 2026 prospectus; company-wide, SpaceX's nameplate
+      compute reached 1,700 MW by September 30, 2026. Those megawatt figures do not
+      all measure the same thing. A headline MW can be the utility connection, the
+      whole
+  - text: Average PUE Facility power per unit of IT power **1.52 (1.36 weighted by
+      capacity)**
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  acquisition:
+    stage: research
+    origin: tavily
+    query: US data center electricity 2024 megawatt hours
+- id: 2026/why-data-centers-will-create-electricity-abundance
+  url: https://californiapolicycenter.org/why-data-centers-will-create-electricity-abundance
+  title: Why Data Centers Will Create Electricity Abundance
+  ingested: true
+  written: true
+  archive:
+    status: failed
+    error: 'archive.org TimeGate check failed (ConnectTimeout): ; Wayback save failed
+      (HTTP 520)'
+  quotes:
+  - text: Data centers consumed not quite 4 percent of total U.S. electrical consumption
+      in 2024, and are projected to consume as much as 11.3 percent of total U.S.
+      electrical consumption in 2028.
+    found: true
+    checked_against: page
+    passage: estimated at 4 million gigawatt-hours, or [4,000 terawatt-hours](https://www.eia.gov/todayinenergy/detail.php?id=65264).
+      So data centers consumed not quite 4 percent of total U.S. electrical consumption
+      in 2024, and are projected to consume as much as 11.3 percent of total U.S.
+      electrical consumption in 2028. This higher percentage is corroborated by the
+      International Energy Agency's "base case" scenario, where they estimate
+  acquisition:
+    stage: research
+    origin: tavily
+    query: US data center electricity less than 4% 2024
+- id: 2026/energyfactbook-data-centers
+  url: https://energyfactbook.com/data-centers
+  title: Data Center Energy Use
+  ingested: true
+  written: true
+  archive:
+    status: failed
+    error: 'archive.org TimeGate check failed (ConnectTimeout): ; Wayback save failed
+      (ConnectError): All connection attempts failed'
+  quotes:
+  - text: US data centers consumed an estimated 192 terawatt-hours of electricity
+      in 2024, about 4.7% of total US electricity
+    found: true
+    checked_against: page
+    passage: 'Center Energy Use LBNL 2025 Update, published **June 18, 2026** · data
+      as of 2026-06-18 · last verified 2026-08-15 US data centers consumed an estimated
+      **192 terawatt-hours** of electricity in 2024, about **4.7% of total US electricity**,
+      according to Lawrence Berkeley National Laboratory''s [United States Data Center
+      Energy Usage Report: 2025 Update](https://escholarship.org/uc/item/33m6w3x0),
+      the most recent bottom-up estimate available. That share has more than doubled
+      since 2018, when LBNL''s prior edition put data centers at 76 TWh and 1.9% of
+      US'
+  - text: The 2025 Update's Reference Case puts data centers at 464 TWh in 2028 and
+      649 TWh in 2030, which would be 11.8% of forecast US electricity
+    found: true
+    checked_against: page
+    passage: 'per-device power draw and cooling, and adds facility infrastructure.
+      ## How much will data centers use by 2030? Projections, clearly labeled as LBNL''s
+      and not ours: the 2025 Update''s Reference Case puts data centers at **464 TWh
+      in 2028** and **649 TWh in 2030**, which would be 11.8% of forecast US electricity.
+      Its full scenario range for 2030 is **521 to 843 TWh (9.5-15.3%)**. The Reference
+      Case implies data centers would'
+  - text: The evidence so far says no, but that could change.
+    found: true
+    checked_against: page
+    passage: 'its boundary and source page: **Big Tech''s self-reported energy use
+      →** ## Do data centers raise electricity prices? The evidence so far says no,
+      but that could change. A June 2026 causal study by EPRI researchers estimates
+      data centers **caused average US retail rates to fall modestly**'
+  acquisition:
+    stage: research
+    origin: tavily
+    query: US data center electricity 2024 megawatt hours
+- id: 2026/11
+  url: https://finchannel.com/data-center-electricity-use-at-403-u-s-sites-estimated-at-1-8-of-national-demand/142240/tech-2/2026/11
+  title: Data-center electricity use at 403 U.S. sites estimated at 1.8% of national
+    demand
+  ingested: true
+  written: true
+  archive:
+    status: found
+  quotes:
+  - text: Data-center electricity use at 403 large American facilities accounted for
+      an estimated 1.8 percent of the nation’s consumption during a yearlong study,
+      as researchers tried to measure an industry whose expansion has outpaced public
+      information about its power needs.
+    found: true
+    checked_against: archive
+    passage: 'demand by The FINANCIAL November 19, 2026 in AI , All Featured , Tech
+      , Technology Reading Time: 5 mins read 8 0 A A A A Reset 0 Share on Facebook
+      Share on Twitter Data -center electricity use at 403 large American facilities
+      accounted for an estimated 1.8 percent of the nation''s consumption during a
+      yearlong study, as researchers tried to measure an industry whose expansion
+      has outpaced public information about its power needs. The study, published
+      November 16 in Nature Sustainability, estimated that the facilities used about
+      82 terawatt-hours'
+  - text: The study, published November 16 in Nature Sustainability, estimated that
+      the facilities used about 82 terawatt-hours between May 2024 and April 2025.
+    found: true
+    checked_against: archive
+    passage: as researchers tried to measure an industry whose expansion has outpaced
+      public information about its power needs. The study, published November 16 in
+      Nature Sustainability, estimated that the facilities used about 82 terawatt-hours
+      between May 2024 and April 2025. Their electricity consumption was associated
+      with approximately 25.7 million metric tons of carbon dioxide emissions.
+  - text: Their electricity consumption was associated with approximately 25.7 million
+      metric tons of carbon dioxide emissions.
+    found: true
+    checked_against: archive
+    passage: 16 in Nature Sustainability, estimated that the facilities used about
+      82 terawatt-hours between May 2024 and April 2025. Their electricity consumption
+      was associated with approximately 25.7 million metric tons of carbon dioxide
+      emissions. Those figures describe the researchers' central scenario. Different
+      assumptions about operating loads produced a range
+  - text: Virginia contained 142 of the facilities, followed by Oregon with 56 and
+      Ohio with 38.
+    found: true
+    checked_against: archive
+    passage: of 68 to 99 terawatt-hours and 21 million to 31 million tons of emissions,
+      according to the journal publisher's summary. Virginia contained 142 of the
+      facilities, followed by Oregon with 56 and Ohio with 38. Virginia alone accounted
+      for about 21 terawatt-hours, roughly one-quarter of the electricity attributed
+      to the
+  - text: About 54 percent of the electricity attributed to those systems came from
+      fossil fuels. Natural gas supplied about 38 percent and coal about 15 percent.
+    found: false
+    checked_against: archive
+    passage: null
+    reason: not found in the fetched page text
+  acquisition:
+    stage: ingest
+    origin: tavily
+    query: US data center electricity 2024 megawatt hours
+    recovered_via: archive_org
+    outcome: recovered
+- id: 2026/how-much-electricity-do-data-centers-use
+  url: https://gpusmith.com/articles/en/how-much-electricity-do-data-centers-use
+  title: How Much Electricity Do Data Centers Use? LBNL vs IEA
+  ingested: true
+  written: false
+  archive:
+    status: found
+  quotes:
+  - text: '**176 TWh** for United States data centers in 2023, about **4.4%** of US
+      electricity'
+    found: true
+    checked_against: page
+    passage: 'single number answers "how much electricity do data centers use", because
+      the headline figures measure different things. The two anchor estimates are
+      **176 TWh** for United States data centers in 2023, about **4.4%** of US electricity
+      [\[1\]](https://eta-publications.lbl.gov/sites/default/files/2024-12/us_data_center_energy_usage_report_lbnl-2001637.pdf#:~:text=reaching%20176%20TWh%20by%202023%2C%20representing%204.4%25%20of%20total%20U.S.%20electricity%20consumption.
+      "Highlights: reaching 176 TWh by 2023, representing 4.4% of total U.S. electricity
+      consumption.")'
+  - text: '**192 TWh** for US data center use in 2024, 4.7% of US electricity (LBNL)'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: '**415 TWh** worldwide in 2024, ~1.5% of global electricity (IEA)'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: '**118 TWh** estimate for 2024 covers six leading operators (Nature paper)'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  acquisition:
+    stage: research
+    origin: tavily
+    query: 2024 data center power usage United States
+- id: 2026/data-center-power-demand-in-us
+  url: https://www.theglobalstatistics.com/data-center-power-demand-in-us
+  title: Data Center Power Demand in US
+  ingested: true
+  written: true
+  archive:
+    status: failed
+    error: 'archive.org TimeGate check failed (ConnectTimeout): ; Wayback save failed
+      (ReadTimeout): '
+  quotes:
+  - text: US data centers consumed an estimated 192 terawatt-hours of electricity
+      in 2024, roughly 4.7% of total national power use, and that figure is projected
+      to reach 649 TWh by 2030 under Lawrence Berkeley National Laboratory’s reference
+      case.
+    found: true
+    checked_against: page
+    passage: '> *US data centers consumed an estimated 192 terawatt-hours of electricity
+      in 2024, roughly 4.7% of total national power use, and that figure is projected
+      to reach 649 TWh by 2030 under Lawrence Berkeley National Laboratory''s reference
+      case. Data centers now account for 33% of all US electricity load growth through
+      2030, driving utility interconnection'
+  - text: The 700‑gigawatt interconnection backlog filed with utilities in 2025 exceeds
+      the roughly 477 GW the entire United States drew on average across all of 2023.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  acquisition:
+    stage: research
+    origin: tavily
+    query: US data center electricity 2024 megawatt hours
+- id: 2026/28298326523174021
+  url: https://www.facebook.com/amy.warren1977/posts/data-center-footprint-2024-2026-texas-texas-has-established-itself-as-one-of-the/28298326523174021
+  title: Data Center Footprint (2024 – 2026)
+  ingested: true
+  written: false
+  archive:
+    status: failed
+    error: 'archive.org TimeGate check failed (ConnectTimeout): ; Save Page Now capture
+      rejected: capture is of a different URL (https://www.facebook.com/plugins/post.php?href=https%3A%2F%2Fwww.facebook.com%2Famy.warren1977%2Fposts%2Fdata-center-footprint-2024-2026-texas-texas-has-established-itself-as-one-of-the%2F28298326523174021)'
+  quotes:
+  - text: Texas operated roughly 296 to 335 individual data center buildings.
+    found: true
+    checked_against: page
+    passage: '- 2026) • Texas: Texas has established itself as one of the ultimate
+      national hubs for cloud and AI infrastructure. • 2024-2025: Texas operated roughly
+      296 to 335 individual data center buildings. • 2026: Expanding rapidly, ongoing
+      directories track 561 to 781 total facilities and pipeline projects in Texas.
+      Of'
+  - text: '2026: Expanding rapidly, ongoing directories track 561 to 781 total facilities
+      and pipeline projects in Texas.'
+    found: true
+    checked_against: page
+    passage: 'hubs for cloud and AI infrastructure. • 2024-2025: Texas operated roughly
+      296 to 335 individual data center buildings. • 2026: Expanding rapidly, ongoing
+      directories track 561 to 781 total facilities and pipeline projects in Texas.
+      Of those, roughly 387 are currently operating or fully built out. Texas also
+      hosts massive upcoming gigawatt-scale'
+  - text: Tennessee commands 1,373 MW of capacity, driven heavily by Shelby County's
+      Colossus 2—currently recognized as the largest operating AI data center campus
+      in the United States.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: Across the U.S., data center maps track roughly 1,199 to 2,553 data centers
+      currently in the "planned" stage, alongside another 400 to 564 buildings actively
+      under construction.
+    found: true
+    checked_against: page
+    passage: 'United States The build-out pipeline across the remainder of the U.S.
+      is unprecedented, driven heavily by AI demand. Because tracking agencies define
+      projects by building footprints, capacity (gigawatts), or planned investments,
+      the outlook is measured in a few distinct ways: • By Facility Count: Across
+      the U.S., data center maps track roughly 1,199 to 2,553 data centers currently
+      in the "planned" stage, alongside another 400 to 564 buildings actively under
+      construction. • By Regional Distribution: The geographic focus has heavily shifted.
+      The American South and Midwest are capturing'
+  - text: In 2023, all U.S. data centers combined consumed roughly 176 Terawatt-hours
+      (TWh) of electricity.
+    found: true
+    checked_against: page
+    passage: 'has abruptly ended a two-decade era of flat electricity demand in the
+      United States. 🔌 The Usage "Before" (Pre-2024) • The Baseline: In 2023, all
+      U.S. data centers combined consumed roughly 176 Terawatt-hours (TWh) of electricity.
+      • Grid Share: This accounted for a manageable 4.4% of total U.S. electricity
+      consumption. • Density: Traditional data'
+  acquisition:
+    stage: research
+    origin: tavily
+    query: 2024 data center power usage United States
+audit:
+  analyst_verdict: mixed
+  auditor_verdict: mixed
+  analyst_confidence: medium
+  auditor_confidence: high
+  verdict_agrees: true
+  confidence_agrees: false
+  needs_review: true
+  auditor_reasoning: Multiple independent sources (Critical Temperature video, Metro
+    Colo Advisory, Energy Factbook, The Global Statistics) report that U.S. data centers
+    consumed about 192 TWh in 2024, which equals roughly 4.7 % of total U.S. electricity
+    – supporting the claim that the share was more than 4 %. However, the California
+    Policy Center article states that data centers consumed “not quite 4 %” of U.S.
+    electricity in 2024, directly contradicting the >4 % assertion. The FINCHANNEL
+    study reports a 1.8 % share but only for a subset of 403 hyperscale facilities,
+    which does not address total sector consumption and therefore does not fully counter
+    the claim. Because credible sources provide both >4 % and <4 % figures, the evidence
+    is mixed.
+  evidence_gaps:
+  - The FINCHANNEL analysis covers only 403 large hyperscale sites and does not provide
+    an estimate for all U.S. data centers, leaving a gap in total‑sector coverage.
+  - The California Policy Center’s estimate lacks a detailed methodological explanation,
+    making it unclear why it diverges from the LBNL‑based estimates.
+  needs_review_reasons:
+  - 2+ evidence gaps
+  pipeline_verdict: mixed
+  pipeline_confidence: medium
+  rule_applied: agreed
+human_review:
+  reviewed_at: null
+  reviewer: null
+  notes: null
+  pr_url: null
+analyst_record:
+  title: US data centers used more than 4% of the country's electricity in 2024.
+  seo_title: US data centers >4% electricity 2024
+  verdict: mixed
+  cap_rationale: null
+  uncited_by_title: []
+  takeaway: Most independent estimates put data‑center electricity use at about 4.7 %,
+    but some studies suggest it may be just under 4 %.
+restatement:
+  schema_version: 2
+  model: greenpt:gpt-oss-120b
+  trigger: weak-verdict
+  original:
+    statement: US data centers used more than 4% of the country's electricity in 2024.
+    verdict: mixed
+    confidence: medium
+  pool:
+    consulted: 8
+    on_disk: 215
+    sent: 24
+  why_unverified: quantifier-unsupported
+  why_unverified_note: The claim that US data centers used more than 4% of electricity
+    lacks a single, definitive figure; sources report differing percentages ranging
+    from about 1.8% to 4.7%, so the >4% threshold is not consistently supported.
+  candidates:
+  - rank: 1
+    text: US data centers reported consuming 192 terawatt‑hours of electricity in
+      2024, which was 4.7 % of U.S. electricity use.
+    frame: disclosure
+    expected_verdict: 'true'
+    expected_confidence: high
+    verification_level_estimate: independently-verified
+    decisiveness: 2
+    fidelity: 5
+    fidelity_claimed: 5
+    keeps_scope: true
+    scope_check: kept
+    needs_new_research: false
+    supporting:
+    - source: 2026/data-center-power-consumption
+      quote: US data center electricity useAll US data centers **192 TWh, 4.7% of
+        US electricity**
+      quote_verified: false
+      note: Discloses the total consumption and percentage.
+    contradicting: []
+    rationale: The figure is disclosed in an independent report and matches other
+      sources, fully confirming the claim.
+  - rank: 2
+    text: US data centers used about 4.7% of the country's electricity in 2024.
+    frame: narrowed
+    expected_verdict: 'true'
+    expected_confidence: high
+    verification_level_estimate: independently-verified
+    decisiveness: 4
+    fidelity: 4
+    fidelity_claimed: 4
+    keeps_scope: true
+    scope_check: kept
+    needs_new_research: false
+    supporting:
+    - source: 2026/data-center-power-consumption
+      quote: US data center electricity useAll US data centers **192 TWh, 4.7% of
+        US electricity**
+      quote_verified: false
+      note: Provides the 4.7% share for 2024.
+    - source: 2026/energyfactbook-data-centers
+      quote: US data centers consumed an estimated 192 terawatt-hours of electricity
+        in 2024, about 4.7% of total US electricity
+      quote_verified: true
+      note: Independent report confirming the 4.7% figure.
+    - source: 2026/data-center-power-demand-in-us
+      quote: US data centers consumed an estimated 192 terawatt-hours of electricity
+        in 2024, roughly 4.7% of total national power use
+      quote_verified: true
+      note: Another independent source reporting the same share.
+    contradicting: []
+    rationale: Multiple independent analyses give a consistent 4.7% share, directly
+      supporting the narrowed claim.
+  - rank: 3
+    text: Estimates of US data centers' electricity share in 2024 range from about
+      1.8% to 4.7%.
+    frame: other
+    expected_verdict: mixed
+    expected_confidence: medium
+    verification_level_estimate: partially-verified
+    decisiveness: 2
+    fidelity: 3
+    fidelity_claimed: 3
+    keeps_scope: true
+    scope_check: kept
+    needs_new_research: false
+    supporting:
+    - source: 2026/data-center-power-consumption
+      quote: US data center electricity useAll US data centers **192 TWh, 4.7% of
+        US electricity**
+      quote_verified: false
+      note: High‑end estimate.
+    - source: 2026/11
+      quote: Data-center electricity use at 403 large American facilities accounted
+        for an estimated 1.8 percent of the nation’s consumption
+      quote_verified: true
+      note: Low‑end estimate for a large subset.
+    contradicting: []
+    rationale: The pool contains credible high and low estimates, so the overall claim
+      cannot be settled without additional data covering the whole sector uniformly.
+  - rank: 4
+    text: Some US data centers, specifically the 403 hyperscale facilities studied,
+      used about 1.8% of national electricity in 2024.
+    frame: measurement
+    expected_verdict: 'true'
+    expected_confidence: medium
+    verification_level_estimate: independently-verified
+    decisiveness: 3
+    fidelity: 2
+    fidelity_claimed: 2
+    keeps_scope: false
+    scope_check: kept
+    needs_new_research: false
+    supporting:
+    - source: 2026/11
+      quote: Data-center electricity use at 403 large American facilities accounted
+        for an estimated 1.8 percent of the nation’s consumption during a yearlong
+        study
+      quote_verified: true
+      note: Provides the 1.8% share for the subset of 403 sites.
+    contradicting: []
+    rationale: The FINCHANNEL study independently measured a subset of US data centers,
+      yielding a lower share that does not cover the whole sector.
+  - rank: 5
+    text: Some US data centers consumed not quite 4% of the country's electricity
+      in 2024.
+    frame: supplier
+    expected_verdict: 'true'
+    expected_confidence: medium
+    verification_level_estimate: independently-verified
+    decisiveness: 3
+    fidelity: 2
+    fidelity_claimed: 2
+    keeps_scope: false
+    scope_check: kept
+    needs_new_research: false
+    supporting:
+    - source: 2026/why-data-centers-will-create-electricity-abundance
+      quote: Data centers consumed not quite 4 percent of total U.S. electrical consumption
+        in 2024
+      quote_verified: true
+      note: California Policy Center’s estimate for overall U.S. data‑center share.
+    contradicting: []
+    rationale: The article gives an independent estimate just below the 4 % threshold.
+  dropped: []
+  picked: null
+seeded_live:
+  takeaway: null
+  seo_title: US data centers >4% electricity 2024
+  cap_rationale: null
+  corrections: null
+  tags: null
+  analyst_title: US data centers used more than 4% of the country's electricity in
+    2024.
+  pending:
+    takeaway: Most independent estimates put data‑center electricity use at about
+      4.7 %, but some studies suggest it may be just under 4 %.
+    seo_title: US data centers >4% electricity 2024
+    cap_rationale: null

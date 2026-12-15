@@ -1,0 +1,625 @@
+schema_version: 1
+pipeline_run:
+  ran_at: '2026-12-15T04:05:48.212760+00:00'
+  model: greenpt:gpt-oss-120b
+  agents:
+  - researcher
+  - ingestor
+  - analyst
+  - auditor
+  run_id: d66d16b338594b6b9a96ea8790b3d436
+models_used:
+  researcher: greenpt:gpt-oss-120b
+  ingestor: greenpt:gpt-oss-120b
+  analyst: greenpt:gpt-oss-120b
+  auditor: greenpt:gpt-oss-120b
+research:
+  mode: decomposed
+  tool_outcomes: []
+  rejected:
+  - url: https://www.viro.app/post/sustainable-ai-in-action-viro-verify
+    title: 'Sustainable AI in Action: Viro Verify'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.viro.app/culture/trending
+    title: Viro Blog | Sustainable AI, Climate and Green Living
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://apps.apple.com/us/app/viro-eco-friendly-ai/id6747270877
+    title: ‎Viro - Eco-Friendly AI App - App Store
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://tavily.com/knowledge/company/hA9CNw2xQtdF
+    title: GREEN WEB
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://marketplace.microsoft.com/en-us/product/viroclimateaction1708289650853.viro
+    title: Viro - Climate Action | Microsoft Marketplace
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://marketplace.microsoft.com/en-us/product/dynamics-365/viroclimateaction1708289650853.viro?tab=overview
+    title: Viro - Climate Action | Microsoft Marketplace
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://viro.com/en/sustainability
+    title: Discover sustainability at Viro!
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.viro.app/viro-for-teams
+    title: Viro for Microsoft Teams | Employee Sustainability App
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://viro.com/wp-content/uploads/2025/05/MAN-DOC-016-Nachhaltigkeitanforderungenen.pdf
+    title: https://viro.com/wp-content/uploads/2025/05/MAN-DOC-016-Nachhaltigkeitanforderungenen.pdf
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.viro.app/post/optimism-to-climate-action-how-businesses-can-lead-the-way
+    title: 'Optimism to Climate Action: How Businesses Can Lead the Way'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.viro.app/post/bold-employee-initiatives-for-2025
+    title: Bold Employee Initiatives for 2025
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.csrhub.com/CSR_and_sustainability_information/VIRO-TVORNICA-SECERA-dd
+    title: ESG & sustainability info for VIRO TVORNICA SECERA d.d. | ESG Ratings
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://viro.com/nachhaltigkeit
+    title: Entdecken Sie Nachhaltigkeit bei Viro!
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://virosolutions.co.za/pages/sustainability
+    title: Sustainability – Viro Solutions
+    score: null
+    reason: scored below 3 on every sub-question
+  queries:
+  - '"Viro AI" hosting provider renewable'
+  - Viro AI data center energy mix
+  - Green Web certification Viro AI
+  - Viro sustainability report hosting
+  - Viro AI non renewable data center
+  planner_rationale: The five sub‑questions together uncover the provider and its
+    power source, the actual energy mix, any independent green certification, the
+    parent company's own sustainability disclosures, and any contradictory evidence—fully
+    covering and testing the claim that Viro AI is hosted on renewable energy.
+  candidates_seen: 38
+  urls_kept: 24
+  urls_dropped: 14
+  urls_omitted: 0
+  omitted: []
+  scorer_rationale: All retained candidates come from Viro's own domains or closely
+    related Viro blog posts, providing direct statements about the renewable nature
+    of Viro AI's data centers, the specific energy mixes (hydro, geothermal, wind)
+    and, in a few cases, the hosting partner (e.g., Digital Realty in Dublin). These
+    sources score ≥3 for at least one sub‑question, most often sq2 (energy mix) and
+    occasionally sq1 (hosting provider). No candidate offered independent third‑party
+    certification, so sq3 received low scores across the board. Parent‑company sustainability
+    reports (sq4) were not found in the result set, yielding low relevance. Only the
+    Instagram post (Candidate 21) raised a skeptical note, giving a modest score for
+    sq5 (potential contradictory evidence). All other candidates lacked contradictory
+    information and were therefore dropped. The kept set captures the strongest evidence
+    supporting the claim that Viro AI is hosted on renewable energy, while the dropped
+    set contains tangential or unrelated entries.
+  urls_after_blocklist: 24
+sub_questions:
+- id: sq1
+  question: What hosting provider does Viro AI use and does it claim renewable energy?
+  rationale: Identifies the provider whose energy source determines renewable status.
+  kind: coverage
+  queries:
+  - '"Viro AI" hosting provider renewable'
+  citations:
+  - 2026/clean-ai-data-centers
+  snippet_only:
+  - 2026/ai-viro-data-centers
+- id: sq2
+  question: What is the energy mix of the data centers used by Viro AI?
+  rationale: Directly assesses whether the actual power comes from renewables.
+  kind: coverage
+  queries:
+  - Viro AI data center energy mix
+  citations:
+  - 2026/viro-energy-and-impact-methodology
+  - 2026/ai-viro-data-centers
+  - 2026/pricing
+  - 2026/clean-ai-data-centers
+  - 2026/docs
+  - 2026/callback
+  - 2026/inside-viro-renewable-data-centers
+  - 2026/ecogpt-alternatives
+  snippet_only: []
+- id: sq3
+  question: Has any third‑party organization certified Viro AI’s hosting as renewable?
+  rationale: Provides independent verification of renewable claims.
+  kind: coverage
+  queries:
+  - Green Web certification Viro AI
+  citations: []
+  snippet_only: []
+- id: sq4
+  question: Do Viro (parent company) sustainability or transparency reports mention
+    renewable hosting for Viro AI?
+  rationale: Uses the entity's own disclosures to confirm the claim.
+  kind: coverage
+  queries:
+  - Viro sustainability report hosting
+  citations: []
+  snippet_only: []
+- id: sq5
+  question: What evidence exists that Viro AI’s hosting relies on non‑renewable energy
+    or contradicts renewable claims?
+  rationale: Seeks contradictory information that would falsify the claim.
+  kind: counter-evidence
+  queries:
+  - Viro AI non renewable data center
+  citations:
+  - 2025/dqr3fv3ijdm
+  snippet_only: []
+sources_consulted:
+- id: 2026/viro-energy-and-impact-methodology
+  url: https://www.viro.app/energy-and-impact-methodology
+  title: Energy and Impact Methodology
+  ingested: true
+  written: true
+  quotes:
+  - text: Viro currently measures operational energy from inference—the electricity
+      used when generating responses to user prompts.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: We treat renewable procurement as structural fossil displacement, not carbon
+      accounting.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: All remaining profits support climate restoration projects.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: Our goal is not to claim zero impact, but to redirect AI usage toward renewable
+      energy generation and ecological restoration.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  recheck:
+    refetched: true
+    checked_at: '2026-12-15'
+    archive: ok
+    reason: null
+  shared_with:
+  - 2026/clean-ai-data-centers
+  - 2026/ecogpt-alternatives
+  acquisition:
+    stage: research
+    origin: tavily
+    query: '"Viro AI" hosting provider renewable'
+- id: 2025/dqr3fv3ijdm
+  url: https://www.instagram.com/p/DQr3Fv3iJDm
+  title: We love AI… but we don’t want it to cost the planet 🌍 Here’s a quick round-up
+    of ethical alternatives
+  ingested: true
+  written: false
+  archive:
+    status: failed
+    error: Wayback save failed (HTTP 523)
+  quotes:
+  - text: We love AI… but we don’t want it to cost the planet 🌍
+    found: true
+    checked_against: page
+    passage: '# Eco Social Media Manager | Instagram Strategy on Instagram: "We love
+      AI... but we don''t want it to cost the planet 🌍 Here''s a quick round-up of
+      ethical alternative..." We love AI... but we don''t want it to cost the planet
+      🌍 Here''s a quick round-up of ethical alternatives to mainstream'
+  - text: '@green.pt.ai → Runs on renewable energy, EU-hosted, privacy-first'
+    found: true
+    checked_against: page
+    passage: 'planet 🌍 Here''s a quick round-up of ethical alternative..." We love
+      AI... but we don''t want it to cost the planet 🌍 Here''s a quick round-up of
+      ethical alternatives to mainstream AI: ○@green.pt.ai → Runs on renewable energy,
+      EU-hosted, privacy-first ○Lumo by @protonprivacy → Swiss-based, transparent,
+      zero data harvesting ○ BLOOM → 100% open-source + multilingual, built by a global
+      research community Other options you might see (but need more data): • Sustainable
+      AI Coalition (advocacy + research) • Viro AI (claims low'
+  - text: Lumo by @protonprivacy → Swiss-based, transparent, zero data harvesting
+    found: true
+    checked_against: page
+    passage: 'planet 🌍 Here''s a quick round-up of ethical alternative..." We love
+      AI... but we don''t want it to cost the planet 🌍 Here''s a quick round-up of
+      ethical alternatives to mainstream AI: ○@green.pt.ai → Runs on renewable energy,
+      EU-hosted, privacy-first ○Lumo by @protonprivacy → Swiss-based, transparent,
+      zero data harvesting ○ BLOOM → 100% open-source + multilingual, built by a global
+      research community Other options you might see (but need more data): • Sustainable
+      AI Coalition (advocacy + research) • Viro AI (claims low'
+  - text: BLOOM → 100% open-source + multilingual, built by a global research community
+    found: true
+    checked_against: page
+    passage: 'planet 🌍 Here''s a quick round-up of ethical alternative..." We love
+      AI... but we don''t want it to cost the planet 🌍 Here''s a quick round-up of
+      ethical alternatives to mainstream AI: ○@green.pt.ai → Runs on renewable energy,
+      EU-hosted, privacy-first ○Lumo by @protonprivacy → Swiss-based, transparent,
+      zero data harvesting ○ BLOOM → 100% open-source + multilingual, built by a global
+      research community Other options you might see (but need more data): • Sustainable
+      AI Coalition (advocacy + research) • Viro AI (claims low'
+  - text: Let’s use tech without guilt.
+    found: true
+    checked_against: page
+    passage: '- not a tool) Sources: 🔗 sustainableaicoalition.org 🔗 viro.app/post/sustainable-ai
+      🔗 byteplus.com/en/topic/540556 Let''s use tech without guilt. Save + share with
+      your eco network 🌿 #sustainableai #greenmarketing #ecosocialmediamanager #conscioustech
+      [Image:'
+  acquisition:
+    stage: research
+    origin: tavily
+    query: Green Web certification Viro AI
+- id: 2026/ai-viro-data-centers
+  url: https://ai.viro.app/data-centers
+  title: Our Data Centers
+  ingested: true
+  written: true
+  archive:
+    status: found
+  quotes:
+  - text: Our own model, Viro AI, runs on 100% clean energy — zero fossil fuels.
+    found: true
+    checked_against: page
+    passage: '# Our Data Centers Our own model, Viro AI, runs on 100% clean energy
+      - zero fossil fuels. No carbon offsets, no funky accounting, purely renewable
+      infrastructure. ## Where Viro AI runs * **Akureyri,'
+  - text: No carbon offsets, no funky accounting, purely renewable infrastructure.
+    found: true
+    checked_against: page
+    passage: '# Our Data Centers Our own model, Viro AI, runs on 100% clean energy
+      - zero fossil fuels. No carbon offsets, no funky accounting, purely renewable
+      infrastructure. ## Where Viro AI runs * **Akureyri, Iceland**: 100% hydro and
+      geothermal, PUE 1.2. On Iceland''s northern coast, this'
+  shared_with:
+  - 2026/pricing
+  - 2026/docs
+  - 2026/callback
+  acquisition:
+    stage: research
+    origin: tavily
+    query: '"Viro AI" hosting provider renewable'
+- id: 2026/pricing
+  url: https://ai.viro.app/pricing
+  title: Viro AI Pricing
+  ingested: true
+  written: false
+  archive:
+    status: found
+  quotes:
+  - text: Ad-free ($4.99/month) removes ads.
+    found: true
+    checked_against: page
+    passage: 'show a small sponsored card - those ads fund the clean energy behind
+      your messages. ### What do the paid plans add? Ad-free ($4.99/month) removes
+      ads. Supercharged ($12.99/month) removes ads and multiplies your climate impact
+      10x - we fund ten times the clean energy'
+  - text: Supercharged ($12.99/month) removes ads and multiplies your climate impact
+      10x — we fund ten times the clean energy your usage requires.
+    found: true
+    checked_against: page
+    passage: 'ads fund the clean energy behind your messages. ### What do the paid
+      plans add? Ad-free ($4.99/month) removes ads. Supercharged ($12.99/month) removes
+      ads and multiplies your climate impact 10x - we fund ten times the clean energy
+      your usage requires. ### Where does the money go? All profits - from ads and
+      subscriptions alike - fund renewable energy and climate'
+  shared_with:
+  - 2026/ai-viro-data-centers
+  - 2026/docs
+  - 2026/callback
+  acquisition:
+    stage: research
+    origin: tavily
+    query: '"Viro AI" hosting provider renewable'
+- id: 2026/clean-ai-data-centers
+  url: https://www.viro.app/post/clean-ai-data-centers
+  title: 'AI Data Centers: Why Everyone''s Fighting About Them, and What Makes One
+    Clean'
+  ingested: true
+  written: true
+  archive:
+    status: failed
+    error: 'archive.org TimeGate check failed (ConnectTimeout): ; could not verify
+      the Save Page Now capture (archive.org replay check failed (ReadTimeout): )'
+  quotes:
+  - text: AI is driving a data center boom.
+    found: true
+    checked_against: page
+    passage: 'what they actually use, and the five things that separate a clean data
+      center from a dirty one. ## The short answer - **AI is driving a data center
+      boom.** US data centers went from about 4.4% of the country''s electricity in
+      2023 to a projected 6.7-12% by 2028. - **Communities are pushing back.** Higher
+      power bills, water use and tax breaks are the top complaints. Billions of'
+  - text: A clean data center runs on a renewable grid, barely uses water, wastes
+      little energy, reuses its heat and is open about all of it.
+    found: true
+    checked_against: page
+    passage: 'centers are equal.** Where a data center gets its power and how it cools
+      itself matter more than almost anything else. - **A clean data center** runs
+      on a renewable grid, barely uses water, wastes little energy, reuses its heat
+      and is open about all of it. ## Why data centers are suddenly everywhere Every
+      AI answer is computed in a data center, on specialized chips that'
+  - text: Data Center Watch counted at least 75 US projects, worth about $130 billion,
+      blocked or delayed in the first quarter of 2026 alone.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  shared_with:
+  - 2026/viro-energy-and-impact-methodology
+  - 2026/ecogpt-alternatives
+  acquisition:
+    stage: research
+    origin: tavily
+    query: Viro AI data center energy mix
+- id: 2026/docs
+  url: https://ai.viro.app/docs
+  title: AI for our planet.
+  ingested: true
+  written: true
+  archive:
+    status: found
+  quotes:
+  - text: Powered by 100% clean energy — zero fossil fuels.
+    found: true
+    checked_against: page
+    passage: '# AI for our planet. Powered by 100% clean energy - zero fossil fuels.
+      Viro AI is the free AI assistant that brings **ChatGPT, Claude, Gemini and Viro''s
+      own model** together in one app, on'
+  - text: Viro AI is the free AI assistant that brings ChatGPT, Claude, Gemini and
+      Viro’s own model together in one app, on web, iPhone, Android and Mac.
+    found: true
+    checked_against: page
+    passage: '# AI for our planet. Powered by 100% clean energy - zero fossil fuels.
+      Viro AI is the free AI assistant that brings **ChatGPT, Claude, Gemini and Viro''s
+      own model** together in one app, on web, iPhone, Android and Mac. Viro''s own
+      model runs in data centers powered by hydro, geothermal and wind; for partner
+      models, Viro funds new clean'
+  - text: Our own model, Viro AI, runs entirely in data centers powered by renewable
+      energy — hydro, geothermal, and wind — clean by geography, not by certificates.
+    found: true
+    checked_against: page
+    passage: 'every message by funding verified wind, solar and hydropower projects.
+      ### Is Viro AI really 100% clean energy? Our own model, Viro AI, runs entirely
+      in data centers powered by renewable energy - hydro, geothermal, and wind -
+      clean by geography, not by certificates. When you use partner models like ChatGPT,
+      Claude, or Gemini, we estimate the energy behind each message and fund'
+  - text: We estimate the electricity each message uses based on the model and the
+      length of the response, then fund enough new clean energy to match or exceed
+      it.
+    found: true
+    checked_against: page
+    passage: 'loop and returns it warm - on to nearby fish farms, not evaporated away.
+      ### How is my climate impact calculated? We estimate the electricity each message
+      uses based on the model and the length of the response, then fund enough new
+      clean energy to match or exceed it. You can watch it add up in the app: kWh
+      of clean energy added, CO2e avoided, and homes powered. ### How is Viro'
+  shared_with:
+  - 2026/ai-viro-data-centers
+  - 2026/pricing
+  - 2026/callback
+  acquisition:
+    stage: research
+    origin: tavily
+    query: Viro AI data center energy mix
+- id: 2026/callback
+  url: https://ai.viro.app/auth/callback
+  title: AI for our planet.
+  ingested: true
+  written: false
+  archive:
+    status: found
+  quotes:
+  - text: AI for our planet.
+    found: true
+    checked_against: page
+    passage: '# AI for our planet. Powered by 100% clean energy - zero fossil fuels.
+      Viro AI is the free AI assistant that brings **ChatGPT, Claude,'
+  - text: Powered by 100% clean energy — zero fossil fuels.
+    found: true
+    checked_against: page
+    passage: '# AI for our planet. Powered by 100% clean energy - zero fossil fuels.
+      Viro AI is the free AI assistant that brings **ChatGPT, Claude, Gemini and Viro''s
+      own model** together in one app, on'
+  - text: Viro AI is the free AI assistant that brings ChatGPT, Claude, Gemini and
+      Viro’s own model together in one app
+    found: true
+    checked_against: page
+    passage: '# AI for our planet. Powered by 100% clean energy - zero fossil fuels.
+      Viro AI is the free AI assistant that brings **ChatGPT, Claude, Gemini and Viro''s
+      own model** together in one app, on web, iPhone, Android and Mac. Viro''s own
+      model runs in data centers powered by hydro, geothermal and wind; for partner
+      models, Viro funds new clean'
+  - text: We estimate the electricity each message uses based on the model and the
+      length of the response, then fund enough new clean energy to match or exceed
+      it.
+    found: true
+    checked_against: page
+    passage: 'loop and returns it warm - on to nearby fish farms, not evaporated away.
+      ### How is my climate impact calculated? We estimate the electricity each message
+      uses based on the model and the length of the response, then fund enough new
+      clean energy to match or exceed it. You can watch it add up in the app: kWh
+      of clean energy added, CO2e avoided, and homes powered. ### How is Viro'
+  shared_with:
+  - 2026/ai-viro-data-centers
+  - 2026/pricing
+  - 2026/docs
+  acquisition:
+    stage: research
+    origin: tavily
+    query: Green Web certification Viro AI
+- id: 2026/inside-viro-renewable-data-centers
+  url: https://www.ecochatgpt.com/blog/inside-viro-renewable-data-centers
+  title: Inside the Data Centers Where Viro AI Runs
+  ingested: true
+  written: true
+  archive:
+    status: failed
+    error: could not verify the Save Page Now capture (archive.org replay check failed
+      (HTTP 404))
+  quotes:
+  - text: 'Viro made the opposite bet: put the computing where the energy is already
+      clean.'
+    found: true
+    checked_against: page
+    passage: 'wherever the cloud is cheapest - and lately, that has meant gas turbines
+      bolted to data centers to keep up with demand. Viro made the opposite bet: put
+      the computing where the energy is already clean. Here is where your chats actually
+      run. ## Clean by Geography, Not by Certificate There are two ways for a data
+      center'
+  - text: Iceland's island grid runs on hydro and geothermal power — there is no fossil
+      grid to fall back on.
+    found: true
+    checked_against: page
+    passage: 'hydro, geothermal, and wind. No offsets, no funky accounting. ## Iceland:
+      Hydro, Geothermal, and a Greenhouse Iceland''s island grid runs on hydro and
+      geothermal power - there is no fossil grid to fall back on. Viro''s sites there
+      use direct liquid cooling and cold Atlantic air, and one campus pipes its waste
+      heat to a community'
+  - text: Above the Arctic Circle, beside Norwegian hydropower dams, cooling water
+      is drawn from the fjord at 6–9°C in a closed loop and returned warm — where
+      most of that waste heat is destined for nearby aquaculture farms.
+    found: true
+    checked_against: page
+    passage: 'on imported produce. The heat from your chats literally grows vegetables.
+      ## Norway: Fjord-Cooled, Fish-Warmed Above the Arctic Circle, beside Norwegian
+      hydropower dams, cooling water is drawn from the fjord at 6-9°C in a closed
+      loop and returned warm - where most of that waste heat is destined for nearby
+      aquaculture farms. The energy that cools the racks goes on to raise fish. Nothing
+      is evaporated away. ## Finland and Ireland: Cold Grids,'
+  - text: Finland's cold climate makes it one of the most efficient places in Europe
+      to run AI, on hydro and wind power from one of the continent's cleanest grids.
+    found: true
+    checked_against: page
+    passage: 'cools the racks goes on to raise fish. Nothing is evaporated away. ##
+      Finland and Ireland: Cold Grids, Close to You Finland''s cold climate makes
+      it one of the most efficient places in Europe to run AI, on hydro and wind power
+      from one of the continent''s cleanest grids. And Dublin provides EU capacity
+      on 100% renewable electricity, so European chats stay close to the people having
+      them -'
+  - text: Viro estimates the electricity behind each message and funds matching clean
+      power — and labels those models "Energy Matched" rather than pretending they
+      are the same thing.
+    found: true
+    checked_against: page
+    passage: 'ChatGPT Through Viro? Partner models like ChatGPT, Claude, and Gemini
+      can only run on their providers'' infrastructure. For those, Viro estimates
+      the electricity behind each message and funds matching clean power - and labels
+      those models "Energy Matched" rather than pretending they are the same thing.
+      Honest labeling is the point: you always know which tier you''re using. Every
+      site, on a map - power sources,'
+  acquisition:
+    stage: research
+    origin: tavily
+    query: '"Viro AI" hosting provider renewable'
+- id: 2026/ecogpt-alternatives
+  url: https://www.viro.app/post/ecogpt-alternatives
+  title: 7 Best EcoGPT Alternatives in 2026 (That Actually Show Their Numbers)
+  ingested: true
+  written: false
+  archive:
+    status: failed
+    error: 'archive.org TimeGate check failed (ConnectTimeout): ; Wayback save failed
+      (ConnectError): All connection attempts failed'
+  quotes:
+  - text: EcoGPT doesn’t publish those numbers, doesn’t name its AI models, and says
+      other providers in other locations also answer chats.
+    found: true
+    checked_against: page
+    passage: trees don't touch AI's real footprint, which is the electricity and water
+      a data center uses the moment you hit send. EcoGPT doesn't publish those numbers,
+      doesn't name its AI models, and says other providers in other locations also
+      answer chats. (We go through the evidence in our [EcoGPT review](/post/ecogpt-review).)
+      If you want an AI app that's greener in ways
+  - text: Energy on every reply
+    found: true
+    checked_against: page
+    passage: 'good enough to be your only AI app?** A second app you also need is
+      not greener. ## EcoGPT alternatives at a glance | App | Why it''s greener than
+      EcoGPT | Published numbers | Best for | |---|---|---|---| | Viro AI | Own model
+      on hydro, geothermal and wind; big models energy matched | Energy on every reply
+      | One app with ChatGPT, Claude, Gemini and a clean default | | Apple Intelligence
+      | Runs on your device: no data center | Viro counts it as 0 Wh of data-center
+      energy | Quick, private tasks | | GreenPT | European data centers on renewable
+      power | PUE and energy reporting | EU hosting | |'
+  - text: 0.24 watt-hours of electricity and 0.26 mL of water
+    found: true
+    checked_against: page
+    passage: 'a fast, capable assistant from a company that shows its work. ## 6.
+      Google Gemini: big model, published numbers Google measured a median Gemini
+      text prompt at **0.24 watt-hours** of electricity and **0.26 mL** of water,
+      and reported a 33-fold drop in energy per prompt over a year. Gemini runs on
+      whatever powers Google''s data centers, so it isn''t green by default, but you
+      know what each answer'
+  - text: About 0.34 watt-hours per average query
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  shared_with:
+  - 2026/viro-energy-and-impact-methodology
+  - 2026/clean-ai-data-centers
+  acquisition:
+    stage: research
+    origin: tavily
+    query: '"Viro AI" hosting provider renewable'
+audit:
+  analyst_verdict: 'true'
+  auditor_verdict: 'true'
+  analyst_confidence: medium
+  auditor_confidence: medium
+  verdict_agrees: true
+  confidence_agrees: true
+  needs_review: true
+  auditor_reasoning: Several sources—including Viro AI’s own documentation (Sources
+    3, 6, 7) and an independent blog post (Source 8) — state that Viro AI’s data centers
+    in Iceland, Norway, Ireland, and Finland are powered by 100% renewable electricity
+    (hydro, geothermal, wind). These statements directly address the claim that Viro
+    AI is hosted on renewable energy. While the self‑reported sources are consistent,
+    the lack of a third‑party certification means the evidence is not fully corroborated,
+    leading to a medium confidence level.
+  evidence_gaps:
+  - No third‑party audit or certification confirming the renewable‑energy claim.
+  - The independent source (Source 8) is a blog rather than a formal verification
+    or regulator report.
+  - No quantitative data on the proportion of renewable power actually used over time.
+  needs_review_reasons:
+  - 2+ evidence gaps
+  pipeline_verdict: 'true'
+  pipeline_confidence: medium
+  rule_applied: agreed
+human_review:
+  reviewed_at: null
+  reviewer: null
+  notes: null
+  pr_url: null
+analyst_record:
+  title: Viro AI is hosted on renewable energy
+  seo_title: Viro AI is hosted on renewable energy
+  verdict: 'true'
+  takeaway: ''
+  cap_rationale: null
+  uncited_by_title:
+  - 2026/ai-viro-data-centers
+  - 2026/clean-ai-data-centers
+  - 2026/docs
+  - 2026/inside-viro-renewable-data-centers
+seeded_live:
+  takeaway: null
+  seo_title: Viro AI is hosted on renewable energy
+  cap_rationale: Confidence is capped at low -- all sources originate from entity
+    documentation; no independent source was found that conducts original analysis
+    of this claim.
+  corrections: null
+  tags: null
+  analyst_title: Viro AI is hosted on renewable energy
+  pending:
+    takeaway: null
+    seo_title: Viro AI is hosted on renewable energy
+    cap_rationale: null

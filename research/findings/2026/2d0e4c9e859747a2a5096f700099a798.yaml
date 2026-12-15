@@ -1,0 +1,40 @@
+run_id: 2d0e4c9e859747a2a5096f700099a798
+date: 2026-12-15
+command: dr recheck
+claim_spec:
+  statement: Ecosia AI is hosted on renewable energy
+  entity: products/ecosia-ai
+  criteria_slug: renewable-energy-hosting
+  topics:
+  - environmental-impact
+  grading_rule: 'Verdict encodes degree: true = 100%, mostly-true = significant with
+    gaps, mixed = offsets only'
+claim_ref: ecosia-ai/renewable-energy-hosting
+config:
+  max_sources: 8
+  candidate_pool_size: 32
+  max_initial_queries: 7
+  search_backend: tavily
+  research_origins:
+  - tavily
+  - arxiv
+  model: greenpt:gpt-oss-120b
+  skip_wayback: false
+models_used:
+  researcher: greenpt:gpt-oss-120b
+  ingestor: greenpt:gpt-oss-120b
+  analyst: greenpt:gpt-oss-120b
+  auditor: greenpt:gpt-oss-120b
+  tiebreaker: greenpt:gpt-oss-120b
+  rewriter: greenpt:gpt-oss-120b
+  restater: greenpt:gpt-oss-120b
+step: tiebreak
+rule: tiebreaker
+error:
+  error_type: verdict_split
+  message: analyst mixed, evaluator unverified, tie-breaker unverified
+attempts: 1
+outcome: split
+retries: []
+replays: null
+closed: null

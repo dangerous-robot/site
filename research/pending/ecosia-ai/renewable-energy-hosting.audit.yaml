@@ -1,0 +1,958 @@
+schema_version: 1
+pipeline_run:
+  ran_at: '2026-12-15T03:41:54.723842+00:00'
+  model: greenpt:gpt-oss-120b
+  agents:
+  - researcher
+  - ingestor
+  - analyst
+  - auditor
+  - tiebreaker
+  - rewriter
+  - restater
+  run_id: 2d0e4c9e859747a2a5096f700099a798
+models_used:
+  researcher: greenpt:gpt-oss-120b
+  ingestor: greenpt:gpt-oss-120b
+  analyst: greenpt:gpt-oss-120b
+  auditor: greenpt:gpt-oss-120b
+  tiebreaker: greenpt:gpt-oss-120b
+  rewriter: greenpt:gpt-oss-120b
+  restater: greenpt:gpt-oss-120b
+research:
+  mode: decomposed
+  tool_outcomes: []
+  rejected:
+  - url: https://www.dotmagazine.online/issues/powering-and-greening-IT/Sustainable-Energy-Transformation
+    title: DCs-&-Sustainable-Energy - dotmagazine
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.opencompute.org/blog/eu-regulation-on-servers-and-data-storage-products-adopted
+    title: EU regulation on servers and data storage products adopted. - Open Compute
+      Project
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.channelweb.co.uk/news/1870653/us-european-server-power-drain-skyrockets
+    title: US and European server power drain skyrockets
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.nve.no/Media/5261/d-2017-192471_explanatory-note.pdf
+    title: https://www.nve.no/Media/5261/d-2017-192471_explanatory-note.pdf
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://axis-intelligence.com/europe-data-center-statistics
+    title: 'Europe Data Center Statistics 2026: Power, Capacity & Cost'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.energimyndigheten.se/4a3b4d/globalassets/energieffektivisering_/jag-ar-saljare-eller-tillverkare/dokument/produkter-med-krav/servrar-och-datalagring/forslag-ekodesign-servrar-2018---explanatory-memo.pdf
+    title: https://www.energimyndigheten.se/4a3b4d/globalassets/energieffektivisering_/jag-ar-saljare-eller-tillverkare/dokument/produkter-med-krav/servrar-och-datalagring/forslag-ekodesign-servrar-2018---explanatory-memo.pdf
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://perso.ens-lyon.fr/laurent.lefevre/pdf/ECEEE2013_Patrao_Schaeppi_Schloesser_Lefevre_Almeida_Roscetti_Tepper_Bogner_Pagliano.pdf
+    title: 'Energy efficient IT-technology for data centers and server rooms: case
+      studies, procurement'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.bbntimes.com/environment/server-farms-and-electricity-demand
+    title: Server Farms and Electricity Demand
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.marketdataforecast.com/market-reports/europe-data-center-server-market
+    title: Europe Data Center Server Market Size & Forecast 2026-2034
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.mufgamericas.com/sites/default/files/document/mufgamericas_com/2026-08/AI_Weekly_7_31_Europe_Data_Center_Market.pdf
+    title: Global AI LM Rankings in July 2026
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://energydigital.com/top10/top-10-data-centres-using-100-renewable-energy
+    title: 'Top 10: Data Centres Using 100% Renewable Energy | Energy Digital'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.datacentremagazine.com/top10/top-10-sustainable-data-centres
+    title: 'Top 10: Sustainable Data Centres | Data Centre Magazine'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.emergentmind.com/topics/ai-audit-ecosystem
+    title: AI Audit Ecosystem Overview
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.osano.com/articles/ai-meets-pi-q-and-a
+    title: 'Assessing and Governing AI: Our Answers to Your Questions | Osano'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.kiteworks.com/regulatory-compliance/ai-governance-evidence-gap
+    title: 'AI Governance Evidence Gap: Audit Trails for AI Agents'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://startupstash.com/top-ethical-ai-audit-and-bias-detection-platforms
+    title: Top Ethical AI Audit & Bias Detection Platforms In 2026
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.cnbc.com/2024/11/12/ecosia-qwant-partner-on-search-engine-tech-to-counter-googles-power.html
+    title: Ecosia, Qwant partner on search engine tech to counter Google's power
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.indeed.com/q-third-party-risk-audit-jobs.html
+    title: 'Now Hiring: 14,000 Third Party Risk Audit Jobs | Indeed'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://finance.yahoo.com/news/germanys-ecosia-proposes-stewardship-run-124201408.html
+    title: Germany's Ecosia proposes stewardship to run Google Chrome
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://ca.finance.yahoo.com/news/germanys-ecosia-proposes-stewardship-run-124201927.html
+    title: Germany's Ecosia proposes stewardship to run Google Chrome
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://tavily.com/knowledge/company/he4heUhiMJ1R
+    title: Ecosia
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: https://www.bentley.edu/library/in-the-know/go-green-ecosia-search-engine-sustainable-business-model
+    title: 'Go Green with Ecosia: The Search Engine with a Sustainable Business Model
+      | Bentley University'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2603.28944v2
+    title: Faith in AI can narrow the futures individuals consider
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2611.09870v1
+    title: AI Exposure and the Changing Responsibilities in Job Postings
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2501.02842v1
+    title: Foundations of GenIR
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2306.13552v2
+    title: Techno-economic analysis of renewable energy generation at the South Pole
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2601.16513v1
+    title: 'Competing Visions of Ethical AI: A Case Study of OpenAI'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2006.03514v3
+    title: Tertiary Regulation of Cascaded Run-of-the-River Hydropower in the Islanded
+      Renewable Power System Considering Multi-Timescale Dynamics
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2112.06382v1
+    title: Dynamic Exploitation Gaussian Bare-Bones Bat Algorithm for Optimal Reactive
+      Power Dispatch to Improve the Safety and Stability of Power System
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2202.06722v1
+    title: Active and Passive Hybrid Detection Method for Power CPS False Data Injection
+      Attacks with Improved AKF and GRU-CNN
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2208.01883v2
+    title: Integrating Black Start Capabilities into Offshore Wind Farms by Grid-Forming
+      Batteries
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2607.04282v3
+    title: 'The New Shape of Search: How Conversational AI Recomposes Information
+      Seeking'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/astro-ph/0510346v1
+    title: The Dark Energy Survey
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/1211.0310v1
+    title: 'Large Synoptic Survey Telescope: Dark Energy Science Collaboration'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2008.03044v1
+    title: 'Energy Communities: From European Law to Numerical Modeling'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/1910.11775v2
+    title: Physics Briefing Book
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/1912.13466v1
+    title: Charting the European Course to the High-Energy Frontier
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/1911.01278v2
+    title: Integrated approach for the identification of spatial patterns related
+      to renewable energy potential in European territories
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/hep-ex/9901002v2
+    title: Evaluation of the LEP Centre-of-Mass Energy Above the W-Pair Production
+      Threshold
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/1002.1195v1
+    title: Stochastic Model Based Proxy Servers Architecture for VoD to Achieve Reduced
+      Client Waiting Time
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/astro-ph/0507457v2
+    title: 'Dark Energy and Cosmic Sound: w(z) Surveys with the Gemini/Subaru Wide-Field
+      Multi-Object Spectrograph'
+    score: null
+    reason: scored below 3 on every sub-question
+  - url: http://arxiv.org/abs/2201.08073v1
+    title: Corrigendum to "On subgroup perfect codes in Cayley graphs" [European J.
+      Combin. 91 (2021) 103228]
+    score: null
+    reason: scored below 3 on every sub-question
+  queries:
+  - Ecosia AI renewable power
+  - European servers energy mix
+  - Ecosia data centre renewable
+  - Ecosia AI sustainability report
+  - Ecosia AI third party audit
+  - Ecosia AI carbon offset certification
+  - Ecosia AI non renewable hosting
+  planner_rationale: The five sub‑questions together verify Ecosia's own claims, the
+    actual data‑centre energy mix, independent audits, certification status, and seek
+    any contradictory evidence, fully covering the claim that Ecosia AI is hosted
+    on renewable energy.
+  candidates_seen: 109
+  urls_kept: 36
+  urls_dropped: 42
+  urls_omitted: 31
+  omitted:
+  - http://arxiv.org/abs/1907.02664v2
+  - http://arxiv.org/abs/2005.07866v1
+  - http://arxiv.org/abs/1110.5626v1
+  - http://arxiv.org/abs/2510.21391v1
+  - http://arxiv.org/abs/2411.15497v3
+  - http://arxiv.org/abs/2010.16064v1
+  - http://arxiv.org/abs/astro-ph/0211533v1
+  - http://arxiv.org/abs/2507.11773v2
+  - http://arxiv.org/abs/1204.3055v1
+  - http://arxiv.org/abs/1912.06481v1
+  - http://arxiv.org/abs/2210.08984v1
+  - http://arxiv.org/abs/2305.18303v2
+  - http://arxiv.org/abs/2606.21064v1
+  - http://arxiv.org/abs/2503.04743v1
+  - http://arxiv.org/abs/2412.05282v2
+  - http://arxiv.org/abs/2206.04737v1
+  - http://arxiv.org/abs/1207.6739v5
+  - http://arxiv.org/abs/2402.17861v3
+  - http://arxiv.org/abs/2108.03787v1
+  - http://arxiv.org/abs/2611.00345v1
+  - http://arxiv.org/abs/2505.18332v1
+  - http://arxiv.org/abs/2109.13918v1
+  - http://arxiv.org/abs/2510.00084v1
+  - http://arxiv.org/abs/cond-mat/0602636v1
+  - http://arxiv.org/abs/1703.03758v1
+  - http://arxiv.org/abs/2512.04880v1
+  - http://arxiv.org/abs/2509.11332v1
+  - http://arxiv.org/abs/2610.22163v1
+  - http://arxiv.org/abs/2308.12400v1
+  - http://arxiv.org/abs/2112.01298v2
+  - http://arxiv.org/abs/2602.13580v1
+  scorer_rationale: Candidates were scored against each sub‑question using only title
+    and snippet. Primary sources (Ecosia blog posts, Help Center, carbon‑offset blog)
+    received the highest scores for sq1 (public claim) and sq4 (certifications). Independent
+    assessments and audit reports (candidates 21, 34) scored high on sq3 and sq4.
+    Articles that directly discuss European hosting or name data‑centres (56, 57,
+    37, 58) were rated for sq2. Critical pieces (candidates 1,4,6,9,22,48) received
+    high scores for sq5. All candidates with at least one score ≥3 were kept; the
+    rest were dropped.
+  urls_after_blocklist: 32
+sub_questions:
+- id: sq1
+  question: What does Ecosia publicly claim regarding renewable energy usage for its
+    AI chat service?
+  rationale: Checks Ecosia's own statements and disclosures about renewable sourcing.
+  kind: coverage
+  queries:
+  - Ecosia AI renewable power
+  citations:
+  - 2026/generative-ai-on-ecosia-search
+  - 2026/1217-eu2024-825
+  - 2026/does-ecosia-run-ai-on-renewable-energy-investigation-336abd
+  - 2026/watch
+  - 2026/ecosia-ai
+  - 2026/ecosia-ai-overview-features-privacy-search-engine-f84f2e
+  - 2026/ecosias-bet-on-leaner-european-ai-challenges-big-techs-power-hungry-models
+  snippet_only: []
+- id: sq2
+  question: Which European data centres host Ecosia AI and what is their electricity
+    mix?
+  rationale: Identifies the actual hosting locations and their renewable vs non‑renewable
+    power composition.
+  kind: coverage
+  queries:
+  - European servers energy mix
+  - Ecosia data centre renewable
+  citations:
+  - 2026/generative-ai-on-ecosia-search
+  - 2026/1217-eu2024-825
+  - 2026/ecosia-ditches-mistral-cuts-ai-costs-50-percent-2026
+  snippet_only: []
+- id: sq3
+  question: Are there sustainability reports or third‑party audits confirming renewable
+    power for Ecosia AI?
+  rationale: Looks for independent validation or documented evidence of renewable
+    usage.
+  kind: coverage
+  queries:
+  - Ecosia AI sustainability report
+  - Ecosia AI third party audit
+  citations:
+  - 2026/sinkproject-ecosia
+  - 2026/does-ecosia-run-ai-on-renewable-energy-investigation-336abd
+  - 2026/ecosia-renewable-energy-claims-grid-impact-independent-assessments-140816
+  - 2026/ecosia-ai-overview-features-privacy-search-engine-f84f2e
+  - 2026/ecosias-bet-on-leaner-european-ai-challenges-big-techs-power-hungry-models
+  snippet_only: []
+- id: sq4
+  question: Does Ecosia hold carbon‑offset or renewable‑energy certifications that
+    cover its AI hosting?
+  rationale: Seeks formal certifications or offsets that would substantiate the claim.
+  kind: coverage
+  queries:
+  - Ecosia AI carbon offset certification
+  citations:
+  - 2026/sinkproject-ecosia
+  - 2026/1217-eu2024-825
+  - 2026/ecosia-renewable-energy-claims-grid-impact-independent-assessments-140816
+  snippet_only:
+  - 2026/generative-ai-on-ecosia-search
+- id: sq5
+  question: What evidence exists that contradicts the claim that Ecosia AI runs on
+    renewable energy?
+  rationale: Finds any reports, disputes, or retractions that would falsify the renewable‑energy
+    claim.
+  kind: counter-evidence
+  queries:
+  - Ecosia AI non renewable hosting
+  citations:
+  - 2026/does-ecosia-run-ai-on-renewable-energy-investigation-336abd
+  - 2026/watch
+  - 2026/ecosia-ai
+  - 2026/ecosias-bet-on-leaner-european-ai-challenges-big-techs-power-hungry-models
+  snippet_only: []
+sources_consulted:
+- id: 2026/generative-ai-on-ecosia-search
+  url: https://support.ecosia.org/article/1006-ai-search
+  title: Generative AI on Ecosia Search
+  ingested: true
+  written: true
+  quotes:
+  - text: We want AI on Ecosia to serve people and the planet, not the other way around.
+    found: true
+    checked_against: page
+    passage: 'the Ecosia AI-free search experience](#How-to-remove-or-turn-off-AI-features--U5la)
+      # General AI Principles at Ecosia We want AI on Ecosia to serve people and the
+      planet, not the other way around. That means: - **Clear principles:** We design
+      AI features to align with our core values of **privacy, climate impact,'
+  - text: '"Ecosia forwards your chat requests to our external chat provider, Mistral,
+      and only stores conversations in encrypted form if you opt in."'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: '"AI Overviews use a Mistral small 3.2 model and are available in 14 countries,
+      including France, Germany, UK, US, and Canada."'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  recheck:
+    refetched: true
+    checked_at: '2026-12-15'
+    archive: ok
+    reason: null
+  shared_with:
+  - 2026/1217-eu2024-825
+  acquisition:
+    stage: research
+    origin: tavily
+    query: Ecosia AI non renewable hosting
+- id: 2026/sinkproject-ecosia
+  url: https://www.sinkproject.com/company/ecosia
+  title: 'Ecosia Sustainability Score: Leading Practice but Documentational Gaps Exist'
+  ingested: true
+  written: true
+  quotes:
+  - text: '"Ecosia is structurally sound: a ClimatePartner-audited 102t operational
+      footprint, 200% renewable energy ownership, and all profit reinvested into ecosystem
+      restoration."'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: '"Weaknesses are documentation gaps — no Scope 3 breakdown, AI energy unquantified,
+      no TCFD/CSRD disclosure."'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: '"Ecosia owns a 13MWp solar park and co-invests in renewable energy, net-displacing
+      fossil energy beyond its needs."'
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  recheck:
+    refetched: true
+    checked_at: '2026-12-15'
+    archive: ok
+    reason: null
+  acquisition:
+    stage: research
+    origin: tavily
+    query: Ecosia AI sustainability report
+- id: 2026/1217-eu2024-825
+  url: https://support.ecosia.org/article/1217-eu2024-825
+  title: Communicating in line with the European Directive on Consumer Empowerment
+  ingested: true
+  written: false
+  archive:
+    status: found
+  quotes:
+  - text: 100 % of Ecosia’s profits go into climate action
+    found: true
+    checked_against: page
+    passage: 'overview of our core claims related to our products and word and aims
+      to clarify how we''re coming to our statements. # 100 % of Ecosia''s profits
+      go into climate action Ecosia has been steward-owned since 2018. The company''s
+      financial equity sits with the [Purpose'
+  - text: A tree counts as planted by Ecosia once a second field monitoring, three
+      years after planting, confirms it's alive.
+    found: true
+    checked_against: page
+    passage: reports](https://blog.ecosia.org/ecosia-financial-reports-tree-planting-receipts/)
+      list which partners we funded. A tree counts as **planted by Ecosia** once a
+      second field monitoring, three years after planting, confirms it's alive. Ecosia
+      works with established organisations in multiple regions. Each organisation
+      submitted a project proposal that
+  - text: We co-developed the Biodiversity Standard, a comprehensive framework providing
+      independent assurance on biodiversity outcomes.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: Operational emissions are voluntarily compensated via donations to atmosfair,
+      an external nonprofit
+    found: true
+    checked_against: page
+    passage: networks or your device. We use this as estimates to inform our decision
+      for further development of our AI services. Operational emissions are voluntarily
+      compensated via donations to atmosfair, an external nonprofit
+  shared_with:
+  - 2026/generative-ai-on-ecosia-search
+  acquisition:
+    stage: research
+    origin: tavily
+    query: Ecosia AI sustainability report
+- id: 2026/does-ecosia-run-ai-on-renewable-energy-investigation-336abd
+  url: https://factually.co/fact-checks/technology/does-ecosia-run-ai-on-renewable-energy-investigation-336abd
+  title: Does Ecosia Really Run AI on Renewable Energy? A Long-Form Investigation
+  ingested: true
+  written: true
+  archive:
+    status: found
+  quotes:
+  - text: Ecosia publicly states its AI features run on renewable energy and that
+      the company produces more clean electricity than its AI and searches consume
+    found: true
+    checked_against: page
+    passage: This article may be outdated. Consider refreshing it to get the most
+      current information. **Executive summary** Ecosia publicly states its AI features
+      run on renewable energy and that the company produces more clean electricity
+      than its AI and searches consume, pointing to investments in solar and wind
+      and claims of producing two times the energy needed for searches [\[1\]](https://blog.ecosia.org/ecosia-ai/)[\[2\]](https://blog.ecosia.org/200-percent-renewable/)[\[3\]](https://blog.ecosia.org/what-we-are-doing-with-ai/).
+      Independent critics, however, say Ecosia has not published the
+  - text: Independent critics, however, say Ecosia has not published the granular
+      energy or emissions figures necessary to verify that claim for AI specifically
+    found: true
+    checked_against: page
+    passage: 'Independent critics, however, say Ecosia has not published the granular
+      energy or emissions figures necessary to verify that claim for AI specifically,
+      and call for transparent per-query or live dashboards to substantiate "green
+      AI" assertions [\[4\]](https://ketanjoshi.co/2025/12/14/ecosias-green-ai-false-hope-for-corrosive-tech/).
+      **1. What Ecosia claims: green AI and surplus renewables** Ecosia''s own blog
+      and public statements repeatedly assert'
+  shared_with:
+  - 2026/ecosia-renewable-energy-claims-grid-impact-independent-assessments-140816
+  - 2026/ecosia-ai-overview-features-privacy-search-engine-f84f2e
+  acquisition:
+    stage: research
+    origin: tavily
+    query: Ecosia AI renewable power
+- id: 2026/watch
+  url: https://www.youtube.com/watch?v=tqF8ECpAIzs
+  title: Ecosia’s odious greenwashing — now with AI
+  ingested: true
+  written: false
+  archive:
+    status: found
+  quotes:
+  - text: We generate more renewable energy than our AI features use from 100% clean
+      sources like solar and wind.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: Listening to users was never this company's strong point, but now users
+      are screaming on every platform to get rid of anything AI, yet the company does
+      not care at all.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: The CEO recorded a video of himself threatening to resign if a works council
+      was formed.
+    found: true
+    checked_against: page
+    passage: they were bombarded with insults by colleagues. Then, a company lawyer
+      [5:26] showed up to the vote to disrupt it. The CEO recorded a video of himself
+      threatening to resign if a works council was formed. And lastly, most of the
+      [5:36] Vocal Works Council supporters got fired or was given warnings." [5:43]
+      Valuesdriven
+  acquisition:
+    stage: research
+    origin: tavily
+    query: Ecosia AI renewable power
+- id: 2026/ecosia-ditches-mistral-cuts-ai-costs-50-percent-2026
+  url: https://tech-insider.org/ecosia-ditches-mistral-cuts-ai-costs-50-percent-2026
+  title: Ecosia Ditches Mistral, Cuts AI Costs 50%
+  ingested: true
+  written: false
+  archive:
+    status: found
+  quotes:
+  - text: a year behind
+    found: true
+    checked_against: page
+    passage: built up once Mistral's models went into production at Ecosia's scale.
+      Kroll was blunt about why the partnership ended. He said Mistral was "a year
+      behind" rivals and that Ecosia had become "simply too large a customer" for
+      Mistral's servers to handle reliably, according to the quotes reproduced in
+      DeAI's reporting on the switch. Those are not the kind of lines a company usually
+      puts on the record about a vendor it hopes to work with again, and
+  - text: simply too large a customer
+    found: true
+    checked_against: page
+    passage: built up once Mistral's models went into production at Ecosia's scale.
+      Kroll was blunt about why the partnership ended. He said Mistral was "a year
+      behind" rivals and that Ecosia had become "simply too large a customer" for
+      Mistral's servers to handle reliably, according to the quotes reproduced in
+      DeAI's reporting on the switch. Those are not the kind of lines a company usually
+      puts on the record about a vendor it hopes to work with again, and
+  - text: disappointed with the quality of Mistral
+    found: true
+    checked_against: page
+    passage: 'of Mistral''s output. ## Why Kroll Says Mistral Fell Behind The quality
+      complaint is the more pointed of the two. Kroll told reporters he was "disappointed
+      with the quality of Mistral," a direct criticism of France''s flagship AI lab
+      from a customer using its models in a live consumer product. Mistral has spent
+      2026 positioning itself as Europe''s answer to US and Chinese labs, with backing
+      from the French'
+  acquisition:
+    stage: research
+    origin: tavily
+    query: Ecosia AI non renewable hosting
+- id: 2026/ecosia-renewable-energy-claims-grid-impact-independent-assessments-140816
+  url: https://factually.co/fact-checks/environment/ecosia-renewable-energy-claims-grid-impact-independent-assessments-140816
+  title: What are independent assessments of Ecosia’s renewable energy claims and
+    grid impact?
+  ingested: true
+  written: true
+  archive:
+    status: found
+  quotes:
+  - text: Ecosia publicly claims to produce roughly twice as much renewable energy
+      as needed to power its searches
+    found: true
+    checked_against: page
+    passage: article may be outdated. Consider refreshing it to get the most current
+      information. Refresh **Executive summary** [Ecosia](https://factually.co/orgs/ecosia)
+      publicly claims to produce roughly twice as much [renewable energy](https://factually.co/topics/renewable-energy-investments)
+      as needed to power its searches and to be "[200% renewable](https://factually.co/topics/ecosia-renewable-energy-claims-2024)"
+      or higher in various years, framing that surplus as crowding out fossil fuels
+      on the grid [\[1\]](https://blog.ecosia.org/200-percent-renewable/)
+  - text: Ecosia is a certified B Corporation, a third‑party certification that assesses
+      environmental and social governance standards
+    found: true
+    checked_against: page
+    passage: 'and impact reports [\[3\]](https://blog.ecosia.org/regeneration-report-24/).
+      **2. What independent sources confirm** Independent confirmation in the provided
+      reporting is mixed: Ecosia is a certified [B Corporation](https://factually.co/orgs/b-corporation),
+      a third-party certification that assesses environmental and social governance
+      standards, which lends some external credibility to governance and transparency
+      claims [\[4\]](https://utopia.org/guide/is-ecosia-legit-the-truth-about-the-ecosia-search-engine/).
+      [Ethical Consumer](https://factually.co/orgs/ethical-consumer) and other'
+  shared_with:
+  - 2026/does-ecosia-run-ai-on-renewable-energy-investigation-336abd
+  - 2026/ecosia-ai-overview-features-privacy-search-engine-f84f2e
+  acquisition:
+    stage: research
+    origin: tavily
+    query: Ecosia data centre renewable
+- id: 2026/ecosia-ai
+  url: https://felloai.com/ecosia-ai
+  title: 'Ecosia AI Guide: Features, Sustainability Claims and Comparison with ChatGPT'
+  ingested: true
+  written: true
+  archive:
+    status: found
+  quotes:
+  - text: Ecosia AI launched in December 2025 with two parts, AI Overviews (search
+      summaries) and AI Chat (a conversational assistant).
+    found: true
+    checked_against: page
+    passage: 'checked on 3 December 2026, alongside the critics who think the "green
+      AI" label is a stretch. ## The Key Takeaways > **Ecosia AI** launched in **December
+      2025** with two parts, **AI Overviews** (search summaries) and **AI Chat** (a
+      conversational assistant).**AI Overviews** run on **Mistral Small 3.2**. AI
+      Chat no longer names one model: Ecosia now runs **several models side by side**,
+      open-weight models and Mistral,'
+  - text: Ecosia says it generates more renewable energy than its AI consumes and
+      has invested €18 million in solar and wind projects.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: AI-free search, added in July 2026, turns off every AI feature in one click
+      on desktop.
+    found: true
+    checked_against: page
+    passage: 'consumes** and has invested **€18 million** in solar and wind projects.
+      > > AI Chat is no longer purely click-to-use. > > **Auto-routing** can send
+      a complex search straight into the chat, and logged-in users can now **generate
+      images**.**AI-free search**, added in July 2026, turns off every AI feature
+      in one click on desktop. You can also switch off **AI Overviews** alone in four
+      steps. ## What Is Ecosia AI? **Ecosia AI** is the set of'
+  - text: Ecosia moved away from Mistral because the quality fell short.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  - text: Ecosia AI uses water indirectly, as data centers consume water for cooling.
+    found: false
+    checked_against: page
+    passage: null
+    reason: not found in the fetched page text
+  acquisition:
+    stage: research
+    origin: tavily
+    query: Ecosia AI renewable power
+- id: 2026/ecosia-ai-overview-features-privacy-search-engine-f84f2e
+  url: https://factually.co/product-reviews/technology/ecosia-ai-overview-features-privacy-search-engine-f84f2e
+  title: Ecosia AI
+  ingested: true
+  written: false
+  archive:
+    status: found
+  quotes:
+  - text: Ecosia has built and rolled out generative AI features — branded as AI Search,
+      AI Chat and AI Overviews — that the company positions as “green” by using smaller,
+      more efficient models and offsetting energy use with renewable generation
+    found: true
+    checked_against: page
+    passage: This article may be outdated. Consider refreshing it to get the most
+      current information. **Executive summary** [Ecosia](https://factually.co/orgs/ecosia)
+      has built and rolled out generative AI features - branded as AI Search, AI Chat
+      and AI Overviews - that the company positions as "green" by using smaller, more
+      efficient models and offsetting energy use with [renewable generation](https://factually.co/topics/renewable-energy),
+      while keeping the product opt-in and grounded in its [tree-planting mission](https://factually.co/topics/tree-planting)
+  - text: Ecosia repeatedly frames its AI as privacy‑conscious, saying it collects
+      only necessary data and gives users choice to enable or disable AI features,
+      with chat history stored locally or controllable via settings in many instances
+    found: true
+    checked_against: page
+    passage: '**3. Privacy and data handling: promises and limits** Ecosia repeatedly
+      frames its AI as [privacy-conscious](https://factually.co/topics/ecosia-ai-features),
+      saying it collects only necessary data and gives users choice to enable or disable
+      AI features, with chat history stored locally or controllable via settings in
+      many instances; Ecosia also emphasizes European hosting and partnerships to
+      minimize cross-border profiling [\[5\]](https://blog.ecosia.org/ecosia-ai/)
+      [\[6\]](https://support.ecosia.org/article/994-ai-overviews)'
+  - text: Ecosia declares that its AI uses less energy by design — favoring smaller
+      models and avoiding energy‑heavy functions like video generation — and says
+      it produces more renewable energy than its AI features consume
+    found: true
+    checked_against: page
+    passage: '**2. The environmental claim: carbon logic and renewable accounting**
+      Ecosia declares that its AI uses less energy by design - favoring smaller models
+      and avoiding energy-heavy functions like video generation - and says it produces
+      more renewable energy than its AI features consume, routing surplus clean electricity
+      into the grid to displace fossil fuels [\[2\]](https://blog.ecosia.org/what-we-are-doing-with-ai/)
+      [\[3\]](https://www.ecosia.org/) [\[1\]](https://support.ecosia.org/article/1006-ai-search).
+      Independent commentary and Ecosia''s own'
+  shared_with:
+  - 2026/does-ecosia-run-ai-on-renewable-energy-investigation-336abd
+  - 2026/ecosia-renewable-energy-claims-grid-impact-independent-assessments-140816
+  acquisition:
+    stage: research
+    origin: tavily
+    query: Ecosia AI renewable power
+- id: 2026/ecosias-bet-on-leaner-european-ai-challenges-big-techs-power-hungry-models
+  url: https://www.webpronews.com/ecosias-bet-on-leaner-european-ai-challenges-big-techs-power-hungry-models
+  title: Ecosia’s Bet on Leaner, European AI Challenges Big Tech’s Power-Hungry Models
+  ingested: true
+  written: true
+  archive:
+    status: failed
+    error: 'archive.org TimeGate check failed (ConnectTimeout): ; Wayback save failed
+      (HTTP 429)'
+  quotes:
+  - text: What if AI could be greener? What if it could be better for the planet?
+    found: true
+    checked_against: page
+    passage: and a path toward self-hosting. But not everyone buys the green narrative.
+      The latest blog post struck a hopeful tone. "What if AI could be greener? What
+      if it could be better for the planet?" Ecosia asked. [(Ecosia Blog)](https://blog.ecosia.org/improving-our-ai/).
+      The answer, according to the company, lies in
+  - text: We’re not training our own models from scratch,
+    found: true
+    checked_against: page
+    passage: Christian Kroll, Ecosia's founder and CEO, spelled out the logic in a
+      2024 interview. "We're not training our own models from scratch," he said. Training
+      would consume far more energy than deploying an existing model. And Ecosia's
+      entire surplus goes to tree
+  - text: false hope for corrosive tech
+    found: true
+    checked_against: page
+    passage: three times the clean energy it uses. Exact figures for current AI operations
+      remain unpublished. Critics want proof. Ketan Joshi, an energy and climate analyst,
+      called the effort "false hope for corrosive tech" in December 2025. He argued
+      that even efficient generative models still encourage plagiarism of human writing
+      and distract from genuine
+  - text: far fewer resources than mainstream models.
+    found: true
+    checked_against: page
+    passage: Yet the numbers stay vague. Ecosia claims its AI uses "far fewer resources
+      than mainstream models." It generates more clean power than its features consume.
+      Kroll once told Forbes the company aims to be carbon-negative,
+  acquisition:
+    stage: research
+    origin: tavily
+    query: Ecosia AI renewable power
+audit:
+  analyst_verdict: mixed
+  auditor_verdict: unverified
+  analyst_confidence: medium
+  auditor_confidence: low
+  verdict_agrees: false
+  confidence_agrees: false
+  needs_review: true
+  auditor_reasoning: None of the sources provide direct, independent evidence that
+    the servers hosting Ecosia AI are powered by renewable electricity. The company’s
+    statements (Sources 1, 4, 9) claim the AI runs on renewable energy, and the SINK
+    report (Source 2) notes overall renewable‑energy ownership and that AI energy
+    is unquantified. Fact‑check articles (Sources 4, 7) highlight the lack of granular
+    energy data for the AI service. Thus the central assertion is not verifiably supported.
+  evidence_gaps:
+  - No source supplies concrete data on the electricity mix of the data centres or
+    cloud providers actually hosting the AI models.
+  - The claim relies on company self‑reporting and offsets rather than independent
+    measurement of AI‑specific energy consumption.
+  needs_review_reasons:
+  - verdict disagreement
+  - 2+ evidence gaps
+  pipeline_verdict: unverified
+  pipeline_confidence: low
+  rule_applied: tiebreaker-matched-evaluator
+  tiebreaker_verdict: unverified
+  tiebreaker_confidence: low
+  tiebreaker_reasoning: None of the sources provide direct evidence that the servers
+    hosting Ecosia AI are powered by renewable energy. Ecosia’s own statements (e.g.,
+    in the SINK report and its public materials) claim that its AI runs on renewable
+    energy, but the SINK Project notes that AI energy is unquantified, and Factually’s
+    investigations highlight the lack of granular electricity‑mix data for the AI
+    services. These sources engage with the claim by reporting the company’s assertion
+    and the absence of verification, but they do not confirm the claim. Hence the
+    claim cannot be verified from the available evidence.
+human_review:
+  reviewed_at: null
+  reviewer: null
+  notes: null
+  pr_url: null
+analyst_record:
+  title: Ecosia AI is hosted on renewable energy
+  seo_title: Ecosia AI hosted on renewable energy
+  verdict: unverified
+  takeaway: Ecosia claims its AI runs on renewable power, but independent audits find
+    no concrete proof of renewable‑only hosting.
+  cap_rationale: null
+  uncited_by_title:
+  - 2026/generative-ai-on-ecosia-search
+  - 2026/ecosia-ai
+  - 2026/ecosias-bet-on-leaner-european-ai-challenges-big-techs-power-hungry-models
+rewrite:
+  schema_version: 1
+  model: greenpt:gpt-oss-120b
+  trigger: tie-broken
+  verdict: unverified
+  confidence: low
+  replaced_verdict: mixed
+  replaced:
+    narrative: Ecosia publicly states that its AI features run on renewable energy
+      and that the company’s renewable‑energy ownership exceeds its consumption, as
+      noted in its own articles and the SINK Project report. Independent fact‑checks
+      acknowledge these claims but point out that detailed, AI‑specific electricity‑mix
+      data are missing, and the company’s renewable‑energy surplus is based on broader
+      operational offsets rather than verified hosting power sources. Consequently,
+      while Ecosia’s overall sustainability commitments are strong, there is insufficient
+      independent evidence that the AI hosting itself is powered exclusively by renewable
+      electricity.
+    takeaway: Ecosia claims its AI runs on renewable power, but independent audits
+      find no concrete proof of renewable‑only hosting.
+restatement:
+  schema_version: 2
+  model: greenpt:gpt-oss-120b
+  trigger: weak-verdict
+  original:
+    statement: Ecosia AI is hosted on renewable energy
+    verdict: unverified
+    confidence: low
+  pool:
+    consulted: 10
+    on_disk: 207
+    sent: 24
+  why_unverified: quantifier-unsupported
+  why_unverified_note: No source provides data on the electricity mix of the data
+    centres or cloud providers hosting Ecosia AI, so the claim’s quantitative renewable-energy
+    basis cannot be verified.
+  candidates:
+  - rank: 1
+    text: Ecosia AI's renewable-energy hosting claim lacks independent verification.
+    frame: measurement
+    expected_verdict: 'true'
+    expected_confidence: high
+    verification_level_estimate: independently-verified
+    decisiveness: 4
+    fidelity: 4
+    fidelity_claimed: 4
+    keeps_scope: true
+    scope_check: none
+    needs_new_research: false
+    supporting:
+    - source: 2026/does-ecosia-run-ai-on-renewable-energy-investigation-336abd
+      quote: Independent critics, however, say Ecosia has not published the granular
+        energy or emissions figures necessary to verify that claim for AI specifically
+      quote_verified: true
+      note: notes lack of independent verification
+    - source: 2026/sinkproject-ecosia
+      quote: Weaknesses are documentation gaps — no Scope 3 breakdown, AI energy unquantified,
+        no TCFD/CSRD disclosure.
+      quote_verified: true
+      note: highlights AI‑energy data gap
+    contradicting: []
+    rationale: Independent analyses point out that the AI renewable claim is not backed
+      by verifiable data.
+  - rank: 2
+    text: Ecosia AI's AI energy consumption is unquantified, so its renewable hosting
+      claim cannot be confirmed.
+    frame: measurement
+    expected_verdict: 'true'
+    expected_confidence: high
+    verification_level_estimate: independently-verified
+    decisiveness: 4
+    fidelity: 4
+    fidelity_claimed: 4
+    keeps_scope: true
+    scope_check: none
+    needs_new_research: false
+    supporting:
+    - source: 2026/sinkproject-ecosia
+      quote: Weaknesses are documentation gaps — no Scope 3 breakdown, AI energy unquantified,
+        no TCFD/CSRD disclosure.
+      quote_verified: true
+      note: states AI energy is unquantified
+    - source: 2026/does-ecosia-run-ai-on-renewable-energy-investigation-336abd
+      quote: Independent critics, however, say Ecosia has not published the granular
+        energy or emissions figures necessary to verify that claim for AI specifically
+      quote_verified: true
+      note: confirms lack of data to confirm the renewable‑hosting claim
+    contradicting: []
+    rationale: The absence of quantified AI energy use means the renewable‑hosting
+      claim cannot be substantiated.
+  - rank: 3
+    text: Ecosia AI states that its hosting runs on renewable energy.
+    frame: disclosure
+    expected_verdict: 'true'
+    expected_confidence: high
+    verification_level_estimate: independently-verified
+    decisiveness: 4
+    fidelity: 4
+    fidelity_claimed: 4
+    keeps_scope: true
+    scope_check: none
+    needs_new_research: false
+    supporting:
+    - source: 2026/does-ecosia-run-ai-on-renewable-energy-investigation-336abd
+      quote: Ecosia publicly states its AI features run on renewable energy and that
+        the company produces more clean electricity than its AI and searches consume
+      quote_verified: true
+      note: confirms Ecosia’s claim that its AI runs on renewable energy
+    contradicting: []
+    rationale: Factually’s investigation reports Ecosia’s public statement that its
+      AI runs on renewable energy.
+  - rank: 4
+    text: Ecosia AI is hosted on renewable energy through its external provider Mistral.
+    frame: supplier
+    expected_verdict: unverified
+    expected_confidence: low
+    verification_level_estimate: claimed
+    decisiveness: 1
+    fidelity: 2
+    fidelity_claimed: 2
+    keeps_scope: true
+    scope_check: none
+    needs_new_research: true
+    supporting:
+    - source: 2026/generative-ai-on-ecosia-search
+      quote: Ecosia forwards your chat requests to our external chat provider, Mistral,
+        and only stores conversations in encrypted form if you opt in.
+      quote_verified: true
+      note: identifies Mistral as the external chat provider for Ecosia AI
+    contradicting:
+    - source: 2026/does-ecosia-run-ai-on-renewable-energy-investigation-336abd
+      quote: Independent critics, however, say Ecosia has not published the granular
+        energy or emissions figures necessary to verify that claim for AI specifically
+      quote_verified: true
+      note: shows lack of verification for the renewable‑energy claim
+    rationale: No independent data confirm that Mistral’s hosting is powered by renewable
+      energy, requiring further verification.
+  - rank: 5
+    text: Ecosia AI commits to using renewable energy for its hosting.
+    frame: commitment
+    expected_verdict: unverified
+    expected_confidence: low
+    verification_level_estimate: claimed
+    decisiveness: 1
+    fidelity: 2
+    fidelity_claimed: 2
+    keeps_scope: false
+    scope_check: none
+    needs_new_research: true
+    supporting: []
+    contradicting:
+    - source: 2026/does-ecosia-run-ai-on-renewable-energy-investigation-336abd
+      quote: Independent critics, however, say Ecosia has not published the granular
+        energy or emissions figures necessary to verify that claim for AI specifically
+      quote_verified: true
+      note: absence of evidence for a renewable‑energy commitment
+    rationale: The claim of a renewable‑energy commitment for AI hosting is not substantiated
+      by the available sources.
+  dropped: []
+  picked: null
+seeded_live:
+  takeaway: Ecosia’s renewable claims lack direct proof of AI server sourcing.
+  seo_title: Ecosia AI is hosted on renewable energy
+  cap_rationale: null
+  corrections: null
+  tags: null
+  analyst_title: Ecosia AI is hosted on renewable energy
+  pending:
+    takeaway: Ecosia claims its AI runs on renewable power, but independent audits
+      find no concrete proof of renewable‑only hosting.
+    seo_title: Ecosia AI hosted on renewable energy
+    cap_rationale: null
